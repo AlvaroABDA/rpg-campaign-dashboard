@@ -1,0 +1,16 @@
+﻿Posición,Perfil,PD,ED,ITD,JA,SB,GJ,HI,PRO,FIN,CF
+Central,Defensivo,2,2,2,2,0.5,0.5,0.5,0.5,0.5,2
+Central,Con balón,1,1,1,1,2,1,0.5,1,0.5,1
+Lateral,Defensivo,2,2,2,1,1,0.5,0.5,0.5,0.5,1
+Lateral,Ofensivo,1,1,1,1,1,1,1,2,0.5,2
+Mediocentro,Defensivo,2,2,2,1,1,0.5,0.5,0.5,0.5,1
+Mediocentro,Creativo,1,1,2,1,2,2,1,0.5,0.5,1
+Mediocentro,Box to Box,1,1,1,1,1,1,1,1,1,2
+Media punta,Generador,0.5,0.5,1,1,2,2,2,1,1,1
+Media punta,Finalizador,0.5,0.5,1,1,0.5,1,1,2,2,2
+Extremo,Vertical,0.5,0.5,0.5,0.5,1,1,2,2,1,2
+Extremo,Asociativo,0.5,0.5,0.5,0.5,2,2,2,1,1,1
+Extremo,Invertido,0.5,0.5,0.5,0.5,1,1,2,1,2,1
+Delantero,Vertical,0.5,0.5,1,1,1,1,2,2,2,2
+Delantero,Referencia,0.5,0.5,1,2,1,0.5,1,1,2,1
+Delantero,Asociativo,0.5,0.5,1,1,2,2,2,1,1,1

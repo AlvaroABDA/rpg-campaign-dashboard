@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alien Campaign Dossier - EXPORT</title>
+    <style>{{ css|safe }}</style>
+    <style>
+        .page { display: none; }
+        .page.active { display: block; }
+    </style>
+</head>
+<body>
+    <div class="terminal-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>W-Y CORP // TERMINAL</h1>
+                <div class="system-status">
+                    <span class="status-indicator active"></span>
+                    <span>SYSTEM ONLINE (OFFLINE MODE)</span>
+                </div>
+            </div>
+            
+            <nav class="main-nav">
+                <a href="#" onclick="showPage('dashboard')" class="nav-link">DASHBOARD</a>
+                <a href="#" onclick="showPage('characters')" class="nav-link">CHARACTERS</a>
+                <a href="#" onclick="showPage('locations')" class="nav-link">LOCATIONS</a>
+                <a href="#" onclick="showPage('maps')" class="nav-link">FACILITY MAPS</a>
+                <a href="#" onclick="showPage('sessions')" class="nav-link">SESSIONS</a>
+                <a href="#" onclick="alert('ERROR: CONEXIÓN CON MAINFRAME RECHAZADA. MODO OFFLINE ACTIVO.')" class="nav-link" style="color: var(--text-secondary); text-decoration: line-through;">MU/TH/UR 6000</a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <p>AUTHORIZATION: GM-LEVEL</p>
+                <p>STATUS: LOCAL EXPORT</p>
+            </div>
+        </aside>
+
+        <main class="content-area" id="app-root">
+            
+            <!-- DASHBOARD PAGE -->
+            <div id="page-dashboard" class="page active">
+                <div class="header-banner mb-2 flex" style="align-items: center; justify-content: space-between;">
+                    <h2 style="margin: 0; padding-right: 20px;">ALIEN // CAMPAIGN DOSSIER</h2>
+                </div>
+
+                <div class="ticker-wrap" style="background: rgba(0,0,0,0.8); border: 1px solid var(--border-color); border-radius: 4px; overflow: hidden; white-space: nowrap; padding: 5px 0; margin-bottom: 20px; font-family: var(--font-mono); font-size: 0.85rem;">
+                    <div class="ticker-move" style="display: inline-block;" id="exp_ticker_content">
+                        <!-- Ticker content injected by JS -->
+                    </div>
+                </div>
+
+                <style>
+                @keyframes ticker {
+                    0% { transform: translateX(100%); }
+                    100% { transform: translateX(-100%); }
+                }
+                .ticker-move {
+                    animation: ticker 40s linear infinite;
+                    padding-left: 100%;
+                }
+                .ticker-wrap:hover .ticker-move {
+                    animation-play-state: paused;
+                }
+                </style>
+
+                <div class="card mt-4">
+                    <div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 style="margin: 0;">ROSTER DE LA COLONIA</h3>
+                        <div class="filters flex gap-2">
+                            <select id="expFactionFilter" style="width: 150px; padding: 5px;" onchange="applyExpFilters()">
+                                <option value="ALL">FACTION: ALL</option>
+                                <option value="TALASSA">TALASSA</option>
+                                <option value="COLONIA-WY">COLONIA-WY</option>
+                                <option value="EREBUS">EREBUS</option>
+                                <option value="CRIATURA">CRIATURA</option>
+                            </select>
+                            <select id="expStatusFilter" style="width: 150px; padding: 5px;" onchange="applyExpFilters()">
+                                <option value="ALL">STATUS: ALL</option>
+                                <option value="ACTIVO">ACTIVO</option>
+                                <option value="HERIDO">HERIDO</option>
+                                <option value="DESAPARECIDO">DESAPARECIDO</option>
+                                <option value="MUERTO">MUERTO</option>
+                            </select>
+                            <input type="text" id="expNameFilter" placeholder="SEARCH NAME..." style="width: 150px; padding: 5px;" oninput="applyExpFilters()">
+                        </div>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="roster-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Personaje</th>
+                                    <th>Facción</th>
+                                    <th>Zona</th>
+                                    <th>Rol</th>
+                                    <th>Personalidad / función</th>
+                                    <th>Qué sabe / secreto</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="exp_roster_body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHARACTERS PAGE -->
+            <div id="page-characters" class="page">
+                <div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="margin: 0;">PERSONNEL FILES</h2>
+                    <div class="filters flex gap-2">
+                        <select id="expCharFactionFilter" style="width: 150px; padding: 5px; background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary); font-family: var(--font-mono);" onchange="applyExpCharFilters()">
+                            <option value="ALL">FACTION: ALL</option>
+                            <option value="TALASSA">TALASSA</option>
+                            <option value="COLONIA-WY">COLONIA-WY</option>
+                            <option value="EREBUS">EREBUS</option>
+                            <option value="CRIATURA">CRIATURA</option>
+                        </select>
+                        <select id="expCharStatusFilter" style="width: 150px; padding: 5px; background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary); font-family: var(--font-mono);" onchange="applyExpCharFilters()">
+                            <option value="ALL">STATUS: ALL</option>
+                            <option value="ACTIVO">ACTIVO</option>
+                            <option value="HERIDO">HERIDO</option>
+                            <option value="DESAPARECIDO">DESAPARECIDO</option>
+                            <option value="MUERTO">MUERTO</option>
+                        </select>
+                        <input type="text" id="expCharSearch" placeholder="SEARCH NAME..." style="background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary); padding: 5px; font-family: var(--font-mono); width: 150px;" oninput="applyExpCharFilters()">
+                    </div>
+                </div>
+                <div class="roster-grid mt-4" id="exp_chars_grid"></div>
+            </div>
+
+            <!-- CHARACTER DETAIL PAGE -->
+            <div id="page-character-detail" class="page">
+                <a href="#" onclick="showPage('characters')" class="nav-link" style="display: inline-block; margin-bottom: 20px;">&larr; BACK</a>
+                <div class="flex gap-2" id="exp_char_detail_container"></div>
+            </div>
+
+            <!-- LOCATIONS PAGE -->
+            <div id="page-locations" class="page">
+                <h2>LOCATIONS</h2>
+                <div class="grid mt-4" id="exp_locs_grid"></div>
+            </div>
+
+            <!-- MAPS PAGE -->
+            <div id="page-maps" class="page">
+                <h2>FACILITY MAPS</h2>
+                <div class="roster-grid mt-4" id="exp_maps_grid"></div>
+            </div>
+
+            <!-- SESSIONS PAGE -->
+            <div id="page-sessions" class="page">
+                <h2>SESSIONS DIARY</h2>
+                <div class="grid mt-4" id="exp_sessions_grid"></div>
+            </div>
+
+            <!-- SESSION DETAIL PAGE -->
+            <div id="page-session-detail" class="page">
+                <a href="#" onclick="showPage('sessions')" class="action-btn" style="padding: 5px 10px; display: inline-block; margin-bottom: 20px; text-decoration: none;">&lt; BACK</a>
+                <h2 id="exp_session_title" style="margin-top: 0;"></h2>
+                <div class="text-secondary font-mono mb-4" id="exp_session_date"></div>
+                <div class="card mb-4">
+                    <h3 class="text-warning">SUMMARY</h3>
+                    <p id="exp_session_summary"></p>
+                </div>
+                <div class="card">
+                    <h3 class="text-primary">LOG</h3>
+                    <p id="exp_session_log" style="white-space: pre-wrap; font-family: var(--font-mono); font-size: 0.9rem; line-height: 1.5;"></p>
+                </div>
+            </div>
+
+            <!-- MAP DETAIL PAGE -->
+            <div id="page-map-detail" class="page">
+                <a href="#" onclick="showPage('maps')" class="action-btn" style="padding: 5px 10px; display: inline-block; margin-bottom: 20px; text-decoration: none;">&lt; BACK</a>
+                <h2 id="exp_map_name">MAP</h2>
+                <div style="display: flex; justify-content: center; align-items: center; background: #050505; border: 1px solid #333; padding: 20px;">
+                    <div id="exp_map_canvas" style="display: grid; grid-template-columns: repeat(25, 20px); grid-template-rows: repeat(25, 20px); gap: 1px; background: #111; border: 1px solid #444;">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const campaign = {{ campaign_json|safe }};
+        const characters = {{ characters_json|safe }};
+        const locations = {{ locations_json|safe }};
+        const notes = {{ notes_json|safe }};
+        const maps_data = {{ maps_json|safe }};
+        const sessions = {{ sessions_json|safe }};
+
+        // Navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + pageId).classList.add('active');
+        }
+
+        function showCharacter(id) {
+            const char = characters.find(c => c.id === id);
+            if(!char) return;
+            
+            let html = `
+            <div style="flex: 1; max-width: 250px;">
+                <div style="height: 250px; background-color: #000; border: 1px solid var(--border-color); margin-bottom: 15px; border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                    ${char.portrait ? `<img src="${char.portrait}" style="width: 100%; height: 100%; object-fit: cover;">` : `<span class="font-mono text-secondary" style="font-size: 0.8rem;">NO PORTRAIT</span>`}
+                </div>
+                
+                <h2 style="margin-bottom: 5px;">${(char.name || '').toUpperCase()}</h2>
+                <div class="font-mono text-secondary mb-2" style="font-size: 0.85rem;">${(char.role || '').toUpperCase()}</div>
+                
+                <div class="card" style="padding: 10px;">
+                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 0.85rem;" class="font-mono text-secondary">
+                        <li style="margin-bottom: 5px;">ZONE: <span class="text-primary">${(char.location || '').toUpperCase()}</span></li>
+                        <li style="margin-bottom: 5px;">FACTION: <span class="text-primary">${(char.faction || '').toUpperCase()}</span></li>
+                        <li>STATUS: <span class="text-primary">${(char.status || '').toUpperCase()}</span></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div style="flex: 2; display: flex; flex-direction: column; gap: 15px;">
+                
+                <div class="card" style="border-left: 3px solid var(--text-primary); padding: 15px;">
+                    <h4 style="margin-top: 0;">PROFILE</h4>
+                    <p class="font-mono" style="white-space: pre-wrap; font-size: 0.9rem; margin-bottom: 10px;">${char.public_info || ''}</p>
+                    
+                    <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>
+                            <div class="text-secondary font-mono" style="font-size: 0.75rem;">PERSONALITY</div>
+                            <div class="font-mono" style="font-size: 0.85rem;">${char.personality || ''}</div>
+                        </div>
+                        <div>
+                            <div class="text-secondary font-mono" style="font-size: 0.75rem;">REACTION</div>
+                            <div class="font-mono" style="font-size: 0.85rem;">${char.reaction || ''}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card" style="border-left: 3px solid var(--accent-amber); padding: 15px;">
+                    <h4 class="text-warning" style="margin-top: 0;">ATTRIBUTES</h4>
+                    <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 15px;">
+                        ${['empathy', 'strength', 'knowledge', 'agility'].map(attr => {
+                            let val = (char.attributes && char.attributes[attr]) || 2;
+                            return `<div class="font-mono" style="font-size: 0.8rem;">
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span>${attr.toUpperCase()}</span>
+                                    <span>${val}/5</span>
+                                </div>
+                                <div style="width: 100%; height: 6px; background: #000; border: 1px solid rgba(69, 162, 158, 0.3); border-radius: 3px; margin-top: 4px;">
+                                    <div style="height: 100%; width: ${(val / 5) * 100}%; background: var(--accent-amber); border-radius: 2px;"></div>
+                                </div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="card" style="border-left: 3px solid var(--accent-green-bright); padding: 15px;">
+                        <h4 class="text-success" style="margin-top: 0;">GM INFO</h4>
+                        <p class="font-mono" style="white-space: pre-wrap; font-size: 0.85rem;">${char.gm_info || ''}</p>
+                    </div>
+                    
+                    <div class="card" style="border-left: 3px solid var(--accent-red); padding: 15px;">
+                        <h4 class="text-danger" style="margin-top: 0;">SECRETS</h4>
+                        <p class="font-mono" style="white-space: pre-wrap; font-size: 0.85rem;">${char.secrets || ''}</p>
+                    </div>
+                </div>
+            </div>`;
+            document.getElementById('exp_char_detail_container').innerHTML = html;
+            showPage('character-detail');
+        }
+
+        function showLocation(id) {
+            const loc = locations.find(l => l.id === id);
+            if(!loc) return;
+            
+            let html = `
+            <h3>${loc.name}</h3>
+            <p>${loc.description || 'NO DATA'}</p>
+            <div class="mt-4">
+                <strong>ZONA:</strong> ${loc.zone || 'UNKNOWN'}
+            </div>
+            `;
+            document.getElementById('exp_loc_detail_container').innerHTML = html;
+            showPage('location-detail');
+        }
+
+        function showMap(id) {
+            const m = maps_data.find(map => map.id === id);
+            if(!m) return;
+            
+            document.getElementById('exp_map_name').innerText = m.name.toUpperCase();
+            
+            let html = '';
+            const ROWS = 25, COLS = 25;
+            for(let r=0; r<ROWS; r++) {
+                for(let c=0; c<COLS; c++) {
+                    const type = m.grid[r][c];
+                    let bg = '#000';
+                    if (type === 1) bg = '#fff';
+                    else if (type === 2) bg = '#222';
+                    else if (type === 3) bg = 'var(--accent-amber)';
+                    
+                    html += `<div style="width: 20px; height: 20px; background: ${bg};"></div>`;
+                }
+            }
+            document.getElementById('exp_map_canvas').innerHTML = html;
+            showPage('map-detail');
+        }
+
+        function showSession(id) {
+            const s = sessions.find(session => session.id === id);
+            if(!s) return;
+            
+            document.getElementById('exp_session_title').innerText = `SESSION ${s.session_number}: ${s.title.toUpperCase()}`;
+            document.getElementById('exp_session_date').innerText = s.date;
+            document.getElementById('exp_session_summary').innerText = s.summary || 'NO SUMMARY';
+            document.getElementById('exp_session_log').innerText = s.log || 'NO LOG';
+            showPage('session-detail');
+        }
+
+        // Initialize Data Rendering
+        document.addEventListener('DOMContentLoaded', () => {
+            // Dashboard Ticker
+            if(campaign.name) {
+                let campStatusHtml = '';
+                (campaign.status || []).forEach(item => {
+                    let cls = '';
+                    if(item.value.includes('ACTIVE')) cls = 'text-success';
+                    else if(item.value.includes('DESTROYED')) cls = 'text-danger';
+                    else if(item.value.includes('HIDDEN')) cls = 'text-warning';
+                    campStatusHtml += `<span class="text-secondary">${item.name}:</span> <span class="${cls}">${item.value}</span> | `;
+                });
+                
+                let tickerHtml = `
+                    <span class="text-secondary">>>> CAMPAIGN:</span> <span class="text-primary">${campaign.name}</span> | 
+                    <span class="text-secondary">CHAPTER:</span> <span class="text-primary">${campaign.chapter}</span> | 
+                    ${campStatusHtml}
+                    <span class="text-warning">>>> CERBERUS PROTOCOL: ${campaign.cerberus.status}</span> | 
+                    <span class="text-secondary">QUARANTINE:</span> <span class="text-danger">${campaign.cerberus.quarantine}</span> | 
+                    <span class="text-secondary">EVACUATION:</span> <span class="text-danger">${campaign.cerberus.evacuation}</span> | 
+                    <span class="text-secondary">ANDROID CONTROL:</span> <span class="text-success">${campaign.cerberus.android_control}</span> | 
+                    <span class="text-secondary">SECURITY CONTROL:</span> <span class="text-success">${campaign.cerberus.security_control}</span> | 
+                    <span class="text-secondary">WY AUTHORITY:</span> <span class="text-success">${campaign.cerberus.wy_authority}</span> | 
+                    <span class="text-secondary">SYSTEM INTEGRITY:</span> <span class="text-warning">${campaign.cerberus.system_integrity}</span> <<<
+                `;
+                document.getElementById('exp_ticker_content').innerHTML = tickerHtml;
+            }
+
+            // Dashboard Table Roster
+            let rosterHtml = '';
+            characters.forEach(c => {
+                let statusCls = c.status === 'ACTIVO' ? 'text-success' : (c.status === 'HERIDO' ? 'text-warning' : 'text-danger');
+                rosterHtml += `
+                <tr class="exp-roster-row" data-faction="${(c.faction||'').toUpperCase()}" data-status="${(c.status||'').toUpperCase()}" data-name="${(c.name||'').toUpperCase()}">
+                    <td>${c.id}</td>
+                    <td><a href="#" onclick="showCharacter('${c.id}')" class="text-primary" style="text-decoration:none;"><strong>${(c.name||'').toUpperCase()}</strong></a></td>
+                    <td>${(c.faction||'').toUpperCase()}</td>
+                    <td>${(c.location||'').toUpperCase()}</td>
+                    <td>${(c.role||'').toUpperCase()}</td>
+                    <td>${c.personality || ''}</td>
+                    <td>${c.secrets || ''}</td>
+                    <td><span class="${statusCls}">${(c.status||'').toUpperCase()}</span></td>
+                </tr>`;
+            });
+            document.getElementById('exp_roster_body').innerHTML = rosterHtml;
+
+            // Characters Grid
+            let charsHtml = '';
+            characters.forEach(c => {
+                let status_bg = '#333';
+                if(c.status === 'ACTIVO') status_bg = 'rgba(69, 162, 158, 0.8)';
+                else if(c.status === 'HERIDO') status_bg = 'rgba(214, 154, 46, 0.8)';
+                else if(c.status === 'MUERTO') status_bg = 'rgba(214, 46, 46, 0.8)';
+                
+                let imgHtml = c.portrait 
+                    ? `<img src="${c.portrait}" style="width:100%; height:100%; object-fit:cover; filter: grayscale(50%) contrast(1.2);">`
+                    : `<div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#333;">NO IMAGE</div>`;
+                    
+                charsHtml += `
+                <a href="#" onclick="showCharacter('${c.id}')" style="text-decoration: none; color: inherit;" class="exp-char-card-link" data-faction="${(c.faction||'').toUpperCase()}" data-status="${(c.status||'').toUpperCase()}" data-name="${(c.name||'').toUpperCase()}">
+                    <div class="roster-card" style="position: relative;">
+                        <div class="roster-img" style="position: relative;">
+                            ${imgHtml}
+                            <span style="position: absolute; top: 10px; right: 10px; background: ${status_bg}; color: #fff; padding: 3px 8px; font-size: 0.7rem; font-family: var(--font-mono); border-radius: 3px; border: 1px solid rgba(255,255,255,0.2);">
+                                ${(c.status||'').toUpperCase()}
+                            </span>
+                            <span style="position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.7); color: #ccc; padding: 3px 8px; font-size: 0.7rem; font-family: var(--font-mono); border-radius: 3px; border: 1px solid rgba(255,255,255,0.2);">
+                                ${(c.faction||'').toUpperCase()}
+                            </span>
+                        </div>
+                        <div class="roster-info">
+                            <h3>${(c.name||'').toUpperCase()}</h3>
+                            <div class="role">${(c.role||'').toUpperCase()}</div>
+                            <ul>
+                                ${c.personality ? `<li>${c.personality}</li>` : ''}
+                                ${c.secrets ? `<li>${c.secrets}</li>` : ''}
+                                ${c.reaction ? `<li>${c.reaction}</li>` : ''}
+                            </ul>
+                        </div>
+                    </div>
+                </a>`;
+            });
+            document.getElementById('exp_chars_grid').innerHTML = charsHtml;
+
+            // Locations Grid
+            let locsHtml = '';
+            locations.forEach(l => {
+                locsHtml += `
+                <div class="card" onclick="showLocation('${l.id}')" style="cursor: pointer;">
+                    <h3>${l.name}</h3>
+                    <div class="text-secondary font-mono">${l.zone || ''}</div>
+                </div>`;
+            });
+            document.getElementById('exp_locs_grid').innerHTML = locsHtml;
+            
+            // Maps Grid
+            let mapsHtml = '';
+            maps_data.forEach(m => {
+                mapsHtml += `
+                <a href="#" onclick="showMap('${m.id}')" style="text-decoration: none; color: inherit;">
+                    <div class="roster-card" style="padding: 20px;">
+                        <div style="font-family: var(--font-mono); color: var(--accent-green-bright); font-size: 1.2rem; margin-bottom: 10px;">${m.name.toUpperCase()}</div>
+                        <div style="color: var(--text-secondary); font-size: 0.8rem;">ID: ${m.id}</div>
+                        <div style="margin-top: 15px; display: flex; justify-content: center;">
+                            <div style="width: 100%; height: 100px; border: 1px solid #333; background: #111; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: #555;">[ VIEW GRID ]</div>
+                        </div>
+                    </div>
+                </a>`;
+            });
+            if(maps_data.length === 0) {
+                mapsHtml = '<p style="color: var(--text-secondary);">NO CARTOGRAPHIC DATA FOUND.</p>';
+            }
+            document.getElementById('exp_maps_grid').innerHTML = mapsHtml;
+            
+            // Sessions Grid
+            let sessionsHtml = '';
+            // Sort sessions descending
+            let sortedSessions = [...sessions].sort((a, b) => (b.session_number || 0) - (a.session_number || 0));
+            sortedSessions.forEach(s => {
+                sessionsHtml += `
+                <div class="card" onclick="showSession('${s.id}')" style="cursor: pointer; margin-bottom: 10px;">
+                    <h3>SESSION ${s.session_number}: ${s.title.toUpperCase()}</h3>
+                    <div class="text-secondary font-mono" style="font-size: 0.8rem; margin-bottom: 5px;">${s.date}</div>
+                    <p style="font-size: 0.9rem;">${(s.summary || '').substring(0, 150)}...</p>
+                </div>`;
+            });
+            if(sessions.length === 0) {
+                sessionsHtml = '<p style="color: var(--text-secondary);">NO SESSION RECORDS FOUND.</p>';
+            }
+            document.getElementById('exp_sessions_grid').innerHTML = sessionsHtml;
+        });
+
+        // Filter functions for Export
+        function applyExpFilters() {
+            const faction = document.getElementById('expFactionFilter').value;
+            const status = document.getElementById('expStatusFilter').value;
+            const term = document.getElementById('expNameFilter').value.toUpperCase();
+            
+            document.querySelectorAll('.exp-roster-row').forEach(row => {
+                const rowFaction = row.getAttribute('data-faction');
+                const rowStatus = row.getAttribute('data-status');
+                const rowName = row.getAttribute('data-name');
+                let show = true;
+                
+                if (faction !== 'ALL') {
+                    if (faction === 'COLONIA-WY' && !(rowFaction.includes('COLONIA') || rowFaction.includes('WY') || rowFaction.includes('WEYLAND'))) show = false;
+                    else if (faction !== 'COLONIA-WY' && !rowFaction.includes(faction)) show = false;
+                }
+                if (status !== 'ALL' && rowStatus !== status) show = false;
+                if (term && !rowName.includes(term)) show = false;
+                
+                row.style.display = show ? '' : 'none';
+            });
+        }
+
+        function applyExpCharFilters() {
+            const faction = document.getElementById('expCharFactionFilter').value;
+            const status = document.getElementById('expCharStatusFilter').value;
+            const term = document.getElementById('expCharSearch').value.toUpperCase();
+            
+            document.querySelectorAll('.exp-char-card-link').forEach(link => {
+                const rowFaction = link.getAttribute('data-faction');
+                const rowStatus = link.getAttribute('data-status');
+                const rowName = link.getAttribute('data-name');
+                let show = true;
+                
+                if (faction !== 'ALL') {
+                    if (faction === 'COLONIA-WY' && !(rowFaction.includes('COLONIA') || rowFaction.includes('WY') || rowFaction.includes('WEYLAND'))) show = false;
+                    else if (faction !== 'COLONIA-WY' && !rowFaction.includes(faction)) show = false;
+                }
+                if (status !== 'ALL' && rowStatus !== status) show = false;
+                if (term && !rowName.includes(term)) show = false;
+                
+                link.style.display = show ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>SEARCH RESULTS FOR: "{{ query }}"</h2>
+
+<div class="grid mt-4">
+    {% if not chars and not locs and not notes %}
+        <div class="card">
+            <p class="font-mono text-secondary">NO MATCHES FOUND</p>
+        </div>
+    {% endif %}
+
+    {% if chars %}
+    <div class="card">
+        <h3>CHARACTERS</h3>
+        <ul class="font-mono" style="list-style: none; padding: 0;">
+            {% for c in chars %}
+            <li><a href="{{ url_for('character', char_id=c.id) }}" style="color: var(--accent-green-bright); text-decoration: none;">&gt; {{ c.name|upper }}</a></li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if locs %}
+    <div class="card">
+        <h3>LOCATIONS</h3>
+        <ul class="font-mono" style="list-style: none; padding: 0;">
+            {% for l in locs %}
+            <li><a href="{{ url_for('location', loc_id=l.id) }}" style="color: var(--accent-green-bright); text-decoration: none;">&gt; {{ l.name|upper }}</a></li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if notes %}
+    <div class="card">
+        <h3>NOTES</h3>
+        <ul class="font-mono" style="list-style: none; padding: 0;">
+            {% for n in notes %}
+            <li class="mb-2">
+                <div class="text-primary">{{ n.title|upper }}</div>
+                <div class="text-secondary" style="font-size: 0.8rem;">{{ n.content[:100] }}...</div>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if sessions %}
+    <div class="card">
+        <h3>SESSIONS</h3>
+        <ul class="font-mono" style="list-style: none; padding: 0;">
+            {% for s in sessions %}
+            <li class="mb-2">
+                <a href="{{ url_for('session_view', session_id=s.id) }}" style="color: var(--accent-green-bright); text-decoration: none; font-weight: bold;">
+                    &gt; SESSION {{ s.session_number }}: {{ s.title|upper }}
+                </a>
+                <div class="text-secondary" style="font-size: 0.8rem;">{{ s.date }} - {{ s.summary[:80] }}...</div>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

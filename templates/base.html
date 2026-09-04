@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alien Campaign Dossier</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+    <div class="crt-overlay"></div>
+    <div class="terminal-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>W-Y CORP // TERMINAL</h1>
+                <div class="system-status">
+                    <span class="status-indicator active"></span>
+                    <span>SYSTEM ONLINE</span>
+                </div>
+                <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 0.7rem; color: var(--text-secondary);">ACCESS LEVEL:</span>
+                    <button onclick="toggleGMMode()" style="background: transparent; border: 1px solid var(--border-color); color: {% if is_gm %}var(--accent-red){% else %}var(--accent-green-bright){% endif %}; font-family: var(--font-mono); font-size: 0.7rem; cursor: pointer; padding: 2px 5px;">
+                        {% if is_gm %}GM OVERRIDE{% else %}STANDARD{% endif %}
+                    </button>
+                </div>
+            </div>
+            
+            <nav class="main-nav">
+                <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">DASHBOARD</a>
+                <a href="{{ url_for('characters') }}" class="nav-link {% if request.endpoint == 'characters' or request.endpoint == 'character' %}active{% endif %}">CHARACTERS</a>
+                <a href="{{ url_for('locations') }}" class="nav-link {% if request.endpoint == 'locations' or request.endpoint == 'location' %}active{% endif %}">LOCATIONS</a>
+                <a href="{{ url_for('objects') }}" class="nav-link {% if request.endpoint == 'objects' or request.endpoint == 'object_view' %}active{% endif %}">OBJECTS</a>
+                <a href="{{ url_for('sessions') }}" class="nav-link {% if request.endpoint == 'sessions' or request.endpoint == 'session_view' or request.endpoint == 'session_edit' %}active{% endif %}">SESSIONS</a>
+                <a href="{{ url_for('muthur') }}" class="nav-link {% if request.endpoint == 'muthur' %}active{% endif %}">MU/TH/UR 6000</a>
+                <a href="{{ url_for('terminal') }}" class="nav-link {% if request.endpoint == 'terminal' %}active{% endif %}">TERMINAL DEDICADA</a>
+                
+                {% if is_gm %}
+                <a href="{{ url_for('editor') }}" class="nav-link {% if request.endpoint == 'editor' %}active{% endif %}">EDITOR</a>
+                {% endif %}
+                
+                <form action="{{ url_for('search') }}" method="GET" style="margin-top: 10px;">
+                    <input type="text" name="q" placeholder="GLOBAL SEARCH..." style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid var(--border-color); color: var(--accent-green-bright); padding: 8px; font-family: var(--font-mono); text-transform: uppercase;">
+                </form>
+
+                {% if is_gm %}
+                <a href="{{ url_for('export_campaign') }}" class="nav-link action-btn">EXPORT CAMPAIGN</a>
+                {% endif %}
+            </nav>
+            
+            <div class="sidebar-footer">
+                <p>AUTHORIZATION: {% if is_gm %}GM-LEVEL{% else %}PLAYER-LEVEL{% endif %}</p>
+            </div>
+        </aside>
+
+        <main class="content-area">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    <script>
+        function toggleGMMode() {
+            fetch('/api/toggle_gm', { method: 'POST' })
+                .then(r => r.json())
+                .then(data => { window.location.reload(); });
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

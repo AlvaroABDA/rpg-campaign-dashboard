@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .char-tab { cursor: pointer; color: var(--text-secondary); padding-bottom: 5px; }
+    .char-tab.active-tab { color: var(--text-primary); border-bottom: 2px solid var(--accent-green-bright); }
+</style>
+<div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <div class="flex gap-4">
+        <h2 style="margin: 0;" id="tab-character" class="char-tab active-tab" onclick="switchCharTab('character')">PERSONNEL</h2>
+        <h2 style="margin: 0;" id="tab-creature" class="char-tab" onclick="switchCharTab('creature')">CREATURES</h2>
+    </div>
+    
+    <div class="filters flex gap-2">
+        <select id="factionFilter" style="width: 150px; padding: 5px; background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary); font-family: var(--font-mono);">
+            <option value="ALL">FACTION: ALL</option>
+            <option value="TALASSA">TALASSA</option>
+            <option value="COLONIA-WY">COLONIA-WY</option>
+            <option value="EREBUS">EREBUS</option>
+            <option value="CRIATURA">CRIATURA</option>
+        </select>
+        <select id="statusFilter" style="width: 150px; padding: 5px; background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary); font-family: var(--font-mono);">
+            <option value="ALL">STATUS: ALL</option>
+            <option value="ACTIVO">ACTIVO</option>
+            <option value="HERIDO">HERIDO</option>
+            <option value="DESAPARECIDO">DESAPARECIDO</option>
+            <option value="MUERTO">MUERTO</option>
+        </select>
+        <input type="text" id="charSearch" placeholder="SEARCH NAME..." style="background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary); padding: 5px; font-family: var(--font-mono); width: 150px;">
+    </div>
+</div>
+
+<div class="roster-grid mt-4" id="charsGrid">
+    {% for c in characters %}
+    {% set is_creature = (c.type == 'creature' or c.faction|upper == 'CRIATURA' or c.role|upper == 'CRIATURA') %}
+    {% set c_type = 'creature' if is_creature else 'character' %}
+    <a href="{{ url_for('character', char_id=c.id) }}" style="text-decoration: none; color: inherit;" class="char-card-link" data-type="{{ c_type }}" data-faction="{{ c.faction|upper }}" data-status="{{ c.status|upper }}">
+        <div class="roster-card" style="position: relative;">
+            <div class="roster-img" style="position: relative;">
+                {% if c.portrait %}
+                    <img src="{{ c.portrait }}" style="width:100%; height:100%; object-fit:cover; filter: grayscale(50%) contrast(1.2);">
+                {% else %}
+                    <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#333;">NO IMAGE</div>
+                {% endif %}
+                <!-- Status Badge -->
+                {% set status_bg = '#333' %}
+                {% set status_color = '#fff' %}
+                {% if c.status == 'ACTIVO' %}
+                    {% set status_bg = 'rgba(69, 162, 158, 0.8)' %}
+                {% elif c.status == 'HERIDO' %}
+                    {% set status_bg = 'rgba(214, 154, 46, 0.8)' %}
+                {% elif c.status == 'MUERTO' %}
+                    {% set status_bg = 'rgba(214, 46, 46, 0.8)' %}
+                {% endif %}
+                <span style="position: absolute; top: 10px; right: 10px; background: {{ status_bg }}; color: {{ status_color }}; padding: 3px 8px; font-size: 0.7rem; font-family: var(--font-mono); border-radius: 3px; border: 1px solid rgba(255,255,255,0.2);">
+                    {{ c.status|upper }}
+                </span>
+                
+                <!-- Attributes Column -->
+                {% if is_creature %}
+                <div style="position: absolute; top: 40px; right: 10px; display: flex; flex-direction: column; gap: 6px;">
+                    <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(164, 107, 179, 0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Vitality">
+                        <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">VTL</span>
+                        <span style="font-size: 1rem; font-weight: bold; line-height: 1; color:#a46bb3;">{{ c.vitality|default('-') }}</span>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(164, 107, 179, 0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Speed">
+                        <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">SPD</span>
+                        <span style="font-size: 1rem; font-weight: bold; line-height: 1; color:#a46bb3;">{{ c.speed|default('-') }}</span>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(164, 107, 179, 0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Armor">
+                        <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">ARM</span>
+                        <span style="font-size: 1rem; font-weight: bold; line-height: 1; color:#a46bb3;">{{ c.armor|default('-') }}</span>
+                    </div>
+                </div>
+                {% elif c.attributes %}
+                <div style="position: absolute; top: 40px; right: 10px; display: flex; flex-direction: column; gap: 6px;">
+                    <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Strength">
+                        <span style="font-size: 0.6rem; color: #aaa; line-height: 1; margin-bottom: 2px;">STR</span>
+                        <span style="font-size: 1.1rem; font-weight: bold; line-height: 1;">{{ c.attributes.strength|default(2) }}</span>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Agility">
+                        <span style="font-size: 0.6rem; color: #aaa; line-height: 1; margin-bottom: 2px;">AGI</span>
+                        <span style="font-size: 1.1rem; font-weight: bold; line-height: 1;">{{ c.attributes.agility|default(2) }}</span>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Knowledge">
+                        <span style="font-size: 0.6rem; color: #aaa; line-height: 1; margin-bottom: 2px;">KNO</span>
+                        <span style="font-size: 1.1rem; font-weight: bold; line-height: 1;">{{ c.attributes.knowledge|default(2) }}</span>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Empathy">
+                        <span style="font-size: 0.6rem; color: #aaa; line-height: 1; margin-bottom: 2px;">EMP</span>
+                        <span style="font-size: 1.1rem; font-weight: bold; line-height: 1;">{{ c.attributes.empathy|default(2) }}</span>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Faction Badge -->
+                <span style="position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.7); color: #ccc; padding: 3px 8px; font-size: 0.7rem; font-family: var(--font-mono); border-radius: 3px; border: 1px solid rgba(255,255,255,0.2);">
+                    {{ c.faction|upper }}
+                </span>
+            </div>
+            <div class="roster-info">
+                <h3>{{ c.name|upper }}</h3>
+                <div class="role">{{ c.role|upper }}</div>
+                <ul>
+                    {% if c.personality %}<li>{{ c.personality }}</li>{% endif %}
+                    {% if c.reaction %}<li>{{ c.reaction }}</li>{% endif %}
+                </ul>
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+
+<script>
+    let currentType = 'character';
+
+    function switchCharTab(type) {
+        currentType = type;
+        document.getElementById('tab-character').classList.remove('active-tab');
+        document.getElementById('tab-creature').classList.remove('active-tab');
+        document.getElementById('tab-' + type).classList.add('active-tab');
+        applyFilters();
+    }
+
+    function applyFilters() {
+        const faction = document.getElementById('factionFilter').value;
+        const status = document.getElementById('statusFilter').value;
+        const term = document.getElementById('charSearch').value.toLowerCase();
+        
+        document.querySelectorAll('.char-card-link').forEach(link => {
+            const rowFaction = link.getAttribute('data-faction');
+            const rowStatus = link.getAttribute('data-status');
+            const rowType = link.getAttribute('data-type');
+            const content = link.textContent.toLowerCase();
+            
+            let show = true;
+            
+            if (rowType !== currentType) show = false;
+            
+            // Faction match logic: if character has COLONIA, map it to COLONIA-WY for legacy reasons, 
+            // or just let it match if it contains the word.
+            if (faction !== 'ALL') {
+                if (faction === 'COLONIA-WY' && !(rowFaction.includes('COLONIA') || rowFaction.includes('WY') || rowFaction.includes('WEYLAND'))) {
+                    show = false;
+                } else if (faction === 'CRIATURA' && rowType !== 'creature' && !rowFaction.includes('CRIATURA')) {
+                    show = false;
+                } else if (faction !== 'COLONIA-WY' && faction !== 'CRIATURA' && !rowFaction.includes(faction)) {
+                    show = false;
+                }
+            }
+            
+            if (status !== 'ALL' && rowStatus !== status) show = false;
+            if (term && !content.includes(term)) show = false;
+            
+            link.style.display = show ? '' : 'none';
+        });
+    }
+
+    document.getElementById('factionFilter').addEventListener('change', applyFilters);
+    document.getElementById('statusFilter').addEventListener('change', applyFilters);
+    document.getElementById('charSearch').addEventListener('input', applyFilters);
+    
+    // Initial filter apply
+    applyFilters();
+</script>
+{% endblock %}

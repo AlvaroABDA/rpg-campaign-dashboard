@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <div>
+        <a href="{{ url_for('sessions') }}" class="action-btn" style="text-decoration: none; display: inline-block; margin-bottom: 10px;">&lt; BACK TO DIARY</a>
+        <h2 style="margin: 0; color: var(--accent-green-bright);">SESSION {{ session.session_number }}: {{ session.title|upper }}</h2>
+        <div class="text-secondary font-mono mt-1" style="font-size: 0.9rem;">{{ session.date }}</div>
+    </div>
+    <a href="{{ url_for('session_edit', session_id=session.id) }}" class="action-btn" style="text-decoration: none;">EDIT SESSION</a>
+</div>
+
+<div class="card" style="margin-bottom: 20px; border-left: 3px solid var(--accent-amber);">
+    <h3 class="text-warning" style="margin-top: 0;">SUMMARY</h3>
+    <p style="font-size: 1.1rem; line-height: 1.6;">{{ session.summary }}</p>
+</div>
+
+<div class="card" style="border-left: 3px solid var(--text-primary);">
+    <h3 class="text-primary" style="margin-top: 0;">LOG</h3>
+    <div style="white-space: pre-wrap; font-family: var(--font-mono); font-size: 0.95rem; line-height: 1.6;">{{ session.log }}</div>
+</div>
+{% endblock %}

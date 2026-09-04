@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2 style="margin: 0;">SESSIONS DIARY</h2>
+    <a href="{{ url_for('session_edit', session_id='new') }}" class="action-btn" style="text-decoration: none;">+ NEW SESSION</a>
+</div>
+
+
+
+<div class="grid mt-4">
+    {% if not sessions %}
+        <div class="card">
+            <p class="font-mono text-secondary">NO SESSION RECORDS FOUND.</p>
+        </div>
+    {% else %}
+        {% for s in sessions %}
+        <div class="card">
+            <div class="flex" style="justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <h3 style="margin: 0;"><a href="{{ url_for('session_view', session_id=s.id) }}" class="text-primary" style="text-decoration: none;">SESSION {{ s.session_number }}: {{ s.title|upper }}</a></h3>
+                <span class="text-secondary font-mono" style="font-size: 0.8rem;">{{ s.date }}</span>
+            </div>
+            <p style="margin-bottom: 15px;">{{ s.summary }}</p>
+            <div class="flex gap-2">
+                <a href="{{ url_for('session_view', session_id=s.id) }}" class="action-btn" style="text-decoration: none; padding: 5px 10px; font-size: 0.8rem;">VIEW LOG</a>
+                <a href="{{ url_for('session_edit', session_id=s.id) }}" class="action-btn" style="text-decoration: none; padding: 5px 10px; font-size: 0.8rem;">EDIT</a>
+            </div>
+        </div>
+        {% endfor %}
+    {% endif %}
+</div>
+{% endblock %}

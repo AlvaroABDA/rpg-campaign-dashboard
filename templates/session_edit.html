@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2>{% if session %}EDIT SESSION: {{ session.title|upper }}{% else %}CREATE NEW SESSION{% endif %}</h2>
+    <a href="{{ url_for('sessions') }}" class="action-btn" style="text-decoration: none;">&lt; BACK TO DIARY</a>
+</div>
+
+<div class="card">
+    <form method="POST" action="{{ url_for('session_save') }}">
+        <input type="hidden" name="id" value="{{ session.id if session else 'new' }}">
+        
+        <div class="grid" style="grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+            <div class="form-group">
+                <label class="form-label">SESSION TITLE</label>
+                <input type="text" name="title" value="{{ session.title if session else '' }}" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">SESSION NUMBER</label>
+                <input type="number" name="session_number" value="{{ session.session_number if session else '' }}" min="0">
+            </div>
+            <div class="form-group">
+                <label class="form-label">DATE PLAYED</label>
+                <input type="date" name="date" value="{{ session.date if session else '' }}" style="background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary); padding: 8px; font-family: var(--font-mono); width: 100%; box-sizing: border-box;">
+            </div>
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 15px;">
+            <div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                <label class="form-label text-warning" style="margin: 0;">SUMMARY (BRIEF)</label>
+                <button type="button" id="summarize-btn" class="action-btn" style="padding: 2px 10px; font-size: 0.8rem; border-color: var(--accent-amber); color: var(--accent-amber);">[ AI AUTO-SUMMARY ]</button>
+            </div>
+            <textarea name="summary" id="summary-area" rows="3">{{ session.summary if session else '' }}</textarea>
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 20px;">
+            <div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                <label class="form-label text-primary" style="margin: 0;">SESSION LOG (DETAILED NOTES)</label>
+                <button type="button" id="dictate-btn" class="action-btn" style="padding: 2px 10px; font-size: 0.8rem; border-color: var(--accent-green-bright); color: var(--accent-green-bright);">[ DICTATION MODE: OFF ]</button>
+            </div>
+            <textarea name="log" rows="15">{{ session.log if session else '' }}</textarea>
+        </div>
+        
+        <div class="flex gap-2">
+            <button type="submit" class="action-btn" style="flex: 3; padding: 10px; font-size: 1.1rem;">SAVE SESSION DATA</button>
+            {% if session %}
+            <button type="button" class="action-btn text-danger" style="flex: 1; padding: 10px; font-size: 1.1rem; border-color: var(--accent-red);" onclick="if(confirm('Delete this session? This cannot be undone.')) { document.getElementById('delete-session-form').submit(); }">DELETE</button>
+            {% endif %}
+        </div>
+    </form>
+    
+    {% if session %}
+    <form id="delete-session-form" method="POST" action="{{ url_for('session_delete', session_id=session.id) }}" style="display: none;"></form>
+    {% endif %}
+</div>
+
+<script>
+    const dictateBtn = document.getElementById('dictate-btn');
+    const logTextArea = document.querySelector('textarea[name="log"]');
+    
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'es-ES'; // Spanish dictation
+        recognition.continuous = true; // Keep listening until stopped
+        recognition.interimResults = true; // Show results while speaking
+        
+        let isDictating = false;
+        let finalTranscript = '';
+        
+        dictateBtn.addEventListener('click', () => {
+            if (isDictating) {
+                recognition.stop();
+            } else {
+                finalTranscript = logTextArea.value; 
+                if (finalTranscript && !finalTranscript.endsWith(' ') && !finalTranscript.endsWith('\n')) {
+                    finalTranscript += ' ';
+                }
+                recognition.start();
+            }
+        });
+        
+        recognition.onstart = function() {
+            isDictating = true;
+            dictateBtn.innerText = '[ DICTATION MODE: RECORDING... ]';
+            dictateBtn.style.backgroundColor = 'var(--accent-green-bright)';
+            dictateBtn.style.color = 'var(--bg-color)';
+            dictateBtn.style.animation = 'pulse 1s infinite';
+        };
+        
+        recognition.onresult = function(event) {
+            let interimTranscript = '';
+            for (let i = event.resultIndex; i < event.results.length; ++i) {
+                if (event.results[i].isFinal) {
+                    finalTranscript += event.results[i][0].transcript + ' ';
+                } else {
+                    interimTranscript += event.results[i][0].transcript;
+                }
+            }
+            logTextArea.value = finalTranscript + interimTranscript;
+            logTextArea.scrollTop = logTextArea.scrollHeight;
+        };
+        
+        recognition.onerror = function(event) {
+            console.error("Speech recognition error", event.error);
+        };
+        
+        recognition.onend = function() {
+            // Only stop dictating if the user explicitly clicked the button.
+            // If it stopped due to a pause, we could auto-restart, but standard behavior is to just end.
+            isDictating = false;
+            dictateBtn.innerText = '[ DICTATION MODE: OFF ]';
+            dictateBtn.style.backgroundColor = 'transparent';
+            dictateBtn.style.color = 'var(--accent-green-bright)';
+            dictateBtn.style.animation = 'none';
+        };
+    } else {
+        dictateBtn.style.display = 'none';
+    }
+    
+    // Auto-Summarize Logic
+    const summarizeBtn = document.getElementById('summarize-btn');
+    const summaryArea = document.getElementById('summary-area');
+    
+    summarizeBtn.addEventListener('click', async () => {
+        const logContent = logTextArea.value;
+        if (!logContent.trim()) {
+            alert('NO SESSION LOG DATA DETECTED FOR SUMMARIZATION.');
+            return;
+        }
+        
+        summarizeBtn.innerText = '[ PROCESANDO... ]';
+        summarizeBtn.style.animation = 'pulse 1s infinite';
+        
+        try {
+            const res = await fetch('/api/muthur/summarize', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ log: logContent })
+            });
+            const data = await res.json();
+            
+            if (data.summary) {
+                summaryArea.value = data.summary;
+            } else if (data.error) {
+                alert('API ERROR: ' + data.error);
+            }
+        } catch(e) {
+            alert('SYSTEM ERROR OCURRED.');
+        }
+        
+        summarizeBtn.innerText = '[ AI AUTO-SUMMARY ]';
+        summarizeBtn.style.animation = 'none';
+    });
+</script>
+
+<style>
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.5; }
+        100% { opacity: 1; }
+    }
+</style>
+{% endblock %}

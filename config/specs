@@ -1,0 +1,754 @@
+# ALIEN CAMPAIGN DOSSIER
+
+## Product Specification — MVP
+
+### 1. Concepto
+
+Crear una aplicación local para gestionar una campaña de rol de ciencia ficción/horror inspirada en **Alien RPG**.
+
+La aplicación NO es un VTT.
+
+Es un **dossier digital del Director de Juego** para consultar rápidamente:
+
+* personajes;
+* localizaciones;
+* imágenes;
+* mapas;
+* notas;
+* estado general de la campaña.
+
+La prioridad absoluta es la **velocidad de consulta durante una partida**.
+
+El Director debe poder encontrar un NPC en segundos, abrir su retrato y consultar su información sin navegar por menús complejos.
+
+---
+
+# 2. Arquitectura
+
+## Backend
+
+* Python
+* Flask
+* Jinja2
+
+## Frontend
+
+* HTML5
+* CSS3
+* JavaScript vanilla
+
+Evitar frameworks frontend salvo necesidad real.
+
+## Persistencia
+
+Utilizar archivos JSON.
+
+No utilizar base de datos en el MVP.
+
+La aplicación debe poder ejecutarse localmente:
+
+```text
+python app.py
+```
+
+---
+
+# 3. Estructura del proyecto
+
+```text
+alien_campaign_dossier/
+
+├── app.py
+│
+├── data/
+│   ├── campaign.json
+│   ├── characters.json
+│   ├── locations.json
+│   └── notes.json
+│
+├── assets/
+│   ├── characters/
+│   ├── locations/
+│   ├── maps/
+│   └── gallery/
+│
+├── templates/
+│   ├── base.html
+│   ├── dashboard.html
+│   ├── characters.html
+│   ├── character.html
+│   ├── locations.html
+│   ├── location.html
+│   ├── gallery.html
+│   └── editor.html
+│
+├── static/
+│   ├── css/
+│   │   └── main.css
+│   └── js/
+│       └── app.js
+│
+└── export/
+```
+
+---
+
+# 4. Dirección artística
+
+La aplicación debe tener una estética inspirada en:
+
+* Alien;
+* Alien RPG;
+* ciencia ficción industrial;
+* instalaciones Weyland-Yutani;
+* terminales industriales;
+* documentación militar;
+* expedientes corporativos;
+* interfaces de diagnóstico;
+* tecnología retrofuturista.
+
+### Sensación general
+
+Debe parecer una herramienta interna de una instalación industrial.
+
+**Oscura, funcional, usada y ligeramente incómoda.**
+
+No debe parecer una aplicación SaaS moderna.
+
+Evitar:
+
+* cyberpunk;
+* neón;
+* RGB;
+* glassmorphism;
+* gradientes modernos;
+* exceso de sombras suaves;
+* tarjetas redondeadas excesivamente;
+* estética "gaming".
+
+---
+
+# 5. Paleta
+
+Base:
+
+* negro;
+* gris carbón;
+* gris metálico;
+* blanco roto.
+
+Acentos:
+
+* verde fósforo muy apagado;
+* ámbar;
+* rojo exclusivamente para peligro/alerta.
+
+Los colores deben utilizarse con moderación.
+
+---
+
+# 6. Tipografía
+
+Combinar:
+
+* sans-serif condensada para títulos;
+* monoespaciada para información técnica.
+
+Utilizar mayúsculas en etiquetas técnicas.
+
+Ejemplo:
+
+```text
+CERBERUS STATUS
+COLONY SECURITY
+SUBJECT LOCATION
+BIOLOGICAL STATUS
+```
+
+---
+
+# 7. Dashboard principal
+
+Debe mostrar inmediatamente:
+
+```text
+ALIEN // CAMPAIGN DOSSIER
+
+CAMPAIGN: TALOS
+CHAPTER: 02
+LOCATION: COLONY
+STATUS: ACTIVE
+```
+
+Y una navegación sencilla:
+
+```text
+CHARACTERS
+LOCATIONS
+MAPS
+GALLERY
+NOTES
+CAMPAIGN
+EDITOR
+```
+
+---
+
+# 8. Estado de campaña
+
+Mostrar un pequeño resumen de estado.
+
+No convertirlo en un dashboard lleno de estadísticas.
+
+Ejemplo:
+
+```text
+CAMPAIGN STATE
+
+CERBERUS        ACTIVE / DEGRADED
+TALOS I         DESTROYED
+TALASA          ACTIVE
+COLONY          ISOLATED
+EREBUS          HIDDEN
+XENOMORPH       PRESENT
+RESCUE FORCE    UNKNOWN
+```
+
+### IMPORTANTE: CERBERUS
+
+Cerberus NO es un sistema de comunicaciones.
+
+Cerberus es un **protocolo corporativo de cuarentena de Weyland-Yutani**.
+
+Su función es:
+
+* impedir abandonar el sistema;
+* controlar sistemas de seguridad;
+* controlar androides;
+* proteger activos de Weyland-Yutani;
+* restringir determinadas acciones;
+* impedir actuaciones contrarias a los intereses de WY;
+* mantener la cuarentena.
+
+Después de la destrucción de Talos I, Cerberus debe representarse como:
+
+```text
+CERBERUS
+STATUS: ACTIVE / DEGRADED
+
+QUARANTINE: ACTIVE
+EVACUATION: RESTRICTED
+ANDROID CONTROL: ACTIVE
+SECURITY CONTROL: ACTIVE
+WY AUTHORITY: ACTIVE
+SYSTEM INTEGRITY: DEGRADED
+```
+
+El estado "degraded" representa que Talos I ha sido destruida y determinados sistemas han perdido coordinación o infraestructura.
+
+Cerberus continúa siendo una fuerza narrativa activa.
+
+---
+
+# 9. Personajes
+
+Esta es la función principal de la aplicación.
+
+Mostrar una cuadrícula de retratos.
+
+Cada tarjeta:
+
+```text
+┌────────────────────────────┐
+│                            │
+│          PORTRAIT          │
+│                            │
+├────────────────────────────┤
+│ MARA VENN                  │
+│ COLONY DIRECTOR            │
+│                            │
+│ ADMINISTRATION             │
+│ ● ALIVE                    │
+└────────────────────────────┘
+```
+
+---
+
+# 10. Filtros
+
+Los personajes deben poder filtrarse por:
+
+* nombre;
+* localización;
+* rol;
+* facción;
+* estado;
+* importancia.
+
+Estados:
+
+```text
+ALIVE
+INJURED
+MISSING
+INFECTED
+DEAD
+UNKNOWN
+```
+
+Facciones iniciales:
+
+```text
+COLONY
+EREBUS
+TALASA
+WEYLAND-YUTANI
+MILITARY
+UNKNOWN
+```
+
+---
+
+# 11. Ficha de personaje
+
+La ficha debe mostrar:
+
+### IDENTIDAD
+
+* nombre;
+* retrato;
+* rol;
+* facción;
+* localización;
+* estado.
+
+### PUBLIC INFORMATION
+
+Información que podría conocer un jugador.
+
+### GM INFORMATION
+
+Información exclusiva del Director.
+
+### SECRETS
+
+Información que nunca debe mostrarse accidentalmente.
+
+### RELATIONSHIPS
+
+Relaciones con otros NPCs.
+
+### NOTES
+
+Campo libre editable.
+
+---
+
+# 12. Ejemplo de ficha
+
+```text
+MARA VENN
+
+COLONY DIRECTOR
+FACTION: COLONY
+LOCATION: ADMINISTRATION
+STATUS: ALIVE
+
+────────────────────────
+
+PUBLIC INFORMATION
+
+Directora civil de la colonia.
+Responsable de mantener el orden durante el aislamiento.
+
+────────────────────────
+
+GM INFORMATION
+
+La destrucción de Talos ha dejado a la colonia
+sin capacidad real para verificar qué está ocurriendo.
+
+────────────────────────
+
+SECRETS
+
+Ha ocultado varios incidentes menores
+para evitar el pánico.
+
+────────────────────────
+
+RELATIONSHIPS
+
+Rhea Kovacs       +2
+Darius Holt       +1
+Erebus            -3
+Recent Arrivals   -1
+```
+
+---
+
+# 13. Localizaciones
+
+Cada localización debe tener:
+
+* nombre;
+* imagen;
+* descripción;
+* estado;
+* personajes asociados;
+* amenazas;
+* eventos;
+* notas.
+
+Ejemplo:
+
+```text
+SECTOR 08 // MINING
+
+STATUS: RESTRICTED
+
+DESCRIPTION
+Zona de extracción situada en la periferia
+industrial de la colonia.
+
+CHARACTERS
+Gabriel Rusk
+Milo Santek
+
+KNOWN EVENTS
+Missing worker
+Unidentified noises
+Restricted access
+```
+
+---
+
+# 14. Mapas
+
+Crear una sección específica para mapas.
+
+Debe permitir:
+
+* cargar mapas;
+* visualizarlos;
+* zoom;
+* desplazamiento;
+* pantalla completa.
+
+No implementar todavía un sistema GIS complejo.
+
+No convertir el mapa en un VTT.
+
+El mapa es principalmente una **referencia visual para el Director**.
+
+---
+
+# 15. Galería
+
+Galería para:
+
+* retratos;
+* mapas;
+* concept art;
+* localizaciones;
+* referencias visuales;
+* fotografías.
+
+Cada imagen puede tener:
+
+* título;
+* categoría;
+* descripción.
+
+El visor debe permitir abrir la imagen en tamaño grande.
+
+---
+
+# 16. Editor
+
+El programa debe incluir un modo EDITOR.
+
+Debe permitir:
+
+### PERSONAJES
+
+* crear;
+* editar;
+* eliminar;
+* cambiar retrato;
+* modificar estado;
+* modificar facción;
+* modificar localización;
+* añadir relaciones;
+* editar secretos;
+* editar notas.
+
+### LOCALIZACIONES
+
+* crear;
+* editar;
+* eliminar;
+* añadir imagen;
+* asociar personajes;
+* añadir notas.
+
+### GALERÍA
+
+* subir imágenes;
+* categorizar;
+* eliminar;
+* modificar descripción.
+
+---
+
+# 17. Búsqueda global
+
+Debe existir una búsqueda visible en la interfaz.
+
+Buscar en:
+
+* personajes;
+* localizaciones;
+* notas;
+* etiquetas.
+
+Ejemplo:
+
+```text
+SEARCH: EREBUS
+```
+
+Resultados:
+
+```text
+CHARACTERS
+Kellan Orso
+Juno Kerra
+Milo Santek
+Elena Varga
+
+LOCATIONS
+Abandoned Sector
+
+NOTES
+Erebus Survivors
+```
+
+---
+
+# 18. Navegación
+
+Debe ser extremadamente rápida.
+
+Desde cualquier personaje:
+
+```text
+← BACK
+
+RELATED CHARACTERS
+
+RHEA KOVACS
+DARIUS HOLT
+TOMAS VALE
+```
+
+Al pulsar sobre ellos se abre directamente su ficha.
+
+Lo mismo para localizaciones.
+
+---
+
+# 19. Datos iniciales
+
+Crear datos de demostración utilizando el contenido actual de la campaña.
+
+### COLONIA
+
+* Mara Venn
+* Rhea Kovacs
+* Tomas Vale
+* Sera Malik
+* Darius Holt
+* Ivo Chen
+* Nia Okafor
+* Supervisor-7
+* Dr. Elias Noren
+* Juno Kerra
+* Pavel Orlov
+* Anaïs Moreau
+* Gabriel Rusk
+* Lidia Serrano
+* Kenji Arata
+
+### EREBUS
+
+* Kellan "Rick" Orso
+* Milo Santek
+* Elena "Nell" Varga
+
+### OTROS
+
+* Superviviente herido
+
+El contenido deberá poder modificarse desde el editor.
+
+---
+
+# 20. Datos de campaña iniciales
+
+```text
+CAMPAIGN: TALOS
+CHAPTER: 02
+
+TALOS I
+DESTROYED
+
+TALASA
+ACTIVE
+
+COLONY
+ISOLATED
+
+CERBERUS
+ACTIVE / DEGRADED
+
+EREBUS
+SURVIVORS HIDDEN
+
+XENOMORPH
+PRESENT
+
+EGGS
+UNKNOWN LOCATION / DESCENT CRAFT
+
+RESCUE FORCE
+NOT YET ARRIVED
+```
+
+---
+
+# 21. HTML exportado
+
+Debe existir un botón:
+
+```text
+EXPORT CAMPAIGN
+```
+
+El sistema genera:
+
+```text
+export/
+    index.html
+```
+
+El archivo debe poder abrirse directamente:
+
+```text
+file:///.../index.html
+```
+
+sin Flask.
+
+Sin Python.
+
+Sin servidor.
+
+Sin Internet.
+
+Sin CDN.
+
+---
+
+# 22. Exportación autocontenida
+
+El HTML exportado debe incluir:
+
+* HTML;
+* CSS;
+* JavaScript;
+* datos JSON;
+* imágenes.
+
+Las imágenes deberán estar embebidas mediante Base64 o mecanismo equivalente.
+
+El resultado final debe ser realmente portable.
+
+Idealmente:
+
+```text
+CAMPAIGN.html
+```
+
+Un único archivo.
+
+---
+
+# 23. Responsive
+
+Prioridad:
+
+1. escritorio;
+2. portátil;
+3. tablet.
+
+Debe ser usable en una pantalla pequeña durante una partida.
+
+---
+
+# 24. Principios de UX
+
+La aplicación debe responder a tres preguntas:
+
+### ¿Quién es?
+
+Encontrar un NPC inmediatamente.
+
+### ¿Dónde está?
+
+Ver rápidamente su localización.
+
+### ¿Qué necesito recordar?
+
+Leer rápidamente información pública, información GM, secretos y notas.
+
+No añadir información innecesaria.
+
+No llenar la interfaz de gráficos.
+
+No convertir cada elemento en una tarjeta.
+
+La aplicación debe sentirse como un **expediente interactivo**.
+
+---
+
+# 25. MVP
+
+La primera versión únicamente necesita:
+
+1. Dashboard.
+2. Personajes.
+3. Fichas.
+4. Localizaciones.
+5. Mapas.
+6. Galería.
+7. Editor.
+8. JSON.
+9. Búsqueda.
+10. Exportación HTML autocontenido.
+
+No implementar todavía:
+
+* combate;
+* tiradas;
+* inventario;
+* reglas;
+* timeline automático;
+* IA;
+* VTT;
+* autenticación;
+* multijugador;
+* servidor remoto;
+* sistema de permisos.
+
+La arquitectura debe permitir añadirlos posteriormente si fueran necesarios.

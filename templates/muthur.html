@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2><span class="status-indicator active" style="display: inline-block; margin-right: 10px;"></span>MU/TH/UR 6000 TERMINAL</h2>
+    <div>
+        {% if is_gm %}
+        <label style="color: var(--accent-red); font-family: var(--font-mono); font-size: 0.9rem; display: flex; align-items: center; gap: 5px; cursor: pointer;" title="If active, MU/TH/UR will access Classified GM Lore.">
+            <input type="checkbox" id="gmClearanceToggle"> AUTHORIZATION: GM OVERRIDE
+        </label>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card flex flex-col" style="height: 70vh; background: #050505; border: 1px solid var(--border-color); position: relative; overflow: hidden;">
+    <!-- CRT lines overlay -->
+    <div style="position: absolute; top:0; left:0; right:0; bottom:0; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06)); background-size: 100% 4px, 6px 100%; pointer-events: none; z-index: 5;"></div>
+    
+    <div id="chatLog" style="flex-grow: 1; overflow-y: auto; padding: 20px; font-family: var(--font-mono); font-size: 1.1rem; color: var(--accent-green-bright); text-shadow: 0 0 5px rgba(102, 252, 241, 0.5); z-index: 2; display: flex; flex-direction: column; gap: 15px;">
+        <div>> INICIANDO CONEXIÓN SEGURA...</div>
+        <div>> ENLACE ESTABLECIDO.</div>
+        <div>> SALUDOS. SOY MU/TH/UR 6000. ¿CÓMO PUEDO AYUDAR A LA GESTIÓN DE LA COLONIA?</div>
+    </div>
+    
+    <div style="padding: 20px; border-top: 1px solid rgba(69, 162, 158, 0.3); z-index: 2;">
+        <form id="muthurForm" class="flex gap-2" onsubmit="sendMessage(event)">
+            <span style="font-family: var(--font-mono); color: var(--accent-green-bright); font-size: 1.2rem; align-self: center;">></span>
+            <input type="text" id="userInput" style="flex-grow: 1; background: transparent; border: none; color: var(--text-primary); font-family: var(--font-mono); font-size: 1.1rem; box-shadow: none;" placeholder="INGRESE COMANDO..." autocomplete="off" required>
+            <button type="submit" class="action-btn" style="padding: 10px 20px;">[ SEND ]</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const chatLog = document.getElementById('chatLog');
+    const userInput = document.getElementById('userInput');
+    
+    async function sendMessage(e) {
+        e.preventDefault();
+        const msg = userInput.value;
+        if(!msg) return;
+        
+        // Append user msg
+        chatLog.innerHTML += `<div style="color: #fff;">> USER: ${msg}</div>`;
+        userInput.value = '';
+        chatLog.scrollTop = chatLog.scrollHeight;
+        
+        // Append loading
+        const loadingId = 'loading-' + Date.now();
+        chatLog.innerHTML += `<div id="${loadingId}">> PROCESANDO...</div>`;
+        chatLog.scrollTop = chatLog.scrollHeight;
+        
+        const gmClearance = document.getElementById('gmClearanceToggle') ? document.getElementById('gmClearanceToggle').checked : false;
+        
+        try {
+            const res = await fetch('/api/muthur/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: msg, gm_clearance: gmClearance })
+            });
+            const data = await res.json();
+            
+            document.getElementById(loadingId).remove();
+            
+            // Format response (replace newlines with br)
+            const formattedRes = data.response.replace(/\n/g, '<br>');
+            chatLog.innerHTML += `<div>> ${formattedRes}</div>`;
+            chatLog.scrollTop = chatLog.scrollHeight;
+        } catch(err) {
+            document.getElementById(loadingId).remove();
+            chatLog.innerHTML += `<div class="text-danger">> ERROR DE TRANSMISIÓN.</div>`;
+        }
+    }
+</script>
+{% endblock %}

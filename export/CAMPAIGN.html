@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alien Campaign Dossier - EXPORT</title>
+    <style>:root {
+    --bg-color: #0b0c10;
+    --panel-bg: #1f2833;
+    --text-primary: #c5c6c7;
+    --text-secondary: #8b929a;
+    --accent-green: #45a29e;
+    --accent-green-bright: #66fcf1;
+    --accent-amber: #f2a900;
+    --accent-red: #d32f2f;
+    --border-color: #45a29e;
+    --font-sans: 'Arial Narrow', 'Helvetica Condensed', sans-serif;
+    --font-mono: 'Courier New', Courier, monospace;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+    text-transform: uppercase;
+    overflow-x: hidden;
+}
+
+.terminal-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    background-color: var(--panel-bg);
+    border-right: 2px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+}
+
+.sidebar-header h1 {
+    font-size: 1.2rem;
+    color: var(--accent-green-bright);
+    margin: 0 0 10px 0;
+    letter-spacing: 2px;
+}
+
+.system-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    margin-bottom: 30px;
+}
+
+.status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--text-secondary);
+}
+.status-indicator.active {
+    background-color: var(--accent-green-bright);
+    box-shadow: 0 0 5px var(--accent-green-bright);
+}
+
+.main-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    flex-grow: 1;
+}
+
+.nav-link {
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 1.1rem;
+    padding: 10px 15px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    letter-spacing: 1px;
+}
+
+.nav-link:hover, .nav-link.active {
+    background-color: rgba(69, 162, 158, 0.15);
+    border: 1px solid var(--border-color);
+    color: var(--accent-green-bright);
+    box-shadow: 0 0 10px rgba(69, 162, 158, 0.2);
+}
+
+.action-btn {
+    margin-top: auto;
+    border: 1px solid var(--accent-amber);
+    color: var(--accent-amber);
+    text-align: center;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+.action-btn:hover {
+    background-color: rgba(242, 169, 0, 0.15);
+    border-color: var(--accent-amber);
+    color: var(--accent-amber);
+    box-shadow: 0 0 10px rgba(242, 169, 0, 0.3);
+}
+
+.sidebar-footer {
+    margin-top: 20px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.content-area {
+    flex-grow: 1;
+    padding: 30px;
+    overflow-y: auto;
+}
+
+h2, h3, h4 {
+    color: var(--accent-green);
+    letter-spacing: 1px;
+}
+
+.card {
+    background-color: var(--panel-bg);
+    border: 1px solid rgba(69, 162, 158, 0.3);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    border-color: rgba(69, 162, 158, 0.6);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.5);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 25px;
+}
+
+/* Formularios modernos */
+input, select, textarea {
+    background: #000;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 10px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    width: 100%;
+    box-sizing: border-box;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent-green-bright);
+    box-shadow: 0 0 5px rgba(102, 252, 241, 0.5);
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+
+.text-danger { color: var(--accent-red); }
+.text-warning { color: var(--accent-amber); }
+.text-success { color: var(--accent-green-bright); }
+.font-mono { font-family: var(--font-mono); }
+
+/* Utility classes */
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.gap-2 { gap: 10px; }
+.gap-4 { gap: 20px; }
+.mt-4 { margin-top: 20px; }
+.mb-2 { margin-bottom: 10px; }
+
+/* Tabla Roster */
+.roster-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+}
+
+.roster-table th, .roster-table td {
+    border: 1px solid rgba(69, 162, 158, 0.2);
+    padding: 10px;
+    text-align: left;
+}
+
+.roster-table th {
+    background-color: rgba(69, 162, 158, 0.1);
+    color: var(--accent-green-bright);
+}
+
+.roster-table tr:hover {
+    background-color: rgba(255, 255, 255, 0.02);
+}
+
+.roster-table a {
+    color: var(--accent-green-bright);
+    text-decoration: none;
+    transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.roster-table a:hover {
+    color: var(--accent-amber);
+    text-shadow: 0 0 5px rgba(242, 169, 0, 0.5);
+}
+
+/* Roster Grid (Galería de personajes) */
+.roster-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.roster-card {
+    background: #0a0a0a;
+    border: 1px solid #333;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.char-card-link:hover .roster-card {
+    border-color: var(--accent-green-bright);
+    box-shadow: 0 4px 10px rgba(102, 252, 241, 0.2);
+    transform: translateY(-2px);
+}
+
+.roster-img {
+    height: 250px;
+    background: #111;
+    border-bottom: 1px solid #333;
+}
+
+.roster-info {
+    padding: 15px;
+    font-family: var(--font-mono);
+}
+
+.roster-info h3 {
+    margin: 0 0 5px 0;
+    font-size: 1.1rem;
+    color: #e0e0e0;
+    letter-spacing: 1px;
+}
+
+.roster-info .role {
+    font-size: 0.75rem;
+    color: #888;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.roster-info ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 0.8rem;
+    color: #a0a0a0;
+}
+
+.roster-info ul li {
+    margin-bottom: 6px;
+    padding-left: 10px;
+    position: relative;
+    line-height: 1.3;
+}
+
+.roster-info ul li::before {
+    content: '-';
+    position: absolute;
+    left: 0;
+    color: #555;
+}
+
+</style>
+    <style>
+        .page { display: none; }
+        .page.active { display: block; }
+    </style>
+</head>
+<body>
+    <div class="terminal-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>W-Y CORP // TERMINAL</h1>
+                <div class="system-status">
+                    <span class="status-indicator active"></span>
+                    <span>SYSTEM ONLINE (OFFLINE MODE)</span>
+                </div>
+            </div>
+            
+            <nav class="main-nav">
+                <a href="#" onclick="showPage('dashboard')" class="nav-link">DASHBOARD</a>
+                <a href="#" onclick="showPage('characters')" class="nav-link">CHARACTERS</a>
+                <a href="#" onclick="showPage('locations')" class="nav-link">LOCATIONS</a>
+                <a href="#" onclick="showPage('maps')" class="nav-link">FACILITY MAPS</a>
+                <a href="#" onclick="alert('ERROR: CONEXIÓN CON MAINFRAME RECHAZADA. MODO OFFLINE ACTIVO.')" class="nav-link" style="color: var(--text-secondary); text-decoration: line-through;">MU/TH/UR 6000</a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <p>AUTHORIZATION: GM-LEVEL</p>
+                <p>STATUS: LOCAL EXPORT</p>
+            </div>
+        </aside>
+
+        <main class="content-area" id="app-root">
+            
+            <!-- DASHBOARD PAGE -->
+            <div id="page-dashboard" class="page active">
+                <div class="header-banner mb-2 flex" style="align-items: center; justify-content: space-between;">
+                    <h2 style="margin: 0; padding-right: 20px;">ALIEN // CAMPAIGN DOSSIER</h2>
+                </div>
+
+                <div class="ticker-wrap" style="background: rgba(0,0,0,0.8); border: 1px solid var(--border-color); border-radius: 4px; overflow: hidden; white-space: nowrap; padding: 5px 0; margin-bottom: 20px; font-family: var(--font-mono); font-size: 0.85rem;">
+                    <div class="ticker-move" style="display: inline-block;" id="exp_ticker_content">
+                        <!-- Ticker content injected by JS -->
+                    </div>
+                </div>
+
+                <style>
+                @keyframes ticker {
+                    0% { transform: translateX(100%); }
+                    100% { transform: translateX(-100%); }
+                }
+                .ticker-move {
+                    animation: ticker 40s linear infinite;
+                    padding-left: 100%;
+                }
+                .ticker-wrap:hover .ticker-move {
+                    animation-play-state: paused;
+                }
+                </style>
+
+                <div class="card mt-4">
+                    <div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 style="margin: 0;">ROSTER DE LA COLONIA</h3>
+                        <div class="filters flex gap-2">
+                            <select id="expFactionFilter" style="width: 150px; padding: 5px;" onchange="applyExpFilters()">
+                                <option value="ALL">FACTION: ALL</option>
+                                <option value="TALASA">TALASA</option>
+                                <option value="COLONIA-WY">COLONIA-WY</option>
+                                <option value="EREBUS">EREBUS</option>
+                                <option value="CRIATURA">CRIATURA</option>
+                            </select>
+                            <select id="expStatusFilter" style="width: 150px; padding: 5px;" onchange="applyExpFilters()">
+                                <option value="ALL">STATUS: ALL</option>
+                                <option value="ACTIVO">ACTIVO</option>
+                                <option value="HERIDO">HERIDO</option>
+                                <option value="DESAPARECIDO">DESAPARECIDO</option>
+                                <option value="MUERTO">MUERTO</option>
+                            </select>
+                            <input type="text" id="expNameFilter" placeholder="SEARCH NAME..." style="width: 150px; padding: 5px;" oninput="applyExpFilters()">
+                        </div>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="roster-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Personaje</th>
+                                    <th>Facción</th>
+                                    <th>Zona</th>
+                                    <th>Rol</th>
+                                    <th>Personalidad / función</th>
+                                    <th>Qué sabe / secreto</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="exp_roster_body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHARACTERS PAGE -->
+            <div id="page-characters" class="page">
+                <div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="margin: 0;">PERSONNEL FILES</h2>
+                    <div class="filters flex gap-2">
+                        <select id="expCharFactionFilter" style="width: 150px; padding: 5px; background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary); font-family: var(--font-mono);" onchange="applyExpCharFilters()">
+                            <option value="ALL">FACTION: ALL</option>
+                            <option value="TALASA">TALASA</option>
+                            <option value="COLONIA-WY">COLONIA-WY</option>
+                            <option value="EREBUS">EREBUS</option>
+                            <option value="CRIATURA">CRIATURA</option>
+                        </select>
+                        <select id="expCharStatusFilter" style="width: 150px; padding: 5px; background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary); font-family: var(--font-mono);" onchange="applyExpCharFilters()">
+                            <option value="ALL">STATUS: ALL</option>
+                            <option value="ACTIVO">ACTIVO</option>
+                            <option value="HERIDO">HERIDO</option>
+                            <option value="DESAPARECIDO">DESAPARECIDO</option>
+                            <option value="MUERTO">MUERTO</option>
+                        </select>
+                        <input type="text" id="expCharSearch" placeholder="SEARCH NAME..." style="background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary); padding: 5px; font-family: var(--font-mono); width: 150px;" oninput="applyExpCharFilters()">
+                    </div>
+                </div>
+                <div class="roster-grid mt-4" id="exp_chars_grid"></div>
+            </div>
+
+            <!-- CHARACTER DETAIL PAGE -->
+            <div id="page-character-detail" class="page">
+                <a href="#" onclick="showPage('characters')" class="nav-link" style="display: inline-block; margin-bottom: 20px;">&larr; BACK</a>
+                <div class="flex gap-2" id="exp_char_detail_container"></div>
+            </div>
+
+            <!-- LOCATIONS PAGE -->
+            <div id="page-locations" class="page">
+                <h2>LOCATIONS</h2>
+                <div class="grid mt-4" id="exp_locs_grid"></div>
+            </div>
+
+            <!-- MAPS PAGE -->
+            <div id="page-maps" class="page">
+                <h2>FACILITY MAPS</h2>
+                <div class="roster-grid mt-4" id="exp_maps_grid"></div>
+            </div>
+
+            <!-- MAP DETAIL PAGE -->
+            <div id="page-map-detail" class="page">
+                <a href="#" onclick="showPage('maps')" class="action-btn" style="padding: 5px 10px; display: inline-block; margin-bottom: 20px; text-decoration: none;">&lt; BACK</a>
+                <h2 id="exp_map_name">MAP</h2>
+                <div style="display: flex; justify-content: center; align-items: center; background: #050505; border: 1px solid #333; padding: 20px;">
+                    <div id="exp_map_canvas" style="display: grid; grid-template-columns: repeat(25, 20px); grid-template-rows: repeat(25, 20px); gap: 1px; background: #111; border: 1px solid #444;">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const campaign = {"name": "TALOS", "chapter": "02", "status": [{"name": "TALOS I", "value": "DESTROYED"}, {"name": "TALASA", "value": "ACTIVE"}, {"name": "COLONY", "value": "ISOLATED"}, {"name": "CERBERUS", "value": "ACTIVE / DEGRADED"}, {"name": "EREBUS", "value": "SURVIVORS HIDDEN"}, {"name": "XENOMORPH", "value": "PRESENT"}, {"name": "EGGS", "value": "UNKNOWN LOCATION / DESCENT CRAFT"}, {"name": "RESCUE FORCE", "value": "NOT YET ARRIVED"}], "cerberus": {"status": "ACTIVE / DEGRADED", "quarantine": "ACTIVE", "evacuation": "RESTRICTED", "android_control": "ACTIVE", "security_control": "ACTIVE", "wy_authority": "ACTIVE", "system_integrity": "DEGRADED"}};
+        const characters = [{"id": "1", "name": "Mara Venn", "location": "Administraci\u00f3n", "role": "Directora de colonia", "personality": "Responsable, agotada, intenta mantener el orden", "secrets": "No sabe qu\u00e9 ocurri\u00f3 con Talos y teme que la colonia quede aislada indefinidamente", "reaction": "Desconfianza institucional. Necesita explicaciones", "faction": "COLONIA", "status": "ACTIVO", "portrait": "", "public_info": "Directora civil de la colonia. Responsable de mantener el orden durante el aislamiento.", "gm_info": "La destrucci\u00f3n de Talos ha dejado a la colonia sin capacidad real para verificar qu\u00e9 est\u00e1 ocurriendo.", "relationships": [], "notes": "", "attributes": {"empathy": 3, "strength": 2, "knowledge": 4, "agility": 2}}, {"id": "2", "name": "Rhea Kovacs", "location": "Seguridad", "role": "Jefa de seguridad", "personality": "Dura, pragm\u00e1tica, muy desconfiada", "secrets": "Ha ocultado varios incidentes menores para evitar el p\u00e1nico", "reaction": "Hostil / vigilante", "faction": "SEGURIDAD", "status": "ACTIVO", "portrait": "", "public_info": "Jefa de seguridad de la colonia.", "gm_info": "Tiene dudas sobre las directrices de WY.", "relationships": [], "notes": "", "attributes": {"empathy": 1, "strength": 4, "knowledge": 3, "agility": 4}}, {"id": "3", "name": "Tomas Vale", "location": "Seguridad", "role": "Segundo de seguridad", "personality": "Emp\u00e1tico, m\u00e1s flexible que Rhea", "secrets": "Ha empezado a sospechar que los informes oficiales no cuadran", "reaction": "Cauteloso pero favorable", "faction": "SEGURIDAD", "status": "ACTIVO", "portrait": "", "public_info": "Oficial de seguridad.", "gm_info": "", "relationships": [], "notes": "", "attributes": {"empathy": 3, "strength": 3, "knowledge": 2, "agility": 3}}, {"id": "4", "name": "Sera Malik", "location": "Comunicaciones", "role": "Operadora principal", "personality": "Obsesiva, agotada, inteligente", "secrets": "Ha detectado se\u00f1ales extra\u00f1as que no proceden de Cerberus", "reaction": "Curiosa. Quiere informaci\u00f3n de la Talasa", "faction": "COLONIA", "status": "ACTIVO", "portrait": "", "public_info": "Encargada de las comunicaciones.", "gm_info": "", "relationships": [], "notes": "", "attributes": {"empathy": 2, "strength": 1, "knowledge": 4, "agility": 2}}, {"id": "5", "name": "Darius Holt", "location": "Industrial", "role": "Jefe de mantenimiento", "personality": "Gru\u00f1\u00f3n, competente, pr\u00e1ctico", "secrets": "Sabe que algunos fallos no tienen relaci\u00f3n con Cerberus", "reaction": "Neutral", "faction": "INDUSTRIAL", "status": "ACTIVO", "portrait": "", "public_info": "Jefe de mantenimiento.", "gm_info": "", "relationships": [], "notes": "", "attributes": {"empathy": 2, "strength": 4, "knowledge": 3, "agility": 2}}, {"id": "6", "name": "Ivo Chen", "location": "Industrial", "role": "T\u00e9cnico de campo", "personality": "Incansable, bromista", "secrets": "Ha encontrado da\u00f1os f\u00edsicos inexplicables en instalaciones", "reaction": "Amistoso", "faction": "INDUSTRIAL", "status": "ACTIVO", "portrait": "", "public_info": "T\u00e9cnico de mantenimiento.", "gm_info": "", "relationships": [], "notes": "", "attributes": {"empathy": 4, "strength": 3, "knowledge": 2, "agility": 3}}, {"id": "7", "name": "Nia Okafor", "location": "Industrial", "role": "Supervisora de androides", "personality": "T\u00e9cnica, fr\u00eda, racional", "secrets": "Los androides est\u00e1n desarrollando comportamientos no previstos", "reaction": "Desconfianza t\u00e9cnica", "faction": "WEYLAND-YUTANI", "status": "ACTIVO", "portrait": "", "public_info": "Especialista en androides.", "gm_info": "", "relationships": [], "notes": "", "attributes": {"empathy": 1, "strength": 2, "knowledge": 5, "agility": 2}}, {"id": "8", "name": "Supervisor-7", "location": "Toda la colonia", "role": "Androide administrativo", "personality": "Literal, eficiente, extra\u00f1o", "secrets": "Conserva fragmentos de datos anteriores al aislamiento", "reaction": "Neutral", "faction": "WEYLAND-YUTANI", "status": "ACTIVO", "portrait": "", "public_info": "Sint\u00e9tico de la colonia.", "gm_info": "", "relationships": [], "notes": "", "attributes": {"empathy": 0, "strength": 4, "knowledge": 4, "agility": 3}}, {"id": "9", "name": "Dr. Elias Noren", "location": "M\u00e9dica", "role": "M\u00e9dico principal", "personality": "Saturado, humano, protector", "secrets": "No tiene medios para diagnosticar correctamente a los supervivientes", "reaction": "Preocupado", "faction": "M\u00c9DICA", "status": "ACTIVO", "portrait": "", "public_info": "Jefe m\u00e9dico de la colonia.", "gm_info": "", "relationships": [], "notes": "", "attributes": {"empathy": 4, "strength": 2, "knowledge": 5, "agility": 2}}, {"id": "10", "name": "Juno Kerra", "location": "M\u00e9dica", "role": "Enfermera", "personality": "Emp\u00e1tica, tranquila", "secrets": "Superviviente de la Erebus bajo identidad falsa", "reaction": "Muy favorable, especialmente con heridos", "faction": "EREBUS", "status": "ACTIVO", "portrait": "", "public_info": "Enfermera de la cl\u00ednica.", "gm_info": "", "relationships": [], "notes": "", "attributes": {"empathy": 5, "strength": 2, "knowledge": 3, "agility": 3}}, {"id": "11", "name": "Pavel Orlov", "location": "M\u00e9dica", "role": "T\u00e9cnico sanitario", "personality": "Met\u00f3dico, reservado", "secrets": "Puede detectar anomal\u00edas biol\u00f3gicas que Noren no comprende", "reaction": "Profesional", "faction": "M\u00c9DICA", "status": "ACTIVO", "portrait": "", "public_info": "T\u00e9cnico de laboratorio y sanidad.", "gm_info": "", "relationships": [], "notes": "", "attributes": {"empathy": 2, "strength": 2, "knowledge": 4, "agility": 3}}, {"id": "12", "name": "Ana\u00efs Moreau", "location": "Habitacional", "role": "Encargada del comedor", "personality": "Sociable, chismosa, querida", "secrets": "Conoce pr\u00e1cticamente todos los rumores de la colonia", "reaction": "Amistosa", "faction": "COLONIA", "status": "ACTIVO", "portrait": "", "public_info": "Gestiona los suministros de comida diarios.", "gm_info": "", "relationships": [], "notes": "", "attributes": {"empathy": 4, "strength": 2, "knowledge": 2, "agility": 2}}, {"id": "13", "name": "Gabriel Rusk", "location": "Mina", "role": "Operador de maquinaria", "personality": "Grande, sencillo, trabajador", "secrets": "Ha visto algo en los t\u00faneles y no quiere hablar de ello", "reaction": "Neutral / nervioso", "faction": "INDUSTRIAL", "status": "ACTIVO", "portrait": "", "public_info": "Minero.", "gm_info": "", "relationships": [], "notes": "", "attributes": {"empathy": 2, "strength": 5, "knowledge": 1, "agility": 2}}, {"id": "14", "name": "Lidia Serrano", "location": "Habitacional", "role": "Maestra", "personality": "Protectora, paciente", "secrets": "Los ni\u00f1os llevan d\u00edas describiendo cosas que no deber\u00edan conocer", "reaction": "Amistosa", "faction": "COLONIA", "status": "ACTIVO", "portrait": "", "public_info": "Se encarga de los menores de la colonia.", "gm_info": "", "relationships": [], "notes": "", "attributes": {"empathy": 5, "strength": 1, "knowledge": 3, "agility": 2}}, {"id": "15", "name": "Kenji Arata", "location": "Periferia", "role": "Responsable de hidropon\u00eda", "personality": "Calmado, pragm\u00e1tico", "secrets": "Sabe cu\u00e1nto tiempo puede sobrevivir realmente la colonia sin suministros", "reaction": "Cooperativo", "faction": "COLONIA", "status": "ACTIVO", "portrait": "", "public_info": "Bot\u00e1nico y agricultor hidrop\u00f3nico.", "gm_info": "", "relationships": [], "notes": "", "attributes": {"empathy": 3, "strength": 2, "knowledge": 4, "agility": 2}}, {"id": "16", "name": "Kellan \"Rick\" Orso", "location": "Industrial", "role": "T\u00e9cnico / Erebus", "personality": "Desconfiado, superviviente", "secrets": "Miembro de la Erebus con identidad falsa", "reaction": "Muy desconfiado", "faction": "EREBUS", "status": "ACTIVO", "portrait": "", "public_info": "Supuesto t\u00e9cnico de mantenimiento.", "gm_info": "", "relationships": [], "notes": "", "attributes": {"empathy": 2, "strength": 3, "knowledge": 3, "agility": 4}}, {"id": "17", "name": "Milo Santek", "location": "Sector abandonado", "role": "Superviviente / Erebus", "personality": "Paranoico, observador", "secrets": "Ha visto al xenomorfo y conoce sus zonas de movimiento", "reaction": "Huye de los reci\u00e9n llegados", "faction": "EREBUS", "status": "DESAPARECIDO", "portrait": "", "public_info": "Nadie sabe de su existencia.", "gm_info": "", "relationships": [], "notes": "", "attributes": {"empathy": 1, "strength": 2, "knowledge": 2, "agility": 5}}, {"id": "18", "name": "Elena \"Nell\" Varga", "location": "Hangar", "role": "Piloto / Erebus", "personality": "Determinada, impulsiva", "secrets": "Quiere conseguir una nave y abandonar el planeta", "reaction": "Interesada en los reci\u00e9n llegados", "faction": "EREBUS", "status": "ACTIVO", "portrait": "", "public_info": "Supuesta mec\u00e1nica del hangar.", "gm_info": "", "relationships": [], "notes": "", "attributes": {"empathy": 2, "strength": 2, "knowledge": 3, "agility": 4}}, {"id": "19", "name": "Fugitivo Desconocido", "location": "Sector abandonado", "role": "Desconocido", "personality": "Nadie sabe qui\u00e9n es", "secrets": "Aparece en c\u00e1maras y nadie consigue identificarlo", "reaction": "Desconocida", "faction": "DESCONOCIDO", "status": "DESAPARECIDO", "portrait": "", "public_info": "Avistamientos en el sector abandonado.", "gm_info": "", "relationships": [], "notes": "", "attributes": {"empathy": 0, "strength": 0, "knowledge": 0, "agility": 0}}, {"id": "20", "name": "Superviviente Herido", "location": "M\u00e9dica", "role": "Superviviente de Talos", "personality": "Cr\u00edtico, apenas consciente", "secrets": "Portador del chestburster", "reaction": "Confianza absoluta de los colonos", "faction": "TALOS", "status": "HERIDO", "portrait": "", "public_info": "\u00danico rescatado del incidente exterior.", "gm_info": "Infectado grave.", "relationships": [], "notes": "", "attributes": {"empathy": 1, "strength": 1, "knowledge": 1, "agility": 1}}];
+        const locations = [{"id": "sector-08", "name": "Sector 08 // Mining", "status": "RESTRICTED", "image": "", "description": "Zona de extracci\u00f3n situada en la periferia\nindustrial de la colonia.", "characters": ["Gabriel Rusk", "Milo Santek"], "events": ["Missing worker", "Unidentified noises", "Restricted access"], "threats": "Posible presencia biol\u00f3gica", "notes": "Los ascensores de carga est\u00e1n bloqueados por Cerberus."}, {"id": "administration", "name": "Administration", "status": "ACTIVE", "image": "", "description": "Centro de control de la colonia.", "characters": ["Mara Venn"], "events": ["Lockdown initiated"], "threats": "Ninguna por ahora", "notes": "Conexi\u00f3n directa con Talos perdida."}];
+        const notes = [{"id": "1", "title": "Erebus Survivors", "content": "Los supervivientes llegaron en la nave de descenso secundaria. Est\u00e1n ocultos en los niveles inferiores y tienen informaci\u00f3n cr\u00edtica sobre el Xenomorfo.", "tags": ["Erebus", "Lore", "Secrets"]}];
+        const maps_data = [];
+
+        // Navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + pageId).classList.add('active');
+        }
+
+        function showCharacter(id) {
+            const char = characters.find(c => c.id === id);
+            if(!char) return;
+            
+            let html = `
+            <div style="flex: 1; max-width: 250px;">
+                <div style="height: 250px; background-color: #000; border: 1px solid var(--border-color); margin-bottom: 15px; border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                    ${char.portrait ? `<img src="${char.portrait}" style="width: 100%; height: 100%; object-fit: cover;">` : `<span class="font-mono text-secondary" style="font-size: 0.8rem;">NO PORTRAIT</span>`}
+                </div>
+                
+                <h2 style="margin-bottom: 5px;">${(char.name || '').toUpperCase()}</h2>
+                <div class="font-mono text-secondary mb-2" style="font-size: 0.85rem;">${(char.role || '').toUpperCase()}</div>
+                
+                <div class="card" style="padding: 10px;">
+                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 0.85rem;" class="font-mono text-secondary">
+                        <li style="margin-bottom: 5px;">ZONE: <span class="text-primary">${(char.location || '').toUpperCase()}</span></li>
+                        <li style="margin-bottom: 5px;">FACTION: <span class="text-primary">${(char.faction || '').toUpperCase()}</span></li>
+                        <li>STATUS: <span class="text-primary">${(char.status || '').toUpperCase()}</span></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div style="flex: 2; display: flex; flex-direction: column; gap: 15px;">
+                
+                <div class="card" style="border-left: 3px solid var(--text-primary); padding: 15px;">
+                    <h4 style="margin-top: 0;">PROFILE</h4>
+                    <p class="font-mono" style="white-space: pre-wrap; font-size: 0.9rem; margin-bottom: 10px;">${char.public_info || ''}</p>
+                    
+                    <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>
+                            <div class="text-secondary font-mono" style="font-size: 0.75rem;">PERSONALITY</div>
+                            <div class="font-mono" style="font-size: 0.85rem;">${char.personality || ''}</div>
+                        </div>
+                        <div>
+                            <div class="text-secondary font-mono" style="font-size: 0.75rem;">REACTION</div>
+                            <div class="font-mono" style="font-size: 0.85rem;">${char.reaction || ''}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card" style="border-left: 3px solid var(--accent-amber); padding: 15px;">
+                    <h4 class="text-warning" style="margin-top: 0;">ATTRIBUTES</h4>
+                    <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 15px;">
+                        ${['empathy', 'strength', 'knowledge', 'agility'].map(attr => {
+                            let val = (char.attributes && char.attributes[attr]) || 2;
+                            return `<div class="font-mono" style="font-size: 0.8rem;">
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span>${attr.toUpperCase()}</span>
+                                    <span>${val}/5</span>
+                                </div>
+                                <div style="width: 100%; height: 6px; background: #000; border: 1px solid rgba(69, 162, 158, 0.3); border-radius: 3px; margin-top: 4px;">
+                                    <div style="height: 100%; width: ${(val / 5) * 100}%; background: var(--accent-amber); border-radius: 2px;"></div>
+                                </div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="card" style="border-left: 3px solid var(--accent-green-bright); padding: 15px;">
+                        <h4 class="text-success" style="margin-top: 0;">GM INFO</h4>
+                        <p class="font-mono" style="white-space: pre-wrap; font-size: 0.85rem;">${char.gm_info || ''}</p>
+                    </div>
+                    
+                    <div class="card" style="border-left: 3px solid var(--accent-red); padding: 15px;">
+                        <h4 class="text-danger" style="margin-top: 0;">SECRETS</h4>
+                        <p class="font-mono" style="white-space: pre-wrap; font-size: 0.85rem;">${char.secrets || ''}</p>
+                    </div>
+                </div>
+            </div>`;
+            document.getElementById('exp_char_detail_container').innerHTML = html;
+            showPage('character-detail');
+        }
+
+        function showLocation(id) {
+            const loc = locations.find(l => l.id === id);
+            if(!loc) return;
+            
+            let html = `
+            <h3>${loc.name}</h3>
+            <p>${loc.description || 'NO DATA'}</p>
+            <div class="mt-4">
+                <strong>ZONA:</strong> ${loc.zone || 'UNKNOWN'}
+            </div>
+            `;
+            document.getElementById('exp_loc_detail_container').innerHTML = html;
+            showPage('location-detail');
+        }
+
+        function showMap(id) {
+            const m = maps_data.find(map => map.id === id);
+            if(!m) return;
+            
+            document.getElementById('exp_map_name').innerText = m.name.toUpperCase();
+            
+            let html = '';
+            const ROWS = 25, COLS = 25;
+            for(let r=0; r<ROWS; r++) {
+                for(let c=0; c<COLS; c++) {
+                    const type = m.grid[r][c];
+                    let bg = '#000';
+                    if (type === 1) bg = '#fff';
+                    else if (type === 2) bg = '#222';
+                    else if (type === 3) bg = 'var(--accent-amber)';
+                    
+                    html += `<div style="width: 20px; height: 20px; background: ${bg};"></div>`;
+                }
+            }
+            document.getElementById('exp_map_canvas').innerHTML = html;
+            showPage('map-detail');
+        }
+
+        // Initialize Data Rendering
+        document.addEventListener('DOMContentLoaded', () => {
+            // Dashboard Ticker
+            if(campaign.name) {
+                let campStatusHtml = '';
+                (campaign.status || []).forEach(item => {
+                    let cls = '';
+                    if(item.value.includes('ACTIVE')) cls = 'text-success';
+                    else if(item.value.includes('DESTROYED')) cls = 'text-danger';
+                    else if(item.value.includes('HIDDEN')) cls = 'text-warning';
+                    campStatusHtml += `<span class="text-secondary">${item.name}:</span> <span class="${cls}">${item.value}</span> | `;
+                });
+                
+                let tickerHtml = `
+                    <span class="text-secondary">>>> CAMPAIGN:</span> <span class="text-primary">${campaign.name}</span> | 
+                    <span class="text-secondary">CHAPTER:</span> <span class="text-primary">${campaign.chapter}</span> | 
+                    ${campStatusHtml}
+                    <span class="text-warning">>>> CERBERUS PROTOCOL: ${campaign.cerberus.status}</span> | 
+                    <span class="text-secondary">QUARANTINE:</span> <span class="text-danger">${campaign.cerberus.quarantine}</span> | 
+                    <span class="text-secondary">EVACUATION:</span> <span class="text-danger">${campaign.cerberus.evacuation}</span> | 
+                    <span class="text-secondary">ANDROID CONTROL:</span> <span class="text-success">${campaign.cerberus.android_control}</span> | 
+                    <span class="text-secondary">SECURITY CONTROL:</span> <span class="text-success">${campaign.cerberus.security_control}</span> | 
+                    <span class="text-secondary">WY AUTHORITY:</span> <span class="text-success">${campaign.cerberus.wy_authority}</span> | 
+                    <span class="text-secondary">SYSTEM INTEGRITY:</span> <span class="text-warning">${campaign.cerberus.system_integrity}</span> <<<
+                `;
+                document.getElementById('exp_ticker_content').innerHTML = tickerHtml;
+            }
+
+            // Dashboard Table Roster
+            let rosterHtml = '';
+            characters.forEach(c => {
+                let statusCls = c.status === 'ACTIVO' ? 'text-success' : (c.status === 'HERIDO' ? 'text-warning' : 'text-danger');
+                rosterHtml += `
+                <tr class="exp-roster-row" data-faction="${(c.faction||'').toUpperCase()}" data-status="${(c.status||'').toUpperCase()}" data-name="${(c.name||'').toUpperCase()}">
+                    <td>${c.id}</td>
+                    <td><a href="#" onclick="showCharacter('${c.id}')" class="text-primary" style="text-decoration:none;"><strong>${(c.name||'').toUpperCase()}</strong></a></td>
+                    <td>${(c.faction||'').toUpperCase()}</td>
+                    <td>${(c.location||'').toUpperCase()}</td>
+                    <td>${(c.role||'').toUpperCase()}</td>
+                    <td>${c.personality || ''}</td>
+                    <td>${c.secrets || ''}</td>
+                    <td><span class="${statusCls}">${(c.status||'').toUpperCase()}</span></td>
+                </tr>`;
+            });
+            document.getElementById('exp_roster_body').innerHTML = rosterHtml;
+
+            // Characters Grid
+            let charsHtml = '';
+            characters.forEach(c => {
+                let status_bg = '#333';
+                if(c.status === 'ACTIVO') status_bg = 'rgba(69, 162, 158, 0.8)';
+                else if(c.status === 'HERIDO') status_bg = 'rgba(214, 154, 46, 0.8)';
+                else if(c.status === 'MUERTO') status_bg = 'rgba(214, 46, 46, 0.8)';
+                
+                let imgHtml = c.portrait 
+                    ? `<img src="${c.portrait}" style="width:100%; height:100%; object-fit:cover; filter: grayscale(50%) contrast(1.2);">`
+                    : `<div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#333;">NO IMAGE</div>`;
+                    
+                charsHtml += `
+                <a href="#" onclick="showCharacter('${c.id}')" style="text-decoration: none; color: inherit;" class="exp-char-card-link" data-faction="${(c.faction||'').toUpperCase()}" data-status="${(c.status||'').toUpperCase()}" data-name="${(c.name||'').toUpperCase()}">
+                    <div class="roster-card" style="position: relative;">
+                        <div class="roster-img" style="position: relative;">
+                            ${imgHtml}
+                            <span style="position: absolute; top: 10px; right: 10px; background: ${status_bg}; color: #fff; padding: 3px 8px; font-size: 0.7rem; font-family: var(--font-mono); border-radius: 3px; border: 1px solid rgba(255,255,255,0.2);">
+                                ${(c.status||'').toUpperCase()}
+                            </span>
+                            <span style="position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.7); color: #ccc; padding: 3px 8px; font-size: 0.7rem; font-family: var(--font-mono); border-radius: 3px; border: 1px solid rgba(255,255,255,0.2);">
+                                ${(c.faction||'').toUpperCase()}
+                            </span>
+                        </div>
+                        <div class="roster-info">
+                            <h3>${(c.name||'').toUpperCase()}</h3>
+                            <div class="role">${(c.role||'').toUpperCase()}</div>
+                            <ul>
+                                ${c.personality ? `<li>${c.personality}</li>` : ''}
+                                ${c.secrets ? `<li>${c.secrets}</li>` : ''}
+                                ${c.reaction ? `<li>${c.reaction}</li>` : ''}
+                            </ul>
+                        </div>
+                    </div>
+                </a>`;
+            });
+            document.getElementById('exp_chars_grid').innerHTML = charsHtml;
+
+            // Locations Grid
+            let locsHtml = '';
+            locations.forEach(l => {
+                locsHtml += `
+                <div class="card" onclick="showLocation('${l.id}')" style="cursor: pointer;">
+                    <h3>${l.name}</h3>
+                    <div class="text-secondary font-mono">${l.zone || ''}</div>
+                </div>`;
+            });
+            document.getElementById('exp_locs_grid').innerHTML = locsHtml;
+            
+            // Maps Grid
+            let mapsHtml = '';
+            maps_data.forEach(m => {
+                mapsHtml += `
+                <a href="#" onclick="showMap('${m.id}')" style="text-decoration: none; color: inherit;">
+                    <div class="roster-card" style="padding: 20px;">
+                        <div style="font-family: var(--font-mono); color: var(--accent-green-bright); font-size: 1.2rem; margin-bottom: 10px;">${m.name.toUpperCase()}</div>
+                        <div style="color: var(--text-secondary); font-size: 0.8rem;">ID: ${m.id}</div>
+                        <div style="margin-top: 15px; display: flex; justify-content: center;">
+                            <div style="width: 100%; height: 100px; border: 1px solid #333; background: #111; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: #555;">[ VIEW GRID ]</div>
+                        </div>
+                    </div>
+                </a>`;
+            });
+            if(maps_data.length === 0) {
+                mapsHtml = '<p style="color: var(--text-secondary);">NO CARTOGRAPHIC DATA FOUND.</p>';
+            }
+            document.getElementById('exp_maps_grid').innerHTML = mapsHtml;
+        });
+
+        // Filter functions for Export
+        function applyExpFilters() {
+            const faction = document.getElementById('expFactionFilter').value;
+            const status = document.getElementById('expStatusFilter').value;
+            const term = document.getElementById('expNameFilter').value.toUpperCase();
+            
+            document.querySelectorAll('.exp-roster-row').forEach(row => {
+                const rowFaction = row.getAttribute('data-faction');
+                const rowStatus = row.getAttribute('data-status');
+                const rowName = row.getAttribute('data-name');
+                let show = true;
+                
+                if (faction !== 'ALL') {
+                    if (faction === 'COLONIA-WY' && !(rowFaction.includes('COLONIA') || rowFaction.includes('WY') || rowFaction.includes('WEYLAND'))) show = false;
+                    else if (faction !== 'COLONIA-WY' && !rowFaction.includes(faction)) show = false;
+                }
+                if (status !== 'ALL' && rowStatus !== status) show = false;
+                if (term && !rowName.includes(term)) show = false;
+                
+                row.style.display = show ? '' : 'none';
+            });
+        }
+
+        function applyExpCharFilters() {
+            const faction = document.getElementById('expCharFactionFilter').value;
+            const status = document.getElementById('expCharStatusFilter').value;
+            const term = document.getElementById('expCharSearch').value.toUpperCase();
+            
+            document.querySelectorAll('.exp-char-card-link').forEach(link => {
+                const rowFaction = link.getAttribute('data-faction');
+                const rowStatus = link.getAttribute('data-status');
+                const rowName = link.getAttribute('data-name');
+                let show = true;
+                
+                if (faction !== 'ALL') {
+                    if (faction === 'COLONIA-WY' && !(rowFaction.includes('COLONIA') || rowFaction.includes('WY') || rowFaction.includes('WEYLAND'))) show = false;
+                    else if (faction !== 'COLONIA-WY' && !rowFaction.includes(faction)) show = false;
+                }
+                if (status !== 'ALL' && rowStatus !== status) show = false;
+                if (term && !rowName.includes(term)) show = false;
+                
+                link.style.display = show ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex" style="justify-content: space-between; align-items: center;">
+    <h2>LOCATIONS DIRECTORY</h2>
+    
+    <div class="filters">
+        <input type="text" id="locSearch" placeholder="SEARCH LOCATION..." style="background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary); padding: 5px; font-family: var(--font-mono);">
+    </div>
+</div>
+
+<div class="grid mt-4" id="locsGrid">
+    {% for loc in locations %}
+    <a href="{{ url_for('location', loc_id=loc.id) }}" style="text-decoration: none; color: inherit;" class="loc-card-link">
+        <div class="card" style="padding: 0; cursor: pointer; transition: 0.2s;">
+            <div style="height: 150px; background-color: #000; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center;">
+                {% if loc.env_images and loc.env_images|length > 0 %}
+                    {% set img_idx = loc.main_env_idx|default(0)|int %}
+                    {% if img_idx < loc.env_images|length %}
+                        <img src="{{ loc.env_images[img_idx] }}" alt="{{ loc.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                        <img src="{{ loc.env_images[0] }}" alt="{{ loc.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% endif %}
+                {% elif loc.image %}
+                    <img src="{{ loc.image }}" alt="{{ loc.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                {% else %}
+                    <span style="color: var(--text-secondary); font-family: var(--font-mono);">NO IMAGE</span>
+                {% endif %}
+            </div>
+            <div style="padding: 10px; font-family: var(--font-mono); font-size: 0.9rem;">
+                <div style="font-weight: bold; color: var(--text-primary);">{{ loc.name|upper }}</div>
+                <div class="mt-4 flex" style="align-items: center; justify-content: space-between;">
+                    <div style="display: flex; align-items: center; gap: 5px;">
+                        <span class="status-indicator {% if loc.status == 'ACTIVE' %}active{% endif %}" {% if loc.status == 'RESTRICTED' %}style="background-color: var(--accent-red);" {% endif %}></span> 
+                        {{ loc.status }}
+                    </div>
+                    {% if loc.population is defined %}
+                    <div style="color: var(--accent-green-bright); font-size: 0.8rem;">
+                        POP: {{ loc.population }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+
+<script>
+    document.getElementById('locSearch').addEventListener('input', function(e) {
+        const term = e.target.value.toLowerCase();
+        document.querySelectorAll('.loc-card-link').forEach(link => {
+            if(link.textContent.toLowerCase().includes(term)) {
+                link.style.display = 'block';
+            } else {
+                link.style.display = 'none';
+            }
+        });
+    });
+</script>
+{% endblock %}

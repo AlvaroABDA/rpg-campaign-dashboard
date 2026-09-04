@@ -1,0 +1,416 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="header-banner mb-2 flex" style="align-items: center; justify-content: space-between;">
+    <h2 style="margin: 0; padding-right: 20px;">ALIEN // CAMPAIGN DOSSIER</h2>
+</div>
+
+<!-- Ticker de Estado -->
+<div class="ticker-wrap" style="background: rgba(0,0,0,0.8); border: 1px solid var(--border-color); border-radius: 4px; overflow: hidden; white-space: nowrap; padding: 5px 0; margin-bottom: 20px; font-family: var(--font-mono); font-size: 0.85rem;">
+    <div class="ticker-move" style="display: inline-block;">
+        <span class="text-secondary">>>> CAMPAIGN:</span> <span class="text-primary">{{ campaign.name }}</span> | 
+        <span class="text-secondary">CHAPTER:</span> <span class="text-primary">{{ campaign.chapter }}</span> | 
+        
+        {% for item in campaign.status %}
+        <span class="text-secondary">{{ item.name }}:</span> <span class="{% if 'ACTIVE' in item.value %}text-success{% elif 'DESTROYED' in item.value %}text-danger{% else %}text-warning{% endif %}">{{ item.value }}</span> | 
+        {% endfor %}
+        
+        <span class="text-warning">>>> CERBERUS PROTOCOL: {{ campaign.cerberus.status }}</span> | 
+        <span class="text-secondary">QUARANTINE:</span> <span class="text-danger">{{ campaign.cerberus.quarantine }}</span> | 
+        <span class="text-secondary">EVACUATION:</span> <span class="text-danger">{{ campaign.cerberus.evacuation }}</span> | 
+        <span class="text-secondary">ANDROID CONTROL:</span> <span class="text-success">{{ campaign.cerberus.android_control }}</span> | 
+        <span class="text-secondary">SECURITY CONTROL:</span> <span class="text-success">{{ campaign.cerberus.security_control }}</span> | 
+        <span class="text-secondary">WY AUTHORITY:</span> <span class="text-success">{{ campaign.cerberus.wy_authority }}</span> | 
+        <span class="text-secondary">SYSTEM INTEGRITY:</span> <span class="text-warning">{{ campaign.cerberus.system_integrity }}</span> |
+        <span class="text-warning">>>> COLONY STABILITY: {{ campaign.colony_stability }} / 10 ({{ get_colony_stability_label(campaign.colony_stability) }})</span> <<<
+    </div>
+</div>
+
+<style>
+@keyframes ticker {
+    0% { transform: translateX(100%); }
+    100% { transform: translateX(-100%); }
+}
+.ticker-move {
+    animation: ticker 40s linear infinite;
+    padding-left: 100%;
+}
+.ticker-wrap:hover .ticker-move {
+    animation-play-state: paused;
+}
+
+</style>
+
+<div class="card mt-4">
+    <div class="tabs-header">
+        <button class="tab-btn active" onclick="openTab(event, 'rosterTab')">ROSTER DE LA COLONIA</button>
+        <button class="tab-btn" onclick="openTab(event, 'statusTab')">ESTADO DE LA COLONIA</button>
+        <button class="tab-btn" onclick="openTab(event, 'referenceTab')">REFERENCIA RÁPIDA</button>
+        <button class="tab-btn" onclick="openTab(event, 'criticalsTab')">DAÑOS CRÍTICOS</button>
+    </div>
+    
+    <div id="rosterTab" class="tab-content active">
+    <div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <h3 style="margin: 0;">ROSTER DE LA COLONIA</h3>
+        <div class="filters flex gap-2">
+            <select id="factionFilter" style="width: 150px; padding: 5px;">
+                <option value="ALL">FACTION: ALL</option>
+                <option value="TALASSA">TALASSA</option>
+                <option value="COLONIA-WY">COLONIA-WY</option>
+                <option value="EREBUS">EREBUS</option>
+                <option value="CRIATURA">CRIATURA</option>
+            </select>
+            <select id="statusFilter" style="width: 150px; padding: 5px;">
+                <option value="ALL">STATUS: ALL</option>
+                <option value="ACTIVO">ACTIVO</option>
+                <option value="HERIDO">HERIDO</option>
+                <option value="DESAPARECIDO">DESAPARECIDO</option>
+                <option value="MUERTO">MUERTO</option>
+            </select>
+            <input type="text" id="nameFilter" placeholder="SEARCH NAME..." style="width: 150px; padding: 5px;">
+        </div>
+    </div>
+    
+    <div style="overflow-x: auto;">
+        <table class="roster-table" id="rosterTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Personaje</th>
+                    <th>Facción</th>
+                    <th>Zona</th>
+                    <th>Rol</th>
+                    <th>Personalidad / función</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in characters %}
+                {% set is_creature = (c.type == 'creature' or c.faction|upper == 'CRIATURA' or c.role|upper == 'CRIATURA') %}
+                {% set c_type = 'creature' if is_creature else 'character' %}
+                <tr class="roster-row" data-type="{{ c_type }}" data-faction="{{ c.faction|upper }}" data-status="{{ c.status|upper }}" data-name="{{ c.name|upper }}">
+                    <td>{{ c.id }}</td>
+                    <td><a href="{{ url_for('character', char_id=c.id) }}" class="text-primary" style="text-decoration:none;"><strong>{{ c.name|upper }}</strong></a></td>
+                    <td>{{ c.faction|upper }}</td>
+                    <td>{{ c.location|upper }}</td>
+                    <td>{{ c.role|upper }}</td>
+                    <td>{{ c.personality }}</td>
+                    <td>
+                        <span class="{% if c.status == 'ACTIVO' %}text-success{% elif c.status == 'HERIDO' %}text-warning{% else %}text-danger{% endif %}">
+                            {{ c.status|upper }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    </div>
+    
+    <div id="statusTab" class="tab-content">
+        <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="card text-center" style="border-color: var(--accent-amber);">
+                <h2 style="margin-bottom: 5px;" class="text-warning">COLONY STATUS</h2>
+                <div style="font-size: 3rem; font-weight: bold;" class="font-mono">{{ campaign.colony_stability }} / 10</div>
+                <div style="font-size: 1.5rem;" class="font-mono text-secondary">{{ get_colony_stability_label(campaign.colony_stability) }}</div>
+            </div>
+            
+            <div class="card">
+                <h3>LOCALIZACIONES</h3>
+                <table class="roster-table">
+                    <thead>
+                        <tr>
+                            <th>Localización</th>
+                            <th>Estabilidad</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for loc in locations %}
+                        <tr>
+                            <td><a href="{{ url_for('location', loc_id=loc.id) }}" class="text-primary" style="text-decoration:none;"><strong>{{ loc.name|upper }}</strong></a></td>
+                            <td class="font-mono">{{ loc.stability }} / 10</td>
+                            <td class="font-mono">{{ get_location_stability_label(loc.stability) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        {% if campaign.stability_log %}
+        <div class="card mt-4" style="border-left: 3px solid var(--accent-red);">
+            <h3 class="text-danger">HISTORIAL DE ESTABILIDAD (MU/TH/UR)</h3>
+            <table class="roster-table">
+                <thead>
+                    <tr>
+                        <th>Fecha/Hora</th>
+                        <th>Localización</th>
+                        <th>Cambio</th>
+                        <th>Motivo</th>
+                        <th>Fuente</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in campaign.stability_log %}
+                    <tr>
+                        <td>{{ log.datetime }}</td>
+                        <td>{{ log.location }}</td>
+                        <td class="font-mono">{{ log.old_value }} &rarr; {{ log.new_value }}</td>
+                        <td>{{ log.reason }}</td>
+                        <td>{{ log.source }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div id="referenceTab" class="tab-content">
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+            <div>
+                <div class="ref-table-wrapper">
+                    <h4>DIFFICULTY</h4>
+                    <table class="roster-table">
+                        <thead><tr><th>Difficulty</th><th>Modifier</th></tr></thead>
+                        <tbody>
+                            <tr><td>Trivial</td><td>+3</td></tr>
+                            <tr><td>Simple</td><td>+2</td></tr>
+                            <tr><td>Easy</td><td>+1</td></tr>
+                            <tr><td>Average</td><td>0</td></tr>
+                            <tr><td>Demanding</td><td>-1</td></tr>
+                            <tr><td>Hard</td><td>-2</td></tr>
+                            <tr><td>Formidable</td><td>-3</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ref-table-wrapper">
+                    <h4>TIME UNITS</h4>
+                    <table class="roster-table">
+                        <thead><tr><th>Duration</th><th>Primary Use</th></tr></thead>
+                        <tbody>
+                            <tr><td>Round (5-10 Secs)</td><td>Combat</td></tr>
+                            <tr><td>Turn (5-10 Mins)</td><td>Stealth</td></tr>
+                            <tr><td>Shift (5-10 Hours)</td><td>Recovery</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ref-table-wrapper">
+                    <h4>COMMON TYPES OF COVER</h4>
+                    <table class="roster-table">
+                        <thead><tr><th>Cover</th><th>Armor Rating</th></tr></thead>
+                        <tbody>
+                            <tr><td>Shrubbery</td><td>2</td></tr>
+                            <tr><td>Furniture</td><td>3</td></tr>
+                            <tr><td>Door</td><td>4</td></tr>
+                            <tr><td>Inner Bulkhead</td><td>5</td></tr>
+                            <tr><td>Outer Bulkhead</td><td>6</td></tr>
+                            <tr><td>Armored Bulkhead</td><td>7+</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div>
+                <div class="ref-table-wrapper">
+                    <h4>SLOW ACTIONS</h4>
+                    <table class="roster-table">
+                        <thead><tr><th>Slow Action</th><th>Prerequisite</th><th>Skill</th></tr></thead>
+                        <tbody>
+                            <tr><td>Crawl</td><td>You are Prone</td><td>-</td></tr>
+                            <tr><td>Close Combat Attack</td><td>-</td><td>Close Combat</td></tr>
+                            <tr><td>Shoot Firearm</td><td>Firearm</td><td>Ranged Combat</td></tr>
+                            <tr><td>Burst of Full Auto Fire</td><td>Firearm</td><td>Ranged Combat</td></tr>
+                            <tr><td>Throw Weapon</td><td>Thrown Weapon</td><td>Ranged Combat</td></tr>
+                            <tr><td>Reload</td><td>Firearm</td><td>-</td></tr>
+                            <tr><td>First Aid</td><td>Broken/Dying</td><td>Medical Aid</td></tr>
+                            <tr><td>Stop Panic</td><td>Panicking</td><td>Command</td></tr>
+                            <tr><td>Give Orders</td><td>Can Hear You</td><td>Command</td></tr>
+                            <tr><td>Persuade</td><td>Can Hear You</td><td>Manipulation</td></tr>
+                            <tr><td>Enter/Exit Vehicle</td><td>Vehicle</td><td>-</td></tr>
+                            <tr><td>Start Engine</td><td>Vehicle</td><td>-</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ref-table-wrapper">
+                    <h4>FAST ACTIONS</h4>
+                    <table class="roster-table">
+                        <thead><tr><th>Fast Action</th><th>Prerequisite</th><th>Skill</th></tr></thead>
+                        <tbody>
+                            <tr><td>Run</td><td>No Enemy Engaged</td><td>-</td></tr>
+                            <tr><td>Move Through Door</td><td>-</td><td>-</td></tr>
+                            <tr><td>Get Up</td><td>You are Prone</td><td>-</td></tr>
+                            <tr><td>Draw Weapon</td><td>-</td><td>-</td></tr>
+                            <tr><td>Block Attack</td><td>Attacked in CC</td><td>Close Combat</td></tr>
+                            <tr><td>Push</td><td>Enemy Engaged</td><td>Close Combat</td></tr>
+                            <tr><td>Grapple Attack</td><td>Grappled Opponent</td><td>Close Combat</td></tr>
+                            <tr><td>Retreat</td><td>Enemy Engaged</td><td>Mobility</td></tr>
+                            <tr><td>Aim</td><td>Ranged Weapon</td><td>-</td></tr>
+                            <tr><td>Seek Cover</td><td>Cover in Same Zone</td><td>-</td></tr>
+                            <tr><td>Grab Wheel</td><td>Vehicle</td><td>-</td></tr>
+                            <tr><td>Drive</td><td>Vehicle</td><td>Piloting</td></tr>
+                            <tr><td>Use Item</td><td>Varies</td><td>-</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div>
+                <div class="ref-table-wrapper">
+                    <h4>RANGE & STEALTH</h4>
+                    <table class="roster-table">
+                        <thead><tr><th>Range</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td>Engaged</td><td>Right next to you</td></tr>
+                            <tr><td>Short</td><td>A few meters away</td></tr>
+                            <tr><td>Medium</td><td>Up to 25m, adj. zone</td></tr>
+                            <tr><td>Long</td><td>Up to 100m</td></tr>
+                            <tr><td>Extreme</td><td>Up to 1km away</td></tr>
+                        </tbody>
+                    </table>
+                    <table class="roster-table mt-4">
+                        <thead><tr><th>Range</th><th>Stealth Roll</th></tr></thead>
+                        <tbody>
+                            <tr><td>Short</td><td>-1</td></tr>
+                            <tr><td>Medium</td><td>0</td></tr>
+                            <tr><td>Behind Open Door</td><td>+2</td></tr>
+                            <tr><td>Long</td><td>+1</td></tr>
+                            <tr><td>Extreme</td><td>+3</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ref-table-wrapper mt-4">
+                    <h4>PANIC ROLL (D6 + STRESS)</h4>
+                    <table class="roster-table">
+                        <thead><tr><th>Result</th><th>Effect</th></tr></thead>
+                        <tbody>
+                            <tr><td>1-6</td><td><strong>KEEPING IT TOGETHER.</strong> Barely in check.</td></tr>
+                            <tr><td>7</td><td><strong>NERVOUS TWITCH.</strong> Stress of you & close PCs +1.</td></tr>
+                            <tr><td>8</td><td><strong>TREMBLE.</strong> Agility rolls -2.</td></tr>
+                            <tr><td>9</td><td><strong>DROP ITEM.</strong> Drop weapon/item. Stress +1.</td></tr>
+                            <tr><td>10</td><td><strong>FREEZE.</strong> Lose next slow action. Close PCs Stress +1.</td></tr>
+                            <tr><td>11</td><td><strong>SEEK COVER.</strong> Must move away. Your Stress -1, close PCs +1.</td></tr>
+                            <tr><td>12</td><td><strong>SCREAM.</strong> Lose slow action. Stress -1. PCs that hear roll Panic.</td></tr>
+                            <tr><td>13</td><td><strong>FLEE.</strong> Must flee 1 round. Stress -1. PCs that see +1.</td></tr>
+                            <tr><td>14</td><td><strong>BERSERK.</strong> Attack nearest until Broken. Friendly PCs roll Panic.</td></tr>
+                            <tr><td>15+</td><td><strong>CATATONIC.</strong> Collapse to the floor, staring blankly.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="criticalsTab" class="tab-content">
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+            <div style="grid-column: span 2;">
+                <div class="ref-table-wrapper">
+                    <h4>CRITICAL INJURIES (D66)</h4>
+                    <table class="roster-table">
+                        <thead><tr><th>D66</th><th>Injury</th><th>Fatal</th><th>Time Limit</th><th>Effects</th><th>Healing</th></tr></thead>
+                        <tbody>
+                            <tr><td>11</td><td>Winded</td><td>No</td><td>-</td><td>None.</td><td>-</td></tr>
+                            <tr><td>12</td><td>Stunned</td><td>No</td><td>-</td><td>None.</td><td>-</td></tr>
+                            <tr><td>13</td><td>Crippling pain</td><td>No</td><td>-</td><td>STRESS LEVEL increases one step.</td><td>-</td></tr>
+                            <tr><td>14</td><td>Sprained ankle</td><td>No</td><td>-</td><td>MOBILITY -2 and can't run until MEDICAL AID roll is made.</td><td>-</td></tr>
+                            <tr><td>15</td><td>Blood in eyes</td><td>No</td><td>-</td><td>OBSERVATION and RANGED COMBAT -2 until MEDICAL AID.</td><td>-</td></tr>
+                            <tr><td>16</td><td>Concussion</td><td>No</td><td>-</td><td>MOBILITY -2.</td><td>D6 days</td></tr>
+                            <tr><td>21</td><td>Severed ear</td><td>No</td><td>-</td><td>OBSERVATION -2.</td><td>D6 days</td></tr>
+                            <tr><td>22</td><td>Broken toes</td><td>No</td><td>-</td><td>To run becomes a slow action.</td><td>D6 days</td></tr>
+                            <tr><td>23</td><td>Broken hand</td><td>No</td><td>-</td><td>Can't use hand.</td><td>D6 days</td></tr>
+                            <tr><td>24</td><td>Knocked out teeth</td><td>No</td><td>-</td><td>MANIPULATION -2.</td><td>D6 days</td></tr>
+                            <tr><td>25</td><td>Impaled thigh</td><td>No</td><td>-</td><td>To run becomes a slow action.</td><td>2D6 days</td></tr>
+                            <tr><td>26</td><td>Slashed shoulder</td><td>No</td><td>-</td><td>Can't use arm.</td><td>D6 days</td></tr>
+                            <tr><td>31</td><td>Broken nose</td><td>No</td><td>-</td><td>MANIPULATION and OBSERVATION -1.</td><td>D6 days</td></tr>
+                            <tr><td>32</td><td>Crotch hit</td><td>No</td><td>-</td><td>1 dmg at every roll for MOBILITY and CLOSE COMBAT.</td><td>D6 days</td></tr>
+                            <tr><td>33</td><td>Broken ribs</td><td>No</td><td>-</td><td>MOBILITY and CLOSE COMBAT -2.</td><td>2D6 days</td></tr>
+                            <tr><td>34</td><td>Gouged eye</td><td>No</td><td>-</td><td>RANGED COMBAT and OBSERVATION -2.</td><td>2D6 days</td></tr>
+                            <tr><td>35</td><td>Busted kneecap</td><td>No</td><td>-</td><td>Can't run, only crawl.</td><td>2D6 days</td></tr>
+                            <tr><td>36</td><td>Broken arm</td><td>No</td><td>-</td><td>Can't use arm.</td><td>2D6 days</td></tr>
+                            <tr><td>41</td><td>Broken leg</td><td>No</td><td>-</td><td>Can't run, only crawl.</td><td>2D6 days</td></tr>
+                            <tr><td>42</td><td>Crushed foot</td><td>No</td><td>-</td><td>Can't run, only crawl.</td><td>3D6 days</td></tr>
+                            <tr><td>43</td><td>Crushed elbow</td><td>No</td><td>-</td><td>Can't use arm.</td><td>3D6 days</td></tr>
+                            <tr><td>44</td><td>Punctured lung</td><td>Yes</td><td>One Day</td><td>STAMINA and MOBILITY -2.</td><td>D6 days</td></tr>
+                            <tr><td>45</td><td>Bleeding gut</td><td>Yes</td><td>One Shift</td><td>1 dmg at every roll for MOBILITY and CLOSE COMBAT.</td><td>D6 days</td></tr>
+                            <tr><td>46</td><td>Ruptured intestines</td><td>Yes</td><td>One Shift</td><td>Disease with Virulence 6.</td><td>2D6 days</td></tr>
+                            <tr><td>51</td><td>Busted kidney</td><td>Yes</td><td>One Day</td><td>Can't run, only crawl, MOBILITY -2.</td><td>2D6 days</td></tr>
+                            <tr><td>52</td><td>Arm artery cut</td><td>Yes, -1</td><td>One Turn</td><td>Can't use arm.</td><td>D6 days</td></tr>
+                            <tr><td>53</td><td>Leg artery cut</td><td>Yes, -1</td><td>One Turn</td><td>To run becomes a slow action.</td><td>D6 days</td></tr>
+                            <tr><td>54</td><td>Severed arm</td><td>Yes, -1</td><td>One Shift</td><td>Can't use arm.</td><td>Permanent</td></tr>
+                            <tr><td>55</td><td>Severed leg</td><td>Yes, -1</td><td>One Shift</td><td>Can't run, only crawl.</td><td>Permanent</td></tr>
+                            <tr><td>56</td><td>Cracked spine</td><td>No</td><td>-</td><td>Paralyzed from the neck down.</td><td>3D6 days</td></tr>
+                            <tr><td>61</td><td>Ruptured jugular</td><td>Yes, -1</td><td>One Round</td><td>STAMINA -1.</td><td>2D6 days</td></tr>
+                            <tr><td>62</td><td>Ruptured aorta</td><td>Yes, -2</td><td>One Round</td><td>STAMINA -2.</td><td>3D6 days</td></tr>
+                            <tr><td>63</td><td>Disemboweled</td><td>Yes</td><td>-</td><td>Instant death.</td><td>-</td></tr>
+                            <tr><td>64</td><td>Crushed skull</td><td>Yes</td><td>-</td><td>Your story ends here.</td><td>-</td></tr>
+                            <tr><td>65</td><td>Pierced head</td><td>Yes</td><td>-</td><td>You die immediately.</td><td>-</td></tr>
+                            <tr><td>66</td><td>Impaled heart</td><td>Yes</td><td>-</td><td>Your heart beats for the last time.</td><td>-</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div>
+                <div class="ref-table-wrapper">
+                    <h4>CRITICAL INJURIES ON SYNTHETICS (D6)</h4>
+                    <table class="roster-table">
+                        <thead><tr><th>D6</th><th>Crit</th><th>Effect</th></tr></thead>
+                        <tbody>
+                            <tr><td>1</td><td>Ruptured Fluid Pump</td><td>The android loses its next slow action.</td></tr>
+                            <tr><td>2</td><td>Destroyed Leg Servos</td><td>Both legs are non-functional. The android must stay prone and can only crawl.</td></tr>
+                            <tr><td>3</td><td>Destroyed Arm Servos</td><td>One arm is non-functional. The android can only use one-handed gear.</td></tr>
+                            <tr><td>4</td><td>Head Dislocation</td><td>The android's artificial neck is severely fractured and its head placed in an unnatural position. All fast actions become slow actions.</td></tr>
+                            <tr><td>5</td><td>Severe Chassis Breach</td><td>Internal organs spill out and the android is completely immobilized.</td></tr>
+                            <tr><td>6</td><td>System Shutdown</td><td>The android is torn to shreds or crushed. Core systems are severely damaged and a COMTECH roll is required to communicate with the android.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function openTab(evt, tabId) {
+    document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    
+    document.getElementById(tabId).classList.add('active');
+    evt.currentTarget.classList.add('active');
+}
+
+function applyFilters() {
+    const faction = document.getElementById('factionFilter').value;
+    const status = document.getElementById('statusFilter').value;
+    const name = document.getElementById('nameFilter').value.toUpperCase();
+    
+    document.querySelectorAll('.roster-row').forEach(row => {
+        const rowFaction = row.getAttribute('data-faction');
+        const rowStatus = row.getAttribute('data-status');
+        const rowName = row.getAttribute('data-name');
+        const rowType = row.getAttribute('data-type');
+        
+        let show = true;
+        
+        // Faction match logic: if character has COLONIA, map it to COLONIA-WY for legacy reasons, 
+        // or just let it match if it contains the word.
+        if (faction !== 'ALL') {
+            if (faction === 'COLONIA-WY' && !(rowFaction.includes('COLONIA') || rowFaction.includes('WY') || rowFaction.includes('WEYLAND'))) {
+                show = false;
+            } else if (faction === 'CRIATURA' && rowType !== 'creature' && !rowFaction.includes('CRIATURA')) {
+                show = false;
+            } else if (faction !== 'COLONIA-WY' && faction !== 'CRIATURA' && !rowFaction.includes(faction)) {
+                show = false;
+            }
+        }
+        
+        if (status !== 'ALL' && rowStatus !== status) show = false;
+        if (name && !rowName.includes(name)) show = false;
+        
+        row.style.display = show ? '' : 'none';
+    });
+}
+
+document.getElementById('factionFilter').addEventListener('change', applyFilters);
+document.getElementById('statusFilter').addEventListener('change', applyFilters);
+document.getElementById('nameFilter').addEventListener('input', applyFilters);
+</script>
+{% endblock %}
