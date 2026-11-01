@@ -1,54 +1,127 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="flex" style="justify-content: space-between; align-items: center;">
-    <h2>LOCATIONS DIRECTORY</h2>
-    
-    <div class="filters">
-        <input type="text" id="locSearch" placeholder="SEARCH LOCATION..." style="background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary); padding: 5px; font-family: var(--font-mono);">
+<!-- ==============================================================
+     MODO 1: CLASSIC GRID VIEW (Menú lateral + Tarjetas)
+     ============================================================== -->
+<div class="classic-grid-view">
+    <div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="margin: 0;">LOCATIONS DIRECTORY</h2>
+        
+        <div class="filters">
+            <input type="text" id="locSearch" placeholder="SEARCH LOCATION..." style="background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary); padding: 5px; font-family: var(--font-mono); width: 220px;">
+        </div>
+    </div>
+
+    <div class="grid mt-4" id="locsGrid">
+        {% for loc in locations %}
+        <a href="{{ url_for('location', loc_id=loc.id) }}" style="text-decoration: none; color: inherit;" class="loc-card-link">
+            <div class="card" style="padding: 0; cursor: pointer; transition: 0.2s;">
+                <div style="height: 150px; background-color: #000; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center;">
+                    {% if loc.env_images and loc.env_images|length > 0 %}
+                        {% set img_idx = loc.main_env_idx|default(0)|int %}
+                        {% if img_idx < loc.env_images|length %}
+                            <img src="{{ loc.env_images[img_idx] }}" alt="{{ loc.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                            <img src="{{ loc.env_images[0] }}" alt="{{ loc.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% endif %}
+                    {% elif loc.image %}
+                        <img src="{{ loc.image }}" alt="{{ loc.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                        <span style="color: var(--text-secondary); font-family: var(--font-mono);">NO IMAGE</span>
+                    {% endif %}
+                </div>
+                <div style="padding: 10px; font-family: var(--font-mono); font-size: 0.9rem;">
+                    <div style="font-weight: bold; color: var(--text-primary);">{{ loc.name|upper }}</div>
+                    <div class="mt-4 flex" style="align-items: center; justify-content: space-between;">
+                        <div style="display: flex; align-items: center; gap: 5px;">
+                            <span class="status-indicator {% if loc.status == 'ACTIVE' %}active{% endif %}" {% if loc.status == 'RESTRICTED' %}style="background-color: var(--accent-red);" {% endif %}></span> 
+                            {{ loc.status }}
+                        </div>
+                        {% if loc.population is defined %}
+                        <div style="color: var(--accent-green-bright); font-size: 0.8rem;">
+                            POP: {{ loc.population }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
     </div>
 </div>
 
-<div class="grid mt-4" id="locsGrid">
-    {% for loc in locations %}
-    <a href="{{ url_for('location', loc_id=loc.id) }}" style="text-decoration: none; color: inherit;" class="loc-card-link">
-        <div class="card" style="padding: 0; cursor: pointer; transition: 0.2s;">
-            <div style="height: 150px; background-color: #000; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center;">
-                {% if loc.env_images and loc.env_images|length > 0 %}
-                    {% set img_idx = loc.main_env_idx|default(0)|int %}
-                    {% if img_idx < loc.env_images|length %}
-                        <img src="{{ loc.env_images[img_idx] }}" alt="{{ loc.name }}" style="width: 100%; height: 100%; object-fit: cover;">
-                    {% else %}
-                        <img src="{{ loc.env_images[0] }}" alt="{{ loc.name }}" style="width: 100%; height: 100%; object-fit: cover;">
-                    {% endif %}
-                {% elif loc.image %}
-                    <img src="{{ loc.image }}" alt="{{ loc.name }}" style="width: 100%; height: 100%; object-fit: cover;">
-                {% else %}
-                    <span style="color: var(--text-secondary); font-family: var(--font-mono);">NO IMAGE</span>
-                {% endif %}
+<!-- ==============================================================
+     MODO 2: MASTER-DETAIL STUDIO VIEW (Lista lateral + Visor directo)
+     ============================================================== -->
+<div class="master-detail-container" id="locMasterDetail">
+    <!-- PANEL LATERAL IZQUIERDO: LISTA DE LOCALIZACIONES -->
+    <aside class="master-sidebar">
+        <div class="master-header">
+            <div style="font-family: var(--font-mono); font-size: 0.8rem; font-weight: bold; color: var(--accent-green-bright);">
+                FACILITY SITES // DIRECTORY
             </div>
-            <div style="padding: 10px; font-family: var(--font-mono); font-size: 0.9rem;">
-                <div style="font-weight: bold; color: var(--text-primary);">{{ loc.name|upper }}</div>
-                <div class="mt-4 flex" style="align-items: center; justify-content: space-between;">
-                    <div style="display: flex; align-items: center; gap: 5px;">
-                        <span class="status-indicator {% if loc.status == 'ACTIVE' %}active{% endif %}" {% if loc.status == 'RESTRICTED' %}style="background-color: var(--accent-red);" {% endif %}></span> 
-                        {{ loc.status }}
-                    </div>
-                    {% if loc.population is defined %}
-                    <div style="color: var(--accent-green-bright); font-size: 0.8rem;">
-                        POP: {{ loc.population }}
-                    </div>
+            <!-- Buscador Rápido -->
+            <input type="text" id="masterLocSearch" placeholder="SEARCH LOCATION..." style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid var(--border-color); color: var(--accent-green-bright); padding: 6px 10px; font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase;">
+            <!-- Filtro de Estado -->
+            <select id="masterLocStatusFilter" style="width: 100%; padding: 4px; background: #000; border: 1px solid var(--border-color); color: var(--text-primary); font-family: var(--font-mono); font-size: 0.7rem;">
+                <option value="ALL">STATUS: ALL</option>
+                <option value="ACTIVE">ACTIVE</option>
+                <option value="RESTRICTED">RESTRICTED</option>
+                <option value="ISOLATED">ISOLATED</option>
+            </select>
+        </div>
+
+        <!-- LISTA CON SCROLL -->
+        <div class="master-list" id="masterLocItemsList">
+            {% for loc in locations %}
+            <div class="master-item loc-master-item" id="master-loc-{{ loc.id }}" data-id="{{ loc.id }}" data-status="{{ loc.status|upper }}" onclick="selectMasterLoc('{{ loc.id }}')">
+                <div class="master-item-avatar">
+                    {% if loc.env_images and loc.env_images|length > 0 %}
+                        <img src="{{ loc.env_images[0] }}" alt="{{ loc.name }}">
+                    {% elif loc.image %}
+                        <img src="{{ loc.image }}" alt="{{ loc.name }}">
+                    {% else %}
+                        <span style="font-size: 0.6rem; color: #555;">NO IMG</span>
                     {% endif %}
                 </div>
+                <div class="master-item-info">
+                    <div class="master-item-name">{{ loc.name|upper }}</div>
+                    <div class="master-item-subtitle">
+                        ESTABILIDAD: [ {{ loc.stability|default(10) }}/10 ]
+                    </div>
+                </div>
+                <!-- Status Badge -->
+                {% set badge_color = 'var(--accent-green-bright)' %}
+                {% if loc.status == 'RESTRICTED' %}
+                    {% set badge_color = 'var(--accent-red)' %}
+                {% elif loc.status == 'ISOLATED' %}
+                    {% set badge_color = 'var(--accent-amber)' %}
+                {% endif %}
+                <span class="master-item-badge" style="color: {{ badge_color }}; border-color: {{ badge_color }};">
+                    {{ loc.status|upper }}
+                </span>
             </div>
+            {% endfor %}
         </div>
-    </a>
-    {% endfor %}
+    </aside>
+
+    <!-- PANEL CENTRAL DERECHO: VISOR DE LOCALIZACION DIRECTO -->
+    <main class="detail-stage" id="locDetailStage">
+        <div class="detail-stage-placeholder">
+            <div style="font-size: 2rem;">🗺️</div>
+            <div style="font-size: 1rem; color: var(--accent-green-bright);">SELECCIONA UNA INSTALACIÓN</div>
+            <div style="font-size: 0.8rem; max-width: 320px;">Haz clic en cualquier localización de la lista para inspeccionar sus cámaras, planos e informes en este visor.</div>
+        </div>
+    </main>
 </div>
 
 <script>
+    var selectedLocId = null;
+
+    // Classic Grid Search
     document.getElementById('locSearch').addEventListener('input', function(e) {
-        const term = e.target.value.toLowerCase();
+        var term = e.target.value.toLowerCase();
         document.querySelectorAll('.loc-card-link').forEach(link => {
             if(link.textContent.toLowerCase().includes(term)) {
                 link.style.display = 'block';
@@ -56,6 +129,100 @@
                 link.style.display = 'none';
             }
         });
+    });
+
+    // Master-Detail Filter
+    function applyMasterLocFilters() {
+        var term = document.getElementById('masterLocSearch').value.toLowerCase();
+        var status = document.getElementById('masterLocStatusFilter').value;
+        var firstVisibleId = null;
+
+        document.querySelectorAll('.loc-master-item').forEach(item => {
+            var itemStatus = item.getAttribute('data-status') || '';
+            var nameEl = item.querySelector('.master-item-name');
+            var name = nameEl ? nameEl.textContent.toLowerCase() : '';
+            var itemId = item.getAttribute('data-id');
+
+            var show = true;
+            if (status !== 'ALL' && !itemStatus.includes(status)) show = false;
+            if (term && !name.includes(term)) show = false;
+
+            item.style.display = show ? 'flex' : 'none';
+            if (show && !firstVisibleId) firstVisibleId = itemId;
+        });
+
+        if (selectedLocId) {
+            var curItem = document.getElementById('master-loc-' + selectedLocId);
+            if (!curItem || curItem.style.display === 'none') {
+                if (firstVisibleId) selectMasterLoc(firstVisibleId);
+            }
+        } else if (firstVisibleId && document.body.classList.contains('layout-master-detail')) {
+            selectMasterLoc(firstVisibleId);
+        }
+    }
+
+    function selectMasterLoc(locId) {
+        if (!locId) return;
+        selectedLocId = locId;
+
+        document.querySelectorAll('.loc-master-item').forEach(item => {
+            if (item.getAttribute('data-id') === String(locId)) {
+                item.classList.add('active');
+                item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+                item.classList.remove('active');
+            }
+        });
+
+        const stage = document.getElementById('locDetailStage');
+        if (!stage) return;
+
+        stage.innerHTML = '<div class="detail-stage-placeholder"><span style="animation: pulse 1s infinite; color: var(--accent-green-bright);">📡 CONECTANDO CON SENSORES // FACILITY ID ' + locId + '...</span></div>';
+
+        fetch('/location/' + locId + '?partial=1')
+            .then(res => {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.text();
+            })
+            .then(html => {
+                stage.innerHTML = html;
+
+                // Hide standalone BACK link inside studio mode
+                const returnLink = stage.querySelector('.nav-link');
+                if (returnLink && returnLink.textContent.includes('BACK')) {
+                    returnLink.style.display = 'none';
+                }
+
+                // Execute scripts in location sheet
+                const scripts = stage.querySelectorAll('script');
+                scripts.forEach(script => {
+                    const s = document.createElement('script');
+                    s.textContent = script.textContent;
+                    document.body.appendChild(s);
+                    s.remove();
+                });
+            })
+            .catch(err => {
+                stage.innerHTML = '<div class="detail-stage-placeholder text-danger">ERROR AL CARGAR DATOS DE LA INSTALACIÓN #' + locId + '</div>';
+                console.error(err);
+            });
+    }
+
+    document.getElementById('masterLocSearch').addEventListener('input', applyMasterLocFilters);
+    document.getElementById('masterLocStatusFilter').addEventListener('change', applyMasterLocFilters);
+
+    window.addEventListener('appLayoutChanged', function(e) {
+        if (e.detail.layout === 'master-detail' && !selectedLocId) {
+            applyMasterLocFilters();
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+        applyMasterLocFilters();
+        if (document.body.classList.contains('layout-master-detail')) {
+            const firstItem = document.querySelector('.loc-master-item');
+            if (firstItem) selectMasterLoc(firstItem.getAttribute('data-id'));
+        }
     });
 </script>
 {% endblock %}

@@ -5,9 +5,51 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Alien Campaign Dossier</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme-cyber-glass.css') }}">
+    <script>
+        (function() {
+            try {
+                if (localStorage.getItem('rpg_dashboard_theme') === 'cyber-glass') {
+                    document.documentElement.classList.add('theme-cyber-glass');
+                }
+                if (localStorage.getItem('rpg_dashboard_layout') === 'master-detail') {
+                    document.documentElement.classList.add('layout-master-detail');
+                }
+            } catch(e) {}
+        })();
+    </script>
 </head>
 <body>
+    <script>
+        (function() {
+            try {
+                if (localStorage.getItem('rpg_dashboard_theme') === 'cyber-glass') {
+                    document.body.classList.add('theme-cyber-glass');
+                }
+                if (localStorage.getItem('rpg_dashboard_layout') === 'master-detail') {
+                    document.body.classList.add('layout-master-detail');
+                }
+            } catch(e) {}
+        })();
+    </script>
     <div class="crt-overlay"></div>
+    
+    <!-- Global Ambient Audio Bar -->
+    <div id="ambient-audio-bar" style="display: none; background: #0b0c10; border-bottom: 1px solid var(--accent-green); padding: 5px 15px; color: var(--accent-green-bright); font-family: var(--font-mono); font-size: 0.8rem; align-items: center; justify-content: space-between; z-index: 1000; position: relative;">
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <span id="ambient-status" style="animation: pulse 2s infinite;">🔊 AMBIENT LINK ESTABLISHED:</span>
+            <span id="ambient-scene-name" class="text-warning" style="text-transform: uppercase;">NONE</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <button onclick="toggleAmbientAudio()" id="ambient-play-btn" class="action-btn" style="padding: 2px 10px; font-size: 0.7rem;">PAUSE</button>
+            <button onclick="stopAmbientAudio()" class="action-btn text-danger" style="padding: 2px 10px; font-size: 0.7rem; border-color: var(--accent-red);">STOP</button>
+            <input type="range" id="ambient-vol" min="0" max="100" value="50" onchange="setAmbientVolume(this.value)" style="width: 80px; accent-color: var(--accent-green-bright);">
+        </div>
+        <div style="position: absolute; width: 0; height: 0; overflow: hidden; top: -9999px; left: -9999px;">
+            <div id="yt-player"></div>
+        </div>
+    </div>
+
     <div class="terminal-container">
         <aside class="sidebar">
             <div class="sidebar-header">
@@ -16,6 +58,34 @@
                     <span class="status-indicator active"></span>
                     <span>SYSTEM ONLINE</span>
                 </div>
+
+                <!-- SELECTOR DE ESTILOS VISUALES -->
+                <div class="dashboard-theme-switch" role="group" aria-label="Visual Theme Switcher" title="Selector de estilo visual">
+                    <button type="button" class="theme-opt-btn active" id="btn-theme-classic" onclick="setAppTheme('default')" title="Estilo Clásico: Retro CRT Verde Weyland-Yutani">
+                        <span>📟</span> CRT RETRO
+                    </button>
+                    <button type="button" class="theme-opt-btn" id="btn-theme-cyber" onclick="setAppTheme('cyber-glass')" title="Estilo Cyber Glass: Tactical HUD Holográfico">
+                        <span>💎</span> CYBER GLASS
+                    </button>
+                </div>
+
+                <!-- SELECTOR DE DISTRIBUCIÓN -->
+                <div class="dashboard-layout-switch" role="group" aria-label="Layout Switcher" title="Selector de distribución">
+                    <button type="button" class="layout-opt-btn active" id="btn-layout-grid" onclick="setAppLayout('classic-grid')" title="Distribución Clásica: Barra lateral + Cuadrícula de tarjetas">
+                        <span>🗂️</span> GRID
+                    </button>
+                    <button type="button" class="layout-opt-btn" id="btn-layout-split" onclick="setAppLayout('master-detail')" title="Distribución Estudio: Menú superior + Panel lateral y visor directo">
+                        <span>🖥️</span> ESTUDIO
+                    </button>
+                </div>
+
+                <!-- SELECTOR DE EFECTOS DE SONIDO UI -->
+                <div class="dashboard-sfx-switch" role="group" aria-label="SFX Audio Switcher" title="Efectos de sonido de interfaz retro-futuristas">
+                    <button type="button" class="sfx-toggle-btn active" onclick="SFX.toggle()" title="Sonidos diegéticos de terminal y combate">
+                        <span>🔊</span> SFX ON
+                    </button>
+                </div>
+
                 <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
                     <span style="font-size: 0.7rem; color: var(--text-secondary);">ACCESS LEVEL:</span>
                     <button onclick="toggleGMMode()" style="background: transparent; border: 1px solid var(--border-color); color: {% if is_gm %}var(--accent-red){% else %}var(--accent-green-bright){% endif %}; font-family: var(--font-mono); font-size: 0.7rem; cursor: pointer; padding: 2px 5px;">
@@ -31,7 +101,7 @@
                 <a href="{{ url_for('objects') }}" class="nav-link {% if request.endpoint == 'objects' or request.endpoint == 'object_view' %}active{% endif %}">OBJECTS</a>
                 <a href="{{ url_for('sessions') }}" class="nav-link {% if request.endpoint == 'sessions' or request.endpoint == 'session_view' or request.endpoint == 'session_edit' %}active{% endif %}">SESSIONS</a>
                 <a href="{{ url_for('muthur') }}" class="nav-link {% if request.endpoint == 'muthur' %}active{% endif %}">MU/TH/UR 6000</a>
-                <a href="{{ url_for('terminal') }}" class="nav-link {% if request.endpoint == 'terminal' %}active{% endif %}">TERMINAL DEDICADA</a>
+                <a href="{{ url_for('terminal') }}" target="_blank" rel="noopener" class="nav-link {% if request.endpoint == 'terminal' %}active{% endif %}">TERMINAL DEDICADA ↗</a>
                 
                 {% if is_gm %}
                 <a href="{{ url_for('editor') }}" class="nav-link {% if request.endpoint == 'editor' %}active{% endif %}">EDITOR</a>
@@ -62,6 +132,10 @@
                 .then(data => { window.location.reload(); });
         }
     </script>
+    <script src="{{ url_for('static', filename='js/audio-sfx.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme-switcher.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/layout-switcher.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/pc-sheet.js') }}"></script>
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>

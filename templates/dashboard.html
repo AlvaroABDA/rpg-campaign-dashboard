@@ -44,6 +44,7 @@
 <div class="card mt-4">
     <div class="tabs-header">
         <button class="tab-btn active" onclick="openTab(event, 'rosterTab')">ROSTER DE LA COLONIA</button>
+        <button class="tab-btn" onclick="openTab(event, 'combatTab')" id="btnTabCombat">COMBATE TÁCTICO <span id="combatBadgeHeader" style="display: none; background: var(--accent-red); color: #fff; font-size: 0.65rem; padding: 1px 6px; border-radius: 2px; margin-left: 6px; animation: pulse 1.5s infinite;">EN CURSO</span></button>
         <button class="tab-btn" onclick="openTab(event, 'statusTab')">ESTADO DE LA COLONIA</button>
         <button class="tab-btn" onclick="openTab(event, 'referenceTab')">REFERENCIA RÁPIDA</button>
         <button class="tab-btn" onclick="openTab(event, 'criticalsTab')">DAÑOS CRÍTICOS</button>
@@ -105,6 +106,277 @@
             </tbody>
         </table>
     </div>
+    </div>
+    
+    <!-- ==========================================
+         TAB: COMBATE TÁCTICO & COLA HOMM V
+         ========================================== -->
+    <div id="combatTab" class="tab-content">
+        <!-- HEADER & CONTROLS -->
+        <div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <h3 style="margin: 0; display: flex; align-items: center; gap: 8px;">
+                    <span>COMBATE TÁCTICO</span>
+                    <span id="combatStatusTag" class="badge" style="background: rgba(255,255,255,0.08); border: 1px solid var(--border-color); font-size: 0.75rem;">INACTIVO</span>
+                </h3>
+                <span class="font-mono text-warning" style="font-size: 0.95rem; font-weight: bold;" id="combatRoundIndicator">ASALTO #1</span>
+            </div>
+            
+            <div class="flex gap-2" style="flex-wrap: wrap;">
+                <button type="button" class="action-btn" id="btnToggleCombat" onclick="toggleCombatActive()" style="border-color: var(--accent-green-bright); color: var(--accent-green-bright); font-size: 0.8rem; padding: 5px 12px;">[ ACTIVAR MODO COMBATE ]</button>
+                <button type="button" class="action-btn" onclick="combatPrevTurn()" title="Retroceder al combatiente anterior" style="font-size: 0.8rem; padding: 5px 10px;">[ ◀ ANTERIOR ]</button>
+                <button type="button" class="action-btn" id="btnNextTurn" onclick="combatNextTurn()" style="border-color: var(--accent-amber); color: var(--accent-amber); font-weight: bold; font-size: 0.8rem; padding: 5px 14px;" title="Avanzar turno o nuevo asalto (Espacio / N)">[ SIGUIENTE TURNO ▶ ]</button>
+                <button type="button" class="action-btn" id="btnEndRound" onclick="openEndRoundModal()" style="border-color: #00e5ff; color: #00e5ff; font-weight: bold; font-size: 0.8rem; padding: 5px 12px; display: none;" title="Finalizar el asalto actual y avanzar al siguiente">[ FINALIZAR ASALTO ❯❯ ]</button>
+                <button type="button" class="action-btn" onclick="combatRollInitiative()" title="Repartir cartas del 1 al N aleatoriamente" style="font-size: 0.8rem; padding: 5px 10px;">[ BARAJAR INICIATIVA ]</button>
+                <button type="button" class="action-btn text-danger" onclick="combatResetBoard()" title="Vaciar el tablero de combate" style="font-size: 0.8rem; padding: 5px 8px; border-color: var(--accent-red);">[ REINICIAR ]</button>
+            </div>
+        </div>
+
+        <!-- 1. HOMM V STYLE INITIATIVE QUEUE BAR -->
+        <div class="homm-queue-wrapper">
+            <div class="homm-queue-header">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span class="text-secondary" style="font-size: 0.75rem; letter-spacing: 1px;">COLA DE INICIATIVA // HOMM V STYLE</span>
+                    <span id="hommCombatantsCount" class="font-mono text-primary" style="font-size: 0.75rem;">(0 COMBATIENTES)</span>
+                </div>
+                <div style="font-size: 0.7rem; color: var(--text-secondary);">
+                    <span>CLIC EN EL COMBATIENTE ACTIVO PARA INTERCAMBIAR INICIATIVA</span>
+                </div>
+            </div>
+            <div class="homm-queue-track" id="hommQueueTrack">
+                <!-- Injected via combat-tracker.js -->
+            </div>
+        </div>
+
+        <!-- 2. BANDEJA DE TARJETAS DE LOS IMPLICADOS (CARDS) -->
+        <div class="combatants-cards-wrapper">
+            <div class="flex" style="justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 6px; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span class="text-primary font-mono" style="font-size: 0.9rem; font-weight: bold;">[ IMPLICADOS EN EL COMBATE ]</span>
+                    <span class="text-secondary" style="font-size: 0.75rem;">Haz clic en cualquier tarjeta para ver y operar sus armas, equipo y acciones abajo</span>
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" class="action-btn" onclick="toggleDeployDrawer()" id="btnDeployToggle" style="border-color: var(--accent-green-bright); color: var(--accent-green-bright); font-size: 0.75rem; padding: 4px 12px;">
+                        [ + DESPLEGAR COMBATIENTES ▾ ]
+                    </button>
+                </div>
+            </div>
+
+            <!-- DESPLEGABLE / DRAWER DE SELECCIÓN DE PERSONAJES Y CRIATURAS -->
+            <div id="deployDrawer" style="display: none; background: rgba(10,16,12,0.96); border: 2px solid var(--accent-green-bright); border-radius: 4px; padding: 14px; margin-bottom: 18px; box-shadow: 0 0 25px rgba(0,0,0,0.85);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 6px; flex-wrap: wrap; gap: 10px;">
+                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                        <span class="text-warning font-mono" style="font-size: 0.85rem; font-weight: bold; letter-spacing: 0.5px;">DESPLIEGUE TÁCTICO:</span>
+                        <!-- TABS DE DESPLIEGUE: ROSTER vs CRIATURAS -->
+                        <div class="flex gap-2">
+                            <button type="button" class="action-btn deploy-tab-btn active" id="deployTabRoster" onclick="switchDeployTab('roster')" style="font-size: 0.75rem; padding: 3px 10px; border-color: var(--accent-green-bright); color: var(--accent-green-bright); background: rgba(85,255,85,0.15);">[ ROSTER & PNJ ]</button>
+                            <button type="button" class="action-btn deploy-tab-btn" id="deployTabCreature" onclick="switchDeployTab('creature')" style="font-size: 0.75rem; padding: 3px 10px; border-color: var(--border-color); color: var(--text-secondary);">[ CRIATURAS & XENOMORFOS ]</button>
+                        </div>
+                    </div>
+                    <button type="button" class="action-btn text-danger" onclick="toggleDeployDrawer()" style="padding: 2px 8px; font-size: 0.75rem;">[ &times; CERRAR ]</button>
+                </div>
+                
+                <!-- Buscador y selector de facción -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+                    <span class="text-secondary font-mono" style="font-size: 0.72rem;" id="deploySectionTitle">LISTADO DE TRIPULACIÓN Y PNJ (Haz clic para añadir tarjeta al combate):</span>
+                    <div class="flex gap-2">
+                        <select id="deployFactionFilter" onchange="filterDeployCharacters()" style="background:#000; border:1px solid var(--border-color); color:var(--text-primary); font-family:var(--font-mono); font-size:0.75rem; padding:4px 8px;">
+                            <option value="ALL">FACCIÓN: TODAS</option>
+                            <option value="TALASSA">TALASSA</option>
+                            <option value="COLONIA WY">COLONIA WY</option>
+                            <option value="EREBUS">EREBUS</option>
+                            <option value="WEYLAND-YUTANI">WEYLAND-YUTANI</option>
+                            <option value="TALOS">TALOS I</option>
+                            <option value="ALIEN">ALIEN</option>
+                        </select>
+                        <input type="text" id="deploySearchInput" oninput="filterDeployCharacters()" placeholder="Buscar por nombre o rol..." style="background:#000; border:1px solid var(--border-color); color:var(--text-primary); font-family:var(--font-mono); font-size:0.75rem; padding:4px 8px; width:220px;">
+                    </div>
+                </div>
+
+                <!-- Grid espacioso y fluido con scroll natural -->
+                <div id="deployCharsGrid" class="deploy-cards-scroll-container">
+                    {% for c in characters %}
+                    {% set is_creature = (c.type == 'creature' or c.faction|upper == 'CRIATURA' or c.role|upper == 'CRIATURA' or c.faction|upper == 'ALIEN' or 'XENOMORPH' in c.role|upper) %}
+                    <div class="deploy-unit-card" data-is-creature="{{ 'true' if is_creature else 'false' }}" data-name="{{ c.name|upper }}" data-role="{{ c.role|default('')|upper }}" data-faction="{{ c.faction|default('')|upper }}" onclick="addCombatantFromCharId('{{ c.id }}')">
+                        <div class="deploy-unit-portrait">
+                            {% if c.portrait %}
+                            <img src="{{ c.portrait }}" alt="{{ c.name }}">
+                            {% else %}
+                            <div class="deploy-unit-placeholder">?</div>
+                            {% endif %}
+                        </div>
+                        <div class="deploy-unit-info">
+                            <div class="deploy-unit-name" title="{{ c.name|upper }}">{{ c.name|upper }}</div>
+                            <div class="deploy-unit-role">{{ c.role|upper|default('PERSONAL') }}</div>
+                            <div class="deploy-unit-meta">
+                                <span class="deploy-unit-badge">{{ c.faction|default('NEUTRAL')|upper }}</span>
+                                {% if is_creature %}
+                                <span class="deploy-unit-badge" style="border-color: #a46bb3; color: #a46bb3;">CRIATURA</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <button type="button" class="deploy-unit-btn" onclick="event.stopPropagation(); addCombatantFromCharId('{{ c.id }}')">[ + DESPLEGAR ]</button>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- GRID DE TARJETAS DE COMBATIENTES IMPLICADOS -->
+            <div id="combatantsCardsGrid" class="combatants-cards-grid">
+                <!-- Injected dynamically via combat-tracker.js -->
+            </div>
+        </div>
+
+        <!-- 3. BANDEJA TÁCTICA DEL COMBATIENTE SELECCIONADO (DEBAJO DE LOS CARDS) -->
+        <div id="tacticalInspectorContainer" class="tactical-inspector-container">
+            <div id="tacticalInspectorEmpty" style="text-align: center; padding: 40px 10px; color: var(--text-secondary); font-family: var(--font-mono);">
+                <p style="font-size: 1.05rem; margin-bottom: 6px;">[ NINGÚN COMBATIENTE SELECCIONADO ]</p>
+                <p style="font-size: 0.8rem;">Despliega un personaje arriba o haz clic en su tarjeta para inspeccionar sus armas, equipo y acciones.</p>
+            </div>
+
+            <div id="tacticalInspectorContent" style="display: none;">
+                <!-- Header del combatiente seleccionado -->
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border-color); padding-bottom: 12px; margin-bottom: 15px; flex-wrap: wrap; gap: 12px;">
+                    <div style="display: flex; align-items: center; gap: 14px;">
+                        <div style="width: 65px; height: 75px; border: 2px solid var(--border-color); background: #000; overflow: hidden; border-radius: 3px; flex-shrink: 0;">
+                            <img id="inspImg" src="" style="width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <h3 id="inspName" style="margin: 0; font-size: 1.25rem; color: var(--text-primary); text-transform: uppercase;">NOMBRE</h3>
+                                <span id="inspCardBadge" class="badge" style="background: var(--accent-warning); color: #000; font-weight: 900; font-size: 0.8rem; padding: 2px 7px;">CARTA #-</span>
+                                <span id="inspTurnBadge" class="badge" style="display: none; background: var(--accent-green-bright); color: #000; font-weight: 900; font-size: 0.75rem; padding: 2px 7px; animation: pulse 1.8s infinite;">TURNO ACTUAL</span>
+                            </div>
+                            <div style="display: flex; gap: 12px; margin-top: 4px; font-size: 0.75rem; font-family: var(--font-mono);" class="text-secondary">
+                                <span id="inspRole">ROL</span>
+                                <span id="inspFaction">FACCIÓN</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Acciones del Asalto -->
+                    <div style="display: flex; gap: 8px;">
+                        <button type="button" id="inspBtnFast" onclick="toggleSelectedFastAction()" class="action-tile-btn ready" style="min-width: 130px;">
+                            <span>ACCIÓN RÁPIDA</span>
+                            <span id="inspLblFast" style="font-size: 0.65rem;">DISPONIBLE</span>
+                        </button>
+                        <button type="button" id="inspBtnSlow" onclick="toggleSelectedSlowAction()" class="action-tile-btn ready" style="min-width: 130px;">
+                            <span>ACCIÓN LENTA</span>
+                            <span id="inspLblSlow" style="font-size: 0.65rem;">DISPONIBLE</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Barra de Vitales y Pánico del Seleccionado -->
+                <div style="background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 3px; padding: 10px 14px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; font-family: var(--font-mono);">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span style="font-size: 0.8rem; font-weight: bold;">SALUD (HP):</span>
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <button type="button" class="action-btn" onclick="modSelectedHp(-1)" style="padding: 2px 10px; font-weight: bold; font-size: 0.85rem;">-</button>
+                            <span id="inspHpText" style="font-size: 1.05rem; font-weight: bold;" class="text-success">0 / 0</span>
+                            <button type="button" class="action-btn" onclick="modSelectedHp(1)" style="padding: 2px 10px; font-weight: bold; font-size: 0.85rem;">+</button>
+                        </div>
+                    </div>
+
+                    <div id="inspStressGroup" style="display: flex; align-items: center; gap: 12px;">
+                        <span style="font-size: 0.8rem; font-weight: bold;">ESTRÉS:</span>
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <button type="button" class="action-btn" onclick="modSelectedStress(-1)" style="padding: 2px 10px; font-weight: bold; font-size: 0.85rem;">-</button>
+                            <span id="inspStressText" style="font-size: 1.05rem; font-weight: bold;" class="text-warning">0</span>
+                            <button type="button" class="action-btn" onclick="modSelectedStress(1)" style="padding: 2px 10px; font-weight: bold; font-size: 0.85rem;">+</button>
+                            <button type="button" class="action-btn" onclick="rollSelectedPanic()" style="border-color: var(--accent-red); color: var(--accent-red); padding: 3px 10px; font-size: 0.75rem; font-weight: bold;">[ TIRAR PÁNICO ]</button>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 0.75rem; color: var(--text-secondary);">ESTADOS:</span>
+                        <div id="inspConditionsList" style="display: flex; gap: 5px; flex-wrap: wrap;"></div>
+                    </div>
+                </div>
+
+                <!-- 3 COLUMNAS: 1) ARMAS Y ATAQUES, 2) EQUIPO Y ARMADURA, 3) HABILIDADES / SITREP -->
+                <div class="tactical-loadout-grid">
+                    <!-- COL 1: ARMAS Y ATAQUES -->
+                    <div class="tactical-box">
+                        <div class="tactical-box-header">
+                            <span>ARMAS Y ATAQUES DISPONIBLES</span>
+                        </div>
+                        <div id="inspWeaponsList">
+                            <!-- Injected weapons or creature action table -->
+                        </div>
+                    </div>
+
+                    <!-- COL 2: EQUIPO Y ARMADURA -->
+                    <div class="tactical-box">
+                        <div class="tactical-box-header">
+                            <span>EQUIPO Y PROTECCIÓN</span>
+                        </div>
+                        
+                        <!-- Armadura -->
+                        <div style="background: rgba(20,30,24,0.6); border: 1px solid rgba(255,255,255,0.1); border-radius: 3px; padding: 10px; margin-bottom: 12px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <span style="font-weight: bold; font-size: 0.85rem; color: var(--text-primary);">ARMADURA:</span>
+                                    <div id="inspArmorVal" style="font-size: 1.05rem; font-weight: bold; color: var(--accent-warning); margin-top: 2px;">VALOR: 0</div>
+                                </div>
+                                <button type="button" class="action-btn" onclick="rollSelectedArmor()" style="border-color: var(--accent-warning); color: var(--accent-warning); font-size: 0.72rem; padding: 4px 8px;">
+                                    [ TIRAR ABSORCIÓN ]
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Inventario / Gear -->
+                        <div>
+                            <div class="text-secondary" style="font-size: 0.7rem; margin-bottom: 6px;">OBJETOS EN INVENTARIO:</div>
+                            <div id="inspGearList" style="display: flex; flex-wrap: wrap; gap: 4px;"></div>
+                        </div>
+                    </div>
+
+                    <!-- COL 3: HABILIDADES TÁCTICAS & NOTAS -->
+                    <div class="tactical-box">
+                        <div class="tactical-box-header">
+                            <span>HABILIDADES DE COMBATE</span>
+                        </div>
+                        
+                        <div id="inspSkillsList" style="margin-bottom: 14px;">
+                            <!-- Injected skill rows with roll buttons -->
+                        </div>
+
+                        <div class="tactical-box-header" style="margin-top: 15px;">
+                            <span>NOTA TÁCTICA DEL TURNO</span>
+                        </div>
+                        <input type="text" id="inspUnitNotes" onchange="saveSelectedNotes(this.value)" placeholder="Ej: Cubierto tras mamparo, 1 bala restante..." style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid var(--border-color); color: var(--accent-green-bright); padding: 6px; font-family: var(--font-mono); font-size: 0.8rem;">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. BITÁCORA TÁCTICA POR ASALTOS (SITREP) -->
+        <div class="card mt-4" style="background: #090e0b; border: 1px solid var(--border-color); font-family: var(--font-mono); padding: 15px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 6px; margin-bottom: 10px;">
+                <span class="text-warning" style="font-size: 0.85rem; font-weight: bold;">[ SITREP DEL COMBATE POR ASALTOS ]</span>
+                <button type="button" class="action-btn" onclick="summarizeCombatSitrep()" style="font-size: 0.72rem; padding: 3px 8px;">[ GENERAR INFORME MILITAR CON MU/TH/UR ]</button>
+            </div>
+            
+            <div class="grid" style="grid-template-columns: 1.2fr 1fr; gap: 15px;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <span class="text-primary font-mono" id="currentRoundSitrepTitle" style="font-size: 0.75rem; font-weight: bold;">ANOTACIONES DEL ASALTO #1:</span>
+                        <button type="button" class="action-btn" onclick="saveCurrentRoundLog()" style="font-size: 0.65rem; padding: 1px 6px;">GUARDAR</button>
+                    </div>
+                    <textarea id="currentRoundLogText" rows="3" placeholder="Escribe lo que ocurre en este asalto (daño a personajes, tiradas de pánico, emboscadas)..." style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid var(--border-color); color: var(--accent-green-bright); padding: 8px; font-family: var(--font-mono); font-size: 0.8rem; resize: vertical;"></textarea>
+                </div>
+                <div>
+                    <div class="text-secondary" style="font-size: 0.7rem; margin-bottom: 4px;">HISTÓRICO DE ASALTOS ANTERIORES:</div>
+                    <div id="previousRoundsLogContainer" style="max-height: 110px; overflow-y: auto; border: 1px solid rgba(255,255,255,0.08); background: #000; border-radius: 2px;"></div>
+                </div>
+            </div>
+
+            <div id="combatAiSummaryBox" style="display: none; margin-top: 12px; background: rgba(45, 115, 67, 0.15); border: 1px solid var(--accent-green-bright); padding: 10px; border-radius: 3px; font-size: 0.78rem; font-family: var(--font-mono);">
+                <div style="font-weight: bold; color: var(--accent-green-bright); margin-bottom: 5px;">[ TRANSMISIÓN MU/TH/UR 6000 ]:</div>
+                <div id="combatAiSummaryText" style="white-space: pre-wrap; line-height: 1.4;"></div>
+            </div>
+        </div>
     </div>
     
     <div id="statusTab" class="tab-content">
@@ -378,20 +650,20 @@ function openTab(evt, tabId) {
 }
 
 function applyFilters() {
-    const faction = document.getElementById('factionFilter').value;
-    const status = document.getElementById('statusFilter').value;
-    const name = document.getElementById('nameFilter').value.toUpperCase();
+    var faction = document.getElementById('factionFilter').value;
+    var status = document.getElementById('statusFilter').value;
+    var name = document.getElementById('nameFilter').value.toUpperCase();
     
     document.querySelectorAll('.roster-row').forEach(row => {
-        const rowFaction = row.getAttribute('data-faction');
-        const rowStatus = row.getAttribute('data-status');
-        const rowName = row.getAttribute('data-name');
-        const rowType = row.getAttribute('data-type');
+        var rowFaction = row.getAttribute('data-faction');
+        var rowStatus = row.getAttribute('data-status');
+        var rowName = row.getAttribute('data-name');
+        var rowType = row.getAttribute('data-type');
         
-        let show = true;
+        var show = true;
         
         // Faction match logic: if character has COLONIA, map it to COLONIA-WY for legacy reasons, 
-        // or just let it match if it contains the word.
+        // or just var it match if it contains the word.
         if (faction !== 'ALL') {
             if (faction === 'COLONIA-WY' && !(rowFaction.includes('COLONIA') || rowFaction.includes('WY') || rowFaction.includes('WEYLAND'))) {
                 show = false;
@@ -413,4 +685,65 @@ document.getElementById('factionFilter').addEventListener('change', applyFilters
 document.getElementById('statusFilter').addEventListener('change', applyFilters);
 document.getElementById('nameFilter').addEventListener('input', applyFilters);
 </script>
+
+<!-- MODAL: FINALIZAR ASALTO (ALIEN RPG / WEYLAND-YUTANI) -->
+<div id="endRoundModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(3px);">
+    <div class="card" style="max-width: 520px; width: 92%; border-color: #00e5ff; box-shadow: 0 0 30px rgba(0, 229, 255, 0.4); background: #080c10; font-family: var(--font-mono); color: var(--text-primary); padding: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0, 229, 255, 0.3); padding-bottom: 10px; margin-bottom: 15px;">
+            <h3 style="margin: 0; color: #00e5ff; display: flex; align-items: center; gap: 8px; font-size: 1.05rem; letter-spacing: 1px;">
+                <span>⏱️</span> FINALIZAR ASALTO <span id="modalCurrentRoundNum">#1</span>
+            </h3>
+            <button type="button" onclick="closeEndRoundModal()" style="background: none; border: none; color: var(--text-secondary); font-size: 1.3rem; cursor: pointer; line-height: 1;" title="Cerrar (Esc)">&times;</button>
+        </div>
+        
+        <div style="margin-bottom: 15px; font-size: 0.82rem; line-height: 1.5;">
+            <p style="margin: 0 0 10px 0; color: var(--text-secondary);" id="modalRoundStatusDesc">
+                ¿Deseas concluir el asalto actual y avanzar al <strong style="color: var(--accent-amber);" id="modalNextRoundNum">Asalto #2</strong>?
+            </p>
+            <div style="background: rgba(0, 229, 255, 0.06); border-left: 3px solid #00e5ff; padding: 10px; font-size: 0.75rem; margin-bottom: 12px;">
+                <ul style="margin: 0; padding-left: 16px; color: var(--text-primary);">
+                    <li>Se reiniciarán las <strong>Acciones Rápidas y Lentas</strong> de todos los combatientes.</li>
+                    <li>El turno activo volverá al combatiente de mayor iniciativa (carta más baja).</li>
+                    <li>Las notas del SITREP del asalto se archivarán automáticamente.</li>
+                </ul>
+            </div>
+            
+            <label style="display: block; font-size: 0.73rem; color: var(--accent-amber); font-weight: bold; margin-bottom: 4px;">
+                ANOTACIÓN ADICIONAL PARA LA BITÁCORA DEL ASALTO (OPCIONAL):
+            </label>
+            <textarea id="modalRoundNote" rows="2" placeholder="Escribe aquí un apunte final sobre este asalto..." style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid var(--border-color); color: var(--accent-green-bright); padding: 6px 8px; font-family: var(--font-mono); font-size: 0.78rem; resize: vertical;"></textarea>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+            <button type="button" class="action-btn" id="btnConfirmEndRoundKeep" onclick="confirmEndRound(false)" style="border-color: #00e5ff; color: #00e5ff; font-weight: bold; padding: 8px 12px; text-align: left; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+                <span>▶ INICIAR SIGUIENTE ASALTO (MANTENER INICIATIVAS)</span>
+                <span style="font-size: 0.68rem; opacity: 0.85;">[ RECOMENDADO ]</span>
+            </button>
+            <button type="button" class="action-btn" onclick="confirmEndRound(true)" style="border-color: var(--accent-amber); color: var(--accent-amber); font-weight: bold; padding: 8px 12px; text-align: left; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+                <span>🎲 INICIAR SIGUIENTE ASALTO (BARAJAR NUEVA INICIATIVA)</span>
+                <span style="font-size: 0.68rem; opacity: 0.85;">[ ALIEN RPG RE-DEAL ]</span>
+            </button>
+            <div style="text-align: right; margin-top: 4px;">
+                <button type="button" class="action-btn" onclick="closeEndRoundModal()" style="border-color: var(--border-color); color: var(--text-secondary); padding: 4px 14px; font-size: 0.75rem;">[ CANCELAR ]</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ALIEN RPG PANIC MODAL -->
+<div id="panicModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center;">
+    <div class="card" style="max-width: 480px; width: 90%; border-color: var(--accent-red); box-shadow: 0 0 25px rgba(255, 51, 51, 0.6); background: #0b0c10; font-family: var(--font-mono);">
+        <h3 class="text-danger" style="margin-top: 0; display: flex; align-items: center; gap: 8px;">
+            <span>⚠️</span> CHEQUEO DE PÁNICO (ALIEN RPG)
+        </h3>
+        <p class="font-mono" id="panicRollDetails" style="font-size: 0.9rem; line-height: 1.5; margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;"></p>
+        <div id="panicResultBox" style="background: rgba(255, 51, 51, 0.15); border: 1px solid var(--accent-red); padding: 12px; font-family: var(--font-mono); margin-bottom: 15px; border-radius: 3px;">
+        </div>
+        <div style="text-align: right;">
+            <button type="button" class="action-btn text-danger" onclick="closePanicModal()" style="border-color: var(--accent-red); padding: 5px 18px; font-weight: bold;">ENTENDIDO [ CERRAR ]</button>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/combat-tracker.js') }}"></script>
 {% endblock %}

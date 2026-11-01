@@ -148,19 +148,22 @@
         <span>></span>
         <input type="text" id="userInput" autocomplete="off" autofocus required>
         <button type="button" id="micBtn" class="mic-btn">[ AUDIO UPLINK ]</button>
+        <button type="button" id="stopMicBtn" class="mic-btn" style="display: none; border-color: var(--accent-red); color: var(--accent-red); text-shadow: 0 0 5px var(--accent-red);">[ STOP RECORDING ]</button>
     </form>
     
+    <script src="{{ url_for('static', filename='js/audio-sfx.js') }}"></script>
     <script>
-        const chatLog = document.getElementById('chatLog');
-        const userInput = document.getElementById('userInput');
+        var chatLog = document.getElementById('chatLog');
+        var userInput = document.getElementById('userInput');
         
         async function typeWriter(text, element, speed = 30) {
             return new Promise(resolve => {
-                let i = 0;
+                var i = 0;
                 element.innerHTML = "> ";
                 function type() {
                     if (i < text.length) {
-                        element.innerHTML += text.charAt(i) === '\\n' ? '<br>' : text.charAt(i);
+                        element.innerHTML += text.charAt(i) === '\n' ? '<br>' : text.charAt(i);
+                        if (window.SFX && i % 2 === 0) SFX.playTyping();
                         i++;
                         chatLog.scrollTop = chatLog.scrollHeight;
                         setTimeout(type, speed);
@@ -174,32 +177,32 @@
         
         async function sendMessage(e) {
             e.preventDefault();
-            const msg = userInput.value;
+            var msg = userInput.value;
             if(!msg) return;
             
             chatLog.innerHTML += `<div>> USER: ${msg}</div>`;
             userInput.value = '';
             chatLog.scrollTop = chatLog.scrollHeight;
             
-            const loadingId = 'loading-' + Date.now();
+            var loadingId = 'loading-' + Date.now();
             chatLog.innerHTML += `<div id="${loadingId}">> PROCESANDO...<span class="blinking-cursor"></span></div>`;
             chatLog.scrollTop = chatLog.scrollHeight;
             
             // For the dedicated terminal, we don't have a toggle; it relies entirely on session['is_gm'] server-side.
             try {
-                const res = await fetch('/api/muthur/chat', {
+                var res = await fetch('/api/muthur/chat', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ message: msg, gm_clearance: true })
                 });
-                const data = await res.json();
+                var data = await res.json();
                 
                 document.getElementById(loadingId).remove();
                 
-                const responseDiv = document.createElement('div');
+                var responseDiv = document.createElement('div');
                 chatLog.appendChild(responseDiv);
                 
-                const formattedRes = data.response.replace(/\n/g, '\\n');
+                var formattedRes = data.response.replace(/\n/g, '\\n');
                 await typeWriter(formattedRes, responseDiv, 25);
                 
             } catch(err) {
@@ -216,34 +219,45 @@
         });
         
         // Microphone Logic
-        const micBtn = document.getElementById('micBtn');
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        var micBtn = document.getElementById('micBtn');
+        var stopMicBtn = document.getElementById('stopMicBtn');
+        var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         
         if (SpeechRecognition) {
-            const recognition = new SpeechRecognition();
+            var recognition = new SpeechRecognition();
             recognition.lang = 'es-ES'; // assuming Spanish based on context
             recognition.interimResults = false;
             recognition.maxAlternatives = 1;
             
-            let isRecording = false;
+            var isRecording = false;
             
             micBtn.addEventListener('click', () => {
+                if (!isRecording) {
+                    recognition.start();
+                }
+            });
+            
+            stopMicBtn.addEventListener('click', () => {
                 if (isRecording) {
                     recognition.stop();
-                } else {
-                    recognition.start();
+                    isRecording = false;
+                    micBtn.classList.remove('recording');
+                    micBtn.style.display = 'inline-block';
+                    stopMicBtn.style.display = 'none';
+                    userInput.placeholder = "";
                 }
             });
             
             recognition.onstart = function() {
                 isRecording = true;
                 micBtn.classList.add('recording');
-                micBtn.innerText = '[ RECORDING... ]';
+                micBtn.style.display = 'none';
+                stopMicBtn.style.display = 'inline-block';
                 userInput.placeholder = "ESCUCHANDO...";
             };
             
             recognition.onresult = function(event) {
-                const speechResult = event.results[0][0].transcript;
+                var speechResult = event.results[0][0].transcript;
                 userInput.value = speechResult;
                 // Automatically send message after dictation
                 sendMessage(new Event('submit'));
@@ -256,18 +270,22 @@
             recognition.onend = function() {
                 isRecording = false;
                 micBtn.classList.remove('recording');
-                micBtn.innerText = '[ AUDIO UPLINK ]';
+                micBtn.style.display = 'inline-block';
+                stopMicBtn.style.display = 'none';
                 userInput.placeholder = "";
             };
             
             recognition.onerror = function(event) {
                 isRecording = false;
                 micBtn.classList.remove('recording');
+                micBtn.style.display = 'inline-block';
+                stopMicBtn.style.display = 'none';
                 micBtn.innerText = '[ AUDIO ERROR ]';
                 setTimeout(() => micBtn.innerText = '[ AUDIO UPLINK ]', 3000);
             };
         } else {
             micBtn.style.display = 'none';
+            stopMicBtn.style.display = 'none';
         }
     </script>
 </body>

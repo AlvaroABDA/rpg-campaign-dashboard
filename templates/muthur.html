@@ -3,7 +3,8 @@
 {% block content %}
 <div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 20px;">
     <h2><span class="status-indicator active" style="display: inline-block; margin-right: 10px;"></span>MU/TH/UR 6000 TERMINAL</h2>
-    <div>
+    <div class="flex" style="align-items: center; gap: 15px;">
+        <span id="clearanceBadge" style="font-family: var(--font-mono); font-size: 0.85rem; padding: 4px 12px; border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-secondary); white-space: nowrap;" title="Nivel de acceso de la sesión actual. Sube tecleando un código: 'código de acceso: XXXX' o 'AUTH XXXX'. Cierra con 'cerrar sesión'.">CLEARANCE: —</span>
         {% if is_gm %}
         <label style="color: var(--accent-red); font-family: var(--font-mono); font-size: 0.9rem; display: flex; align-items: center; gap: 5px; cursor: pointer;" title="If active, MU/TH/UR will access Classified GM Lore.">
             <input type="checkbox" id="gmClearanceToggle"> AUTHORIZATION: GM OVERRIDE
@@ -32,42 +33,68 @@
 </div>
 
 <script>
-    const chatLog = document.getElementById('chatLog');
-    const userInput = document.getElementById('userInput');
-    
+    var chatLog = document.getElementById('chatLog');
+    var userInput = document.getElementById('userInput');
+    var clearanceBadge = document.getElementById('clearanceBadge');
+
+    function updateClearance(level, name) {
+        if (level === undefined || level === null) return;
+        clearanceBadge.textContent = 'CLEARANCE: ' + level + ' — ' + (name || level);
+        var color = level >= 3 ? 'var(--accent-red)' : (level >= 1 ? 'var(--accent-amber)' : 'var(--text-secondary)');
+        clearanceBadge.style.color = color;
+        clearanceBadge.style.borderColor = color;
+    }
+
+    async function refreshClearance() {
+        try {
+            var r = await fetch('/api/muthur/status');
+            var d = await r.json();
+            updateClearance(d.level, d.name);
+        } catch (e) { /* silencioso */ }
+    }
+    refreshClearance();
+
     async function sendMessage(e) {
         e.preventDefault();
-        const msg = userInput.value;
+        var msg = userInput.value;
         if(!msg) return;
         
+        if (window.SFX) SFX.playClick();
+
         // Append user msg
         chatLog.innerHTML += `<div style="color: #fff;">> USER: ${msg}</div>`;
         userInput.value = '';
         chatLog.scrollTop = chatLog.scrollHeight;
         
         // Append loading
-        const loadingId = 'loading-' + Date.now();
+        var loadingId = 'loading-' + Date.now();
         chatLog.innerHTML += `<div id="${loadingId}">> PROCESANDO...</div>`;
         chatLog.scrollTop = chatLog.scrollHeight;
         
-        const gmClearance = document.getElementById('gmClearanceToggle') ? document.getElementById('gmClearanceToggle').checked : false;
+        var gmClearance = document.getElementById('gmClearanceToggle') ? document.getElementById('gmClearanceToggle').checked : false;
         
         try {
-            const res = await fetch('/api/muthur/chat', {
+            var res = await fetch('/api/muthur/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ message: msg, gm_clearance: gmClearance })
             });
-            const data = await res.json();
+            var data = await res.json();
             
             document.getElementById(loadingId).remove();
             
+            // Si la respuesta cambió el nivel (auth/logout), refresca el indicador con su nombre
+            if (data.level !== undefined) refreshClearance();
+
+            if (window.SFX) SFX.playTab();
+
             // Format response (replace newlines with br)
-            const formattedRes = data.response.replace(/\n/g, '<br>');
+            var formattedRes = data.response.replace(/\n/g, '<br>');
             chatLog.innerHTML += `<div>> ${formattedRes}</div>`;
             chatLog.scrollTop = chatLog.scrollHeight;
         } catch(err) {
             document.getElementById(loadingId).remove();
+            if (window.SFX) SFX.playPanicAlarm();
             chatLog.innerHTML += `<div class="text-danger">> ERROR DE TRANSMISIÓN.</div>`;
         }
     }

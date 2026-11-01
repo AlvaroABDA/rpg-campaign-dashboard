@@ -184,12 +184,12 @@
     </div>
 
     <script>
-        const campaign = {{ campaign_json|safe }};
-        const characters = {{ characters_json|safe }};
-        const locations = {{ locations_json|safe }};
-        const notes = {{ notes_json|safe }};
-        const maps_data = {{ maps_json|safe }};
-        const sessions = {{ sessions_json|safe }};
+        var campaign = {{ campaign_json|safe }};
+        var characters = {{ characters_json|safe }};
+        var locations = {{ locations_json|safe }};
+        var notes = {{ notes_json|safe }};
+        var maps_data = {{ maps_json|safe }};
+        var sessions = {{ sessions_json|safe }};
 
         // Navigation
         function showPage(pageId) {
@@ -198,10 +198,10 @@
         }
 
         function showCharacter(id) {
-            const char = characters.find(c => c.id === id);
+            var char = characters.find(c => c.id === id);
             if(!char) return;
             
-            let html = `
+            var html = `
             <div style="flex: 1; max-width: 250px;">
                 <div style="height: 250px; background-color: #000; border: 1px solid var(--border-color); margin-bottom: 15px; border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
                     ${char.portrait ? `<img src="${char.portrait}" style="width: 100%; height: 100%; object-fit: cover;">` : `<span class="font-mono text-secondary" style="font-size: 0.8rem;">NO PORTRAIT</span>`}
@@ -241,7 +241,7 @@
                     <h4 class="text-warning" style="margin-top: 0;">ATTRIBUTES</h4>
                     <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 15px;">
                         ${['empathy', 'strength', 'knowledge', 'agility'].map(attr => {
-                            let val = (char.attributes && char.attributes[attr]) || 2;
+                            var val = (char.attributes && char.attributes[attr]) || 2;
                             return `<div class="font-mono" style="font-size: 0.8rem;">
                                 <div style="display: flex; justify-content: space-between;">
                                     <span>${attr.toUpperCase()}</span>
@@ -272,10 +272,10 @@
         }
 
         function showLocation(id) {
-            const loc = locations.find(l => l.id === id);
+            var loc = locations.find(l => l.id === id);
             if(!loc) return;
             
-            let html = `
+            var html = `
             <h3>${loc.name}</h3>
             <p>${loc.description || 'NO DATA'}</p>
             <div class="mt-4">
@@ -287,17 +287,17 @@
         }
 
         function showMap(id) {
-            const m = maps_data.find(map => map.id === id);
+            var m = maps_data.find(map => map.id === id);
             if(!m) return;
             
             document.getElementById('exp_map_name').innerText = m.name.toUpperCase();
             
-            let html = '';
-            const ROWS = 25, COLS = 25;
-            for(let r=0; r<ROWS; r++) {
-                for(let c=0; c<COLS; c++) {
-                    const type = m.grid[r][c];
-                    let bg = '#000';
+            var html = '';
+            var ROWS = 25, COLS = 25;
+            for(var r=0; r<ROWS; r++) {
+                for(var c=0; c<COLS; c++) {
+                    var type = m.grid[r][c];
+                    var bg = '#000';
                     if (type === 1) bg = '#fff';
                     else if (type === 2) bg = '#222';
                     else if (type === 3) bg = 'var(--accent-amber)';
@@ -310,7 +310,7 @@
         }
 
         function showSession(id) {
-            const s = sessions.find(session => session.id === id);
+            var s = sessions.find(session => session.id === id);
             if(!s) return;
             
             document.getElementById('exp_session_title').innerText = `SESSION ${s.session_number}: ${s.title.toUpperCase()}`;
@@ -321,19 +321,19 @@
         }
 
         // Initialize Data Rendering
-        document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => {
             // Dashboard Ticker
             if(campaign.name) {
-                let campStatusHtml = '';
+                var campStatusHtml = '';
                 (campaign.status || []).forEach(item => {
-                    let cls = '';
+                    var cls = '';
                     if(item.value.includes('ACTIVE')) cls = 'text-success';
                     else if(item.value.includes('DESTROYED')) cls = 'text-danger';
                     else if(item.value.includes('HIDDEN')) cls = 'text-warning';
                     campStatusHtml += `<span class="text-secondary">${item.name}:</span> <span class="${cls}">${item.value}</span> | `;
                 });
                 
-                let tickerHtml = `
+                var tickerHtml = `
                     <span class="text-secondary">>>> CAMPAIGN:</span> <span class="text-primary">${campaign.name}</span> | 
                     <span class="text-secondary">CHAPTER:</span> <span class="text-primary">${campaign.chapter}</span> | 
                     ${campStatusHtml}
@@ -349,9 +349,9 @@
             }
 
             // Dashboard Table Roster
-            let rosterHtml = '';
+            var rosterHtml = '';
             characters.forEach(c => {
-                let statusCls = c.status === 'ACTIVO' ? 'text-success' : (c.status === 'HERIDO' ? 'text-warning' : 'text-danger');
+                var statusCls = c.status === 'ACTIVO' ? 'text-success' : (c.status === 'HERIDO' ? 'text-warning' : 'text-danger');
                 rosterHtml += `
                 <tr class="exp-roster-row" data-faction="${(c.faction||'').toUpperCase()}" data-status="${(c.status||'').toUpperCase()}" data-name="${(c.name||'').toUpperCase()}">
                     <td>${c.id}</td>
@@ -367,14 +367,14 @@
             document.getElementById('exp_roster_body').innerHTML = rosterHtml;
 
             // Characters Grid
-            let charsHtml = '';
+            var charsHtml = '';
             characters.forEach(c => {
-                let status_bg = '#333';
+                var status_bg = '#333';
                 if(c.status === 'ACTIVO') status_bg = 'rgba(69, 162, 158, 0.8)';
                 else if(c.status === 'HERIDO') status_bg = 'rgba(214, 154, 46, 0.8)';
                 else if(c.status === 'MUERTO') status_bg = 'rgba(214, 46, 46, 0.8)';
                 
-                let imgHtml = c.portrait 
+                var imgHtml = c.portrait 
                     ? `<img src="${c.portrait}" style="width:100%; height:100%; object-fit:cover; filter: grayscale(50%) contrast(1.2);">`
                     : `<div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#333;">NO IMAGE</div>`;
                     
@@ -405,7 +405,7 @@
             document.getElementById('exp_chars_grid').innerHTML = charsHtml;
 
             // Locations Grid
-            let locsHtml = '';
+            var locsHtml = '';
             locations.forEach(l => {
                 locsHtml += `
                 <div class="card" onclick="showLocation('${l.id}')" style="cursor: pointer;">
@@ -416,7 +416,7 @@
             document.getElementById('exp_locs_grid').innerHTML = locsHtml;
             
             // Maps Grid
-            let mapsHtml = '';
+            var mapsHtml = '';
             maps_data.forEach(m => {
                 mapsHtml += `
                 <a href="#" onclick="showMap('${m.id}')" style="text-decoration: none; color: inherit;">
@@ -435,9 +435,9 @@
             document.getElementById('exp_maps_grid').innerHTML = mapsHtml;
             
             // Sessions Grid
-            let sessionsHtml = '';
+            var sessionsHtml = '';
             // Sort sessions descending
-            let sortedSessions = [...sessions].sort((a, b) => (b.session_number || 0) - (a.session_number || 0));
+            var sortedSessions = [...sessions].sort((a, b) => (b.session_number || 0) - (a.session_number || 0));
             sortedSessions.forEach(s => {
                 sessionsHtml += `
                 <div class="card" onclick="showSession('${s.id}')" style="cursor: pointer; margin-bottom: 10px;">
@@ -454,15 +454,15 @@
 
         // Filter functions for Export
         function applyExpFilters() {
-            const faction = document.getElementById('expFactionFilter').value;
-            const status = document.getElementById('expStatusFilter').value;
-            const term = document.getElementById('expNameFilter').value.toUpperCase();
+            var faction = document.getElementById('expFactionFilter').value;
+            var status = document.getElementById('expStatusFilter').value;
+            var term = document.getElementById('expNameFilter').value.toUpperCase();
             
             document.querySelectorAll('.exp-roster-row').forEach(row => {
-                const rowFaction = row.getAttribute('data-faction');
-                const rowStatus = row.getAttribute('data-status');
-                const rowName = row.getAttribute('data-name');
-                let show = true;
+                var rowFaction = row.getAttribute('data-faction');
+                var rowStatus = row.getAttribute('data-status');
+                var rowName = row.getAttribute('data-name');
+                var show = true;
                 
                 if (faction !== 'ALL') {
                     if (faction === 'COLONIA-WY' && !(rowFaction.includes('COLONIA') || rowFaction.includes('WY') || rowFaction.includes('WEYLAND'))) show = false;
@@ -476,15 +476,15 @@
         }
 
         function applyExpCharFilters() {
-            const faction = document.getElementById('expCharFactionFilter').value;
-            const status = document.getElementById('expCharStatusFilter').value;
-            const term = document.getElementById('expCharSearch').value.toUpperCase();
+            var faction = document.getElementById('expCharFactionFilter').value;
+            var status = document.getElementById('expCharStatusFilter').value;
+            var term = document.getElementById('expCharSearch').value.toUpperCase();
             
             document.querySelectorAll('.exp-char-card-link').forEach(link => {
-                const rowFaction = link.getAttribute('data-faction');
-                const rowStatus = link.getAttribute('data-status');
-                const rowName = link.getAttribute('data-name');
-                let show = true;
+                var rowFaction = link.getAttribute('data-faction');
+                var rowStatus = link.getAttribute('data-status');
+                var rowName = link.getAttribute('data-name');
+                var show = true;
                 
                 if (faction !== 'ALL') {
                     if (faction === 'COLONIA-WY' && !(rowFaction.includes('COLONIA') || rowFaction.includes('WY') || rowFaction.includes('WEYLAND'))) show = false;

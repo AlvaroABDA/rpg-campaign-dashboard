@@ -1,109 +1,175 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 20px;">
-    <div style="display: flex; gap: 15px; align-items: center;">
-        <h2 style="margin: 0;">OBJECT DATABASE</h2>
-        <div class="flex gap-2" id="objCategoryTabs" style="margin-left: 20px;">
-            <button type="button" class="action-btn active" onclick="setCategory('ALL', this)" style="padding: 5px 15px;">ALL</button>
-            <button type="button" class="action-btn" onclick="setCategory('ARMAS', this)" style="padding: 5px 15px;">ARMAS</button>
-            <button type="button" class="action-btn" onclick="setCategory('ARMADURAS', this)" style="padding: 5px 15px;">ARMADURAS</button>
-            <button type="button" class="action-btn" onclick="setCategory('EQUIPO / OBJETOS', this)" style="padding: 5px 15px;">EQUIPO / OBJETOS</button>
-            <button type="button" class="action-btn" onclick="setCategory('VEHICULOS / NAVES', this)" style="padding: 5px 15px;">VEHÍCULOS</button>
-            <button type="button" class="action-btn" onclick="setCategory('CRIATURAS', this)" style="padding: 5px 15px;">CRIATURAS</button>
+<!-- ==============================================================
+     MODO 1: CLASSIC GRID VIEW (Menú lateral + Tarjetas)
+     ============================================================== -->
+<div class="classic-grid-view">
+    <div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <h2 style="margin: 0;">OBJECT DATABASE</h2>
+            <div class="flex gap-2" id="objCategoryTabs" style="margin-left: 20px;">
+                <button type="button" class="action-btn active" onclick="setCategory('ALL', this)" style="padding: 5px 15px;">ALL</button>
+                <button type="button" class="action-btn" onclick="setCategory('ARMAS', this)" style="padding: 5px 15px;">ARMAS</button>
+                <button type="button" class="action-btn" onclick="setCategory('ARMADURAS', this)" style="padding: 5px 15px;">ARMADURAS</button>
+                <button type="button" class="action-btn" onclick="setCategory('EQUIPO / OBJETOS', this)" style="padding: 5px 15px;">EQUIPO / OBJETOS</button>
+                <button type="button" class="action-btn" onclick="setCategory('VEHICULOS / NAVES', this)" style="padding: 5px 15px;">VEHÍCULOS</button>
+                <button type="button" class="action-btn" onclick="setCategory('CRIATURAS', this)" style="padding: 5px 15px;">CRIATURAS</button>
+            </div>
+        </div>
+        
+        <div class="filters flex gap-2">
+            <input type="hidden" id="categoryFilter" value="ALL">
+            <input type="text" id="objSearch" placeholder="SEARCH OBJECT..." style="background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary); padding: 5px; font-family: var(--font-mono); width: 250px;">
         </div>
     </div>
-    
-    <div class="filters flex gap-2">
-        <input type="hidden" id="categoryFilter" value="ALL">
-        <input type="text" id="objSearch" placeholder="SEARCH OBJECT..." style="background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary); padding: 5px; font-family: var(--font-mono); width: 250px;">
+
+    <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px;">
+        {% for o in objects|sort(attribute='name') %}
+        <a href="{{ url_for('object_view', obj_id=o.id) }}" style="text-decoration: none; color: inherit;" class="obj-card-link" data-category="{{ o.category|upper if o.category else '' }}">
+            <div class="roster-card" style="position: relative;">
+                <div class="roster-img" style="position: relative; background: #000;">
+                    {% if o.image %}
+                        <img src="{{ o.image }}" style="width:100%; height:100%; object-fit:contain; filter: grayscale(20%) contrast(1.2);">
+                    {% else %}
+                        <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#333;">NO IMAGE</div>
+                    {% endif %}
+                    
+                    <div style="position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 6px;">
+                        {% if o.category and o.category|upper == 'VEHICULOS / NAVES' %}
+                        <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Hull">
+                            <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">HLL</span>
+                            <span style="font-size: 1rem; font-weight: bold; line-height: 1; color: var(--accent-amber);">{{ o.hull|default('-') }}</span>
+                        </div>
+                        <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Armor">
+                            <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">ARM</span>
+                            <span style="font-size: 1rem; font-weight: bold; line-height: 1; color: var(--accent-amber);">{{ o.armor|default('-') }}</span>
+                        </div>
+                        <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Speed">
+                            <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">SPD</span>
+                            <span style="font-size: 1rem; font-weight: bold; line-height: 1; color: var(--accent-amber);">{{ o.speed|default('-') }}</span>
+                        </div>
+                        {% elif o.category and o.category|upper == 'CRIATURAS' %}
+                        <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Vitality">
+                            <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">VTL</span>
+                            <span style="font-size: 1rem; font-weight: bold; line-height: 1; color: #a46bb3;">{{ o.vitality|default('-') }}</span>
+                        </div>
+                        <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Speed">
+                            <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">SPD</span>
+                            <span style="font-size: 1rem; font-weight: bold; line-height: 1; color: #a46bb3;">{{ o.speed|default('-') }}</span>
+                        </div>
+                        <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Armor">
+                            <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">ARM</span>
+                            <span style="font-size: 1rem; font-weight: bold; line-height: 1; color: #a46bb3;">{{ o.armor|default('-') }}</span>
+                        </div>
+                        {% else %}
+                        <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Bonus">
+                            <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">BNS</span>
+                            <span style="font-size: 1rem; font-weight: bold; line-height: 1; color: var(--accent-green-bright);">{{ o.bonus|default('-') }}</span>
+                        </div>
+                        <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Damage">
+                            <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">DMG</span>
+                            <span style="font-size: 1rem; font-weight: bold; line-height: 1; color: var(--accent-green-bright);">{{ o.damage|default('-') }}</span>
+                        </div>
+                        <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Range">
+                            <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">RNG</span>
+                            <span style="font-size: 0.8rem; font-weight: bold; line-height: 1; color: var(--accent-green-bright);">{{ o.range|default('-')|upper }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    {% if o.category %}
+                    <span style="position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.7); color: #ccc; padding: 3px 8px; font-size: 0.7rem; font-family: var(--font-mono); border-radius: 3px; border: 1px solid rgba(255,255,255,0.2);">
+                        {{ o.category|upper }}
+                    </span>
+                    {% endif %}
+                </div>
+                <div class="roster-info">
+                    <h3 style="font-size: 1rem;">{{ o.name|upper }}</h3>
+                    {% if o.tags %}
+                    <div class="role" style="font-size: 0.7rem; color: var(--accent-amber);">{{ o.tags|upper }}</div>
+                    {% endif %}
+                    <ul>
+                        <li style="font-size: 0.75rem;">Weight: {{ o.weight|default('-') }} | Cost: {{ o.cost|default('-') }}</li>
+                    </ul>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
     </div>
 </div>
 
-<div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px;">
-    {% for o in objects|sort(attribute='name') %}
-    <a href="{{ url_for('object_view', obj_id=o.id) }}" style="text-decoration: none; color: inherit;" class="obj-card-link" data-category="{{ o.category|upper if o.category else '' }}">
-        <div class="roster-card" style="position: relative;">
-            <div class="roster-img" style="position: relative; background: #000;">
-                {% if o.image %}
-                    <img src="{{ o.image }}" style="width:100%; height:100%; object-fit:contain; filter: grayscale(20%) contrast(1.2);">
-                {% else %}
-                    <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#333;">NO IMAGE</div>
-                {% endif %}
-                
-                <div style="position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 6px;">
-                    {% if o.category and o.category|upper == 'VEHICULOS / NAVES' %}
-                    <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Hull">
-                        <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">HLL</span>
-                        <span style="font-size: 1rem; font-weight: bold; line-height: 1; color: var(--accent-amber);">{{ o.hull|default('-') }}</span>
-                    </div>
-                    <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Armor">
-                        <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">ARM</span>
-                        <span style="font-size: 1rem; font-weight: bold; line-height: 1; color: var(--accent-amber);">{{ o.armor|default('-') }}</span>
-                    </div>
-                    <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Speed">
-                        <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">SPD</span>
-                        <span style="font-size: 1rem; font-weight: bold; line-height: 1; color: var(--accent-amber);">{{ o.speed|default('-') }}</span>
-                    </div>
-                    {% elif o.category and o.category|upper == 'CRIATURAS' %}
-                    <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Vitality">
-                        <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">VTL</span>
-                        <span style="font-size: 1rem; font-weight: bold; line-height: 1; color: #a46bb3;">{{ o.vitality|default('-') }}</span>
-                    </div>
-                    <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Speed">
-                        <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">SPD</span>
-                        <span style="font-size: 1rem; font-weight: bold; line-height: 1; color: #a46bb3;">{{ o.speed|default('-') }}</span>
-                    </div>
-                    <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Armor">
-                        <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">ARM</span>
-                        <span style="font-size: 1rem; font-weight: bold; line-height: 1; color: #a46bb3;">{{ o.armor|default('-') }}</span>
-                    </div>
+<!-- ==============================================================
+     MODO 2: MASTER-DETAIL STUDIO VIEW (Lista lateral + Visor directo)
+     ============================================================== -->
+<div class="master-detail-container" id="objMasterDetail">
+    <!-- PANEL LATERAL IZQUIERDO: LISTA DE OBJETOS -->
+    <aside class="master-sidebar">
+        <div class="master-header">
+            <div style="font-family: var(--font-mono); font-size: 0.8rem; font-weight: bold; color: var(--accent-green-bright);">
+                OBJECT MANIFEST // W-Y DATABASE
+            </div>
+            <!-- Buscador Rápido -->
+            <input type="text" id="masterObjSearch" placeholder="SEARCH OBJECT..." style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid var(--border-color); color: var(--accent-green-bright); padding: 6px 10px; font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase;">
+            <!-- Filtro de Categoría -->
+            <select id="masterObjCategoryFilter" style="width: 100%; padding: 4px; background: #000; border: 1px solid var(--border-color); color: var(--text-primary); font-family: var(--font-mono); font-size: 0.7rem;">
+                <option value="ALL">CATEGORY: ALL</option>
+                <option value="ARMAS">ARMAS</option>
+                <option value="ARMADURAS">ARMADURAS</option>
+                <option value="EQUIPO / OBJETOS">EQUIPO / OBJETOS</option>
+                <option value="VEHICULOS / NAVES">VEHÍCULOS / NAVES</option>
+                <option value="CRIATURAS">CRIATURAS</option>
+            </select>
+        </div>
+
+        <!-- LISTA CON SCROLL -->
+        <div class="master-list" id="masterObjItemsList">
+            {% for o in objects|sort(attribute='name') %}
+            <div class="master-item obj-master-item" id="master-obj-{{ o.id }}" data-id="{{ o.id }}" data-category="{{ o.category|upper if o.category else '' }}" onclick="selectMasterObj('{{ o.id }}')">
+                <div class="master-item-avatar">
+                    {% if o.image %}
+                        <img src="{{ o.image }}" alt="{{ o.name }}">
                     {% else %}
-                    <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Bonus">
-                        <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">BNS</span>
-                        <span style="font-size: 1rem; font-weight: bold; line-height: 1; color: var(--accent-green-bright);">{{ o.bonus|default('-') }}</span>
-                    </div>
-                    <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Damage">
-                        <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">DMG</span>
-                        <span style="font-size: 1rem; font-weight: bold; line-height: 1; color: var(--accent-green-bright);">{{ o.damage|default('-') }}</span>
-                    </div>
-                    <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Range">
-                        <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">RNG</span>
-                        <span style="font-size: 0.8rem; font-weight: bold; line-height: 1; color: var(--accent-green-bright);">{{ o.range|default('-')|upper }}</span>
-                    </div>
+                        <span style="font-size: 0.6rem; color: #555;">NO IMG</span>
                     {% endif %}
                 </div>
-                
-                {% if o.category %}
-                <span style="position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.7); color: #ccc; padding: 3px 8px; font-size: 0.7rem; font-family: var(--font-mono); border-radius: 3px; border: 1px solid rgba(255,255,255,0.2);">
-                    {{ o.category|upper }}
+                <div class="master-item-info">
+                    <div class="master-item-name">{{ o.name|upper }}</div>
+                    <div class="master-item-subtitle">{{ o.category|upper if o.category else 'EQUIPO' }}</div>
+                </div>
+                <!-- Mini Stat Badge -->
+                {% set badge_text = o.damage if o.damage else (o.armor if o.armor else (o.bonus if o.bonus else '-')) %}
+                <span class="master-item-badge" style="color: var(--accent-green-bright); border-color: var(--border-color);">
+                    {{ badge_text }}
                 </span>
-                {% endif %}
             </div>
-            <div class="roster-info">
-                <h3 style="font-size: 1rem;">{{ o.name|upper }}</h3>
-                {% if o.tags %}
-                <div class="role" style="font-size: 0.7rem; color: var(--accent-amber);">{{ o.tags|upper }}</div>
-                {% endif %}
-                <ul>
-                    <li style="font-size: 0.75rem;">Weight: {{ o.weight|default('-') }} | Cost: {{ o.cost|default('-') }}</li>
-                </ul>
-            </div>
+            {% endfor %}
         </div>
-    </a>
-    {% endfor %}
+    </aside>
+
+    <!-- PANEL CENTRAL DERECHO: VISOR DE OBJETO DIRECTO -->
+    <main class="detail-stage" id="objDetailStage" style="display: flex; justify-content: center; align-items: flex-start;">
+        <div class="detail-stage-placeholder">
+            <div style="font-size: 2rem;">📦</div>
+            <div style="font-size: 1rem; color: var(--accent-green-bright);">SELECCIONA UN OBJETO O EQUIPO</div>
+            <div style="font-size: 0.8rem; max-width: 320px;">Haz clic en cualquier elemento del catálogo izquierdo para ver su tarjeta técnica con estadísticas detalladas aquí.</div>
+        </div>
+    </main>
 </div>
 
 <script>
+    var selectedObjId = null;
+
+    // Classic Grid Filters
     function applyFilters() {
-        const category = document.getElementById('categoryFilter').value;
-        const term = document.getElementById('objSearch').value.toLowerCase();
+        var category = document.getElementById('categoryFilter').value;
+        var term = document.getElementById('objSearch').value.toLowerCase();
         
         document.querySelectorAll('.obj-card-link').forEach(link => {
-            const content = link.textContent.toLowerCase();
-            const rowCat = link.getAttribute('data-category');
+            var content = link.textContent.toLowerCase();
+            var rowCat = link.getAttribute('data-category');
             
-            let show = true;
+            var show = true;
             if (category !== 'ALL' && rowCat !== category) show = false;
             if (term && !content.includes(term)) show = false;
             
@@ -114,7 +180,7 @@
     function setCategory(cat, btnElement) {
         document.getElementById('categoryFilter').value = cat;
         
-        const btns = document.getElementById('objCategoryTabs').querySelectorAll('button');
+        var btns = document.getElementById('objCategoryTabs').querySelectorAll('button');
         btns.forEach(b => b.classList.remove('active'));
         btnElement.classList.add('active');
         
@@ -122,5 +188,100 @@
     }
     
     document.getElementById('objSearch').addEventListener('input', applyFilters);
+
+    // Master-Detail Filters
+    function applyMasterObjFilters() {
+        var category = document.getElementById('masterObjCategoryFilter').value;
+        var term = document.getElementById('masterObjSearch').value.toLowerCase();
+        var firstVisibleId = null;
+
+        document.querySelectorAll('.obj-master-item').forEach(item => {
+            var rowCat = item.getAttribute('data-category') || '';
+            var nameEl = item.querySelector('.master-item-name');
+            var name = nameEl ? nameEl.textContent.toLowerCase() : '';
+            var itemId = item.getAttribute('data-id');
+
+            var show = true;
+            if (category !== 'ALL' && rowCat !== category) show = false;
+            if (term && !name.includes(term)) show = false;
+
+            item.style.display = show ? 'flex' : 'none';
+            if (show && !firstVisibleId) firstVisibleId = itemId;
+        });
+
+        if (selectedObjId) {
+            var curItem = document.getElementById('master-obj-' + selectedObjId);
+            if (!curItem || curItem.style.display === 'none') {
+                if (firstVisibleId) selectMasterObj(firstVisibleId);
+            }
+        } else if (firstVisibleId && document.body.classList.contains('layout-master-detail')) {
+            selectMasterObj(firstVisibleId);
+        }
+    }
+
+    function selectMasterObj(objId) {
+        if (!objId) return;
+        selectedObjId = objId;
+
+        document.querySelectorAll('.obj-master-item').forEach(item => {
+            if (item.getAttribute('data-id') === String(objId)) {
+                item.classList.add('active');
+                item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+                item.classList.remove('active');
+            }
+        });
+
+        const stage = document.getElementById('objDetailStage');
+        if (!stage) return;
+
+        stage.innerHTML = '<div class="detail-stage-placeholder"><span style="animation: pulse 1s infinite; color: var(--accent-green-bright);">📡 DESCARGANDO ESPECIFICACIONES // ITEM ID ' + objId + '...</span></div>';
+
+        fetch('/object/' + objId + '?partial=1')
+            .then(res => {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.text();
+            })
+            .then(html => {
+                stage.innerHTML = html;
+
+                // Hide standalone BACK link inside studio mode
+                const returnLink = stage.querySelector('.nav-link');
+                if (returnLink && returnLink.textContent.includes('DATABASE')) {
+                    returnLink.style.display = 'none';
+                }
+
+                // Execute scripts in object sheet if any
+                const scripts = stage.querySelectorAll('script');
+                scripts.forEach(script => {
+                    const s = document.createElement('script');
+                    s.textContent = script.textContent;
+                    document.body.appendChild(s);
+                    s.remove();
+                });
+            })
+            .catch(err => {
+                stage.innerHTML = '<div class="detail-stage-placeholder text-danger">ERROR AL CARGAR DATOS DEL OBJETO #' + objId + '</div>';
+                console.error(err);
+            });
+    }
+
+    document.getElementById('masterObjSearch').addEventListener('input', applyMasterObjFilters);
+    document.getElementById('masterObjCategoryFilter').addEventListener('change', applyMasterObjFilters);
+
+    window.addEventListener('appLayoutChanged', function(e) {
+        if (e.detail.layout === 'master-detail' && !selectedObjId) {
+            applyMasterObjFilters();
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+        applyFilters();
+        applyMasterObjFilters();
+        if (document.body.classList.contains('layout-master-detail')) {
+            const firstItem = document.querySelector('.obj-master-item');
+            if (firstItem) selectMasterObj(firstItem.getAttribute('data-id'));
+        }
+    });
 </script>
 {% endblock %}

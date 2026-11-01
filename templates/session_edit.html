@@ -55,18 +55,18 @@
 </div>
 
 <script>
-    const dictateBtn = document.getElementById('dictate-btn');
-    const logTextArea = document.querySelector('textarea[name="log"]');
+    var dictateBtn = document.getElementById('dictate-btn');
+    var logTextArea = document.querySelector('textarea[name="log"]');
     
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRecognition) {
-        const recognition = new SpeechRecognition();
+        var recognition = new SpeechRecognition();
         recognition.lang = 'es-ES'; // Spanish dictation
         recognition.continuous = true; // Keep listening until stopped
         recognition.interimResults = true; // Show results while speaking
         
-        let isDictating = false;
-        let finalTranscript = '';
+        var isDictating = false;
+        var finalTranscript = '';
         
         dictateBtn.addEventListener('click', () => {
             if (isDictating) {
@@ -89,8 +89,8 @@
         };
         
         recognition.onresult = function(event) {
-            let interimTranscript = '';
-            for (let i = event.resultIndex; i < event.results.length; ++i) {
+            var interimTranscript = '';
+            for (var i = event.resultIndex; i < event.results.length; ++i) {
                 if (event.results[i].isFinal) {
                     finalTranscript += event.results[i][0].transcript + ' ';
                 } else {
@@ -119,11 +119,11 @@
     }
     
     // Auto-Summarize Logic
-    const summarizeBtn = document.getElementById('summarize-btn');
-    const summaryArea = document.getElementById('summary-area');
+    var summarizeBtn = document.getElementById('summarize-btn');
+    var summaryArea = document.getElementById('summary-area');
     
     summarizeBtn.addEventListener('click', async () => {
-        const logContent = logTextArea.value;
+        var logContent = logTextArea.value;
         if (!logContent.trim()) {
             alert('NO SESSION LOG DATA DETECTED FOR SUMMARIZATION.');
             return;
@@ -133,12 +133,12 @@
         summarizeBtn.style.animation = 'pulse 1s infinite';
         
         try {
-            const res = await fetch('/api/muthur/summarize', {
+            var res = await fetch('/api/muthur/summarize', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ log: logContent })
             });
-            const data = await res.json();
+            var data = await res.json();
             
             if (data.summary) {
                 summaryArea.value = data.summary;

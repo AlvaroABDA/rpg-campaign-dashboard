@@ -9,13 +9,38 @@
 <div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 20px;">
     <h2>SYSTEM DATA OVERRIDE</h2>
     <div class="flex gap-2">
-        <button class="action-btn {% if not edit_loc and not edit_obj %}active{% endif %}" onclick="switchTab('characters')" id="btn-characters" style="padding: 5px 15px;">CHARACTERS</button>
-        <button class="action-btn {% if edit_loc %}active{% endif %}" onclick="switchTab('locations')" id="btn-locations" style="padding: 5px 15px;">LOCATIONS</button>
-        <button class="action-btn {% if edit_obj %}active{% endif %}" onclick="switchTab('objects')" id="btn-objects" style="padding: 5px 15px;">OBJECTS</button>
-        <button class="action-btn" onclick="switchTab('lore')" id="btn-lore" style="padding: 5px 15px;">LORE & CONTEXT</button>
-        <button class="action-btn {% if edit_timeline %}active{% endif %}" onclick="switchTab('timeline')" id="btn-timeline" style="padding: 5px 15px;">TIMELINE</button>
+        <button type="button" class="action-btn {% if not edit_loc and not edit_obj %}active{% endif %}" onclick="window.switchTab('characters')" id="btn-characters" style="padding: 5px 15px;">CHARACTERS</button>
+        <button type="button" class="action-btn {% if edit_loc %}active{% endif %}" onclick="window.switchTab('locations')" id="btn-locations" style="padding: 5px 15px;">LOCATIONS</button>
+        <button type="button" class="action-btn {% if edit_obj %}active{% endif %}" onclick="window.switchTab('objects')" id="btn-objects" style="padding: 5px 15px;">OBJECTS</button>
+        <button type="button" class="action-btn" onclick="window.switchTab('lore')" id="btn-lore" style="padding: 5px 15px;">LORE & CONTEXT</button>
+        <button type="button" class="action-btn {% if edit_timeline %}active{% endif %}" onclick="window.switchTab('timeline')" id="btn-timeline" style="padding: 5px 15px;">TIMELINE</button>
     </div>
 </div>
+
+<script>
+    window.switchTab = function(tabId) {
+        document.getElementById('tab-characters').style.display = 'none';
+        document.getElementById('tab-locations').style.display = 'none';
+        document.getElementById('tab-objects').style.display = 'none';
+        document.getElementById('tab-lore').style.display = 'none';
+        if(document.getElementById('tab-timeline')) document.getElementById('tab-timeline').style.display = 'none';
+        document.getElementById('btn-characters').classList.remove('active');
+        document.getElementById('btn-locations').classList.remove('active');
+        document.getElementById('btn-objects').classList.remove('active');
+        document.getElementById('btn-lore').classList.remove('active');
+        if(document.getElementById('btn-timeline')) document.getElementById('btn-timeline').classList.remove('active');
+        document.getElementById('tab-' + tabId).style.display = 'block';
+        document.getElementById('btn-' + tabId).classList.add('active');
+        
+        // Refresh SimpleMDE if switching to lore tab
+        if(tabId === 'lore' && window.simplemdePublic) {
+            setTimeout(() => {
+                window.simplemdePublic.codemirror.refresh();
+                window.simplemdeSecret.codemirror.refresh();
+            }, 10);
+        }
+    };
+</script>
 
 <!-- TABS CONTINUATION -->
 <div id="tab-timeline" style="display: {% if edit_timeline %}block{% else %}none{% endif %};">
@@ -301,13 +326,7 @@
                     </div>
                 </div>
 
-                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
-                    <div class="form-group">
-                        <label class="form-label text-warning">NATURAL ARMOR (CREATURES)</label>
-                        <input type="number" min="0" name="armor" value="{{ edit_char.armor if edit_char else 0 }}">
-                    </div>
-                </div>
-                
+                </div> <!-- Closes char-human-fields -->
                 <h4 class="text-warning mb-2" style="margin-top: 20px;">CREATURE ACTION TABLE</h4>
                 <div class="form-group" style="background: rgba(0,0,0,0.3); padding: 10px; border: 1px solid var(--border-color);">
                     <div id="action-table-rows" style="display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px;">
@@ -321,7 +340,7 @@
                 <div class="form-group" style="background: rgba(0,0,0,0.3); padding: 10px; border: 1px solid var(--border-color); margin-bottom: 10px;">
                     <div style="border: 2px dashed rgba(69, 162, 158, 0.4); padding: 10px; text-align: center; border-radius: 6px; cursor: pointer; margin-bottom: 10px;" id="paste-zone-gallery" tabindex="0">
                         <label class="form-label">PASTE IMAGE (CTRL+V)</label>
-                        <p class="text-secondary font-mono" style="font-size: 0.8rem; margin: 0;">Click here and paste an image to add to character gallery</p>
+                        <p class="text-secondary font-mono" style="font-size: 0.8rem; margin: 0;">Click to focus this box, then press Ctrl+V to add to character gallery</p>
                     </div>
                     <div id="gallery-thumbnails" class="grid" style="grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-bottom: 10px;">
                         <!-- Thumbnails will be injected here -->
@@ -343,7 +362,6 @@
         </div>
     </div>
 </div>
-</div>
 
 <!-- LOCATIONS TAB -->
 <div id="tab-locations" style="display: {% if edit_loc %}block{% else %}none{% endif %};">
@@ -352,10 +370,11 @@
         <div class="flex-col gap-4">
             <div class="card">
                 <h3>SELECT LOCATION</h3>
+                <input type="text" id="editorLocSearch" placeholder="SEARCH LOCATION..." style="width: 100%; margin-bottom: 10px; padding: 5px; background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary); font-family: var(--font-mono);">
                 <div style="max-height: 400px; overflow-y: auto;">
                     <a href="{{ url_for('editor', edit_loc='new') }}" class="nav-link" style="display: block; margin-bottom: 5px; background: rgba(69, 162, 158, 0.2);">+ NEW LOCATION</a>
                     {% for l in locs_list|sort(attribute='name') %}
-                    <a href="{{ url_for('editor', edit_loc=l.id) }}" class="nav-link" style="display: block; margin-bottom: 5px; font-size: 0.9rem;">{{ l.name|upper }}</a>
+                    <a href="{{ url_for('editor', edit_loc=l.id) }}" class="nav-link editor-loc-item" style="display: block; margin-bottom: 5px; font-size: 0.9rem;" data-name="{{ l.name|upper }}">{{ l.name|upper }}</a>
                     {% endfor %}
                 </div>
             </div>
@@ -410,6 +429,16 @@
                     </div>
                 </div>
                 
+                <h4 class="text-warning mb-2" style="margin-top: 20px;">AMBIENT AUDIO TRACKS</h4>
+                <div class="form-group" style="background: rgba(0,0,0,0.3); padding: 10px; border: 1px solid var(--border-color); margin-bottom: 10px;">
+                    <div id="audio-tracks-rows" style="display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px;">
+                        <!-- Rows injected here -->
+                    </div>
+                    <button type="button" class="action-btn" onclick="addAudioTrackRow()" style="padding: 5px; font-size: 0.8rem;">+ ADD AUDIO TRACK</button>
+                    <input type="hidden" name="audio_tracks_json" id="audio_tracks_json">
+                    <small class="text-secondary mt-1" style="display: block; margin-top: 10px;">El audio sonará al fijar esta localización como activa en su respectivo modo desde el dashboard.</small>
+                </div>
+                
                 <h4 class="text-warning mb-2" style="margin-top: 20px;">PERSONNEL & POPULATION</h4>
                 <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
                     <div class="form-group">
@@ -431,7 +460,7 @@
                 <h4 class="text-warning mb-2">ENVIRONMENT IMAGES</h4>
                 <div class="form-group" style="border: 2px dashed rgba(69, 162, 158, 0.4); padding: 10px; text-align: center; border-radius: 6px; cursor: pointer; margin-bottom: 10px;" id="paste-zone-env" tabindex="0">
                     <label class="form-label">PASTE IMAGE (CTRL+V)</label>
-                    <p class="text-secondary font-mono" style="font-size: 0.8rem; margin: 0;">Click here and paste an image to add to environment</p>
+                    <p class="text-secondary font-mono" style="font-size: 0.8rem; margin: 0;">Click to focus this box, then press Ctrl+V to add to environment</p>
                 </div>
                 <div id="env-thumbnails" class="grid" style="grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-bottom: 10px;">
                     <!-- Thumbnails will be injected here -->
@@ -442,7 +471,7 @@
                 <h4 class="text-warning mb-2" style="color: #66b3ff; margin-top: 20px;">MAP IMAGES</h4>
                 <div class="form-group" style="border: 2px dashed rgba(102, 179, 255, 0.4); padding: 10px; text-align: center; border-radius: 6px; cursor: pointer; margin-bottom: 10px;" id="paste-zone-map" tabindex="0">
                     <label class="form-label" style="color: #66b3ff;">PASTE MAP (CTRL+V)</label>
-                    <p class="text-secondary font-mono" style="font-size: 0.8rem; margin: 0;">Click here and paste an image to add to maps</p>
+                    <p class="text-secondary font-mono" style="font-size: 0.8rem; margin: 0;">Click to focus this box, then press Ctrl+V to add to maps</p>
                 </div>
                 <div id="map-thumbnails" class="grid" style="grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-bottom: 10px;">
                     <!-- Thumbnails will be injected here -->
@@ -559,7 +588,19 @@
                     <label class="form-label text-danger">TAGS (COMMA SEPARATED)</label>
                     <input type="text" name="tags" value="{{ edit_obj.tags if edit_obj and edit_obj != 'new' else '' }}" placeholder="ARMOR PIERCING, FULL-AUTO">
                 </div>
-                
+
+                <div class="grid" style="grid-template-columns: 2fr 1fr; gap: 10px; margin-bottom: 10px; border: 1px dashed rgba(214, 154, 46, 0.4); padding: 10px; border-radius: 6px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" style="color: var(--accent-amber);">MU/TH/UR ACCESS CODE (botín)</label>
+                        <input type="text" name="access_code" value="{{ edit_obj.access_code if edit_obj and edit_obj != 'new' else '' }}" placeholder="MED-4471">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" style="color: var(--accent-amber);">GRANTS LEVEL</label>
+                        <input type="text" name="access_level" value="{{ edit_obj.access_level if edit_obj and edit_obj != 'new' else '' }}" placeholder="1">
+                    </div>
+                    <div class="text-muted" style="grid-column: span 2; font-size: 0.75rem;">Si rellenas ambos, quien encuentre este objeto y teclee el código en la terminal ("código de acceso: MED-4471") sube a ese nivel de clearance.</div>
+                </div>
+
                 <div id="obj-special-fields" style="display: none;">
                     <h4 class="text-warning mb-2" style="margin-top: 20px;">VEHICLE / CREATURE ATTRIBUTES</h4>
                     <div class="grid" style="grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px;">
@@ -596,13 +637,13 @@
                 
                 <script>
                 function updateObjectFields() {
-                    const catSelect = document.getElementById('obj-category-select');
+                    var catSelect = document.getElementById('obj-category-select');
                     if(!catSelect) return;
-                    const cat = catSelect.value;
-                    const isVehicle = cat === 'VEHICULOS / NAVES';
-                    const isCreature = false;
-                    const hasSpecial = isVehicle;
-                    const isStandard = true;
+                    var cat = catSelect.value;
+                    var isVehicle = cat === 'VEHICULOS / NAVES';
+                    var isCreature = cat === 'CRIATURAS Y XENOMORFOS';
+                    var hasSpecial = isVehicle || isCreature;
+                    var isStandard = true;
                     
                     document.getElementById('obj-standard-fields').style.display = isStandard ? 'grid' : 'none';
                     document.getElementById('obj-special-fields').style.display = hasSpecial ? 'block' : 'none';
@@ -611,7 +652,7 @@
                     document.querySelectorAll('.obj-creature-only').forEach(el => el.style.display = isCreature ? 'block' : 'none');
                     document.querySelectorAll('.obj-shared').forEach(el => el.style.display = hasSpecial ? 'block' : 'none');
                 }
-                document.addEventListener("DOMContentLoaded", function() {
+                setTimeout(function() {
                     updateObjectFields();
                 });
                 </script>
@@ -625,10 +666,10 @@
                     <p class="text-secondary font-mono" style="font-size: 0.8rem; margin: 0;">Click here and paste an image for the object</p>
                 </div>
                 
-                <h4 class="text-warning mb-2" style="margin-top: 20px;">PHOTO GALLERY (VEHICLES / EXTRA IMAGES)</h4>
+                <h4 class="text-warning mb-2" style="margin-top: 20px;">PHOTO GALLERY (VEHICLES / CREATURES / EXTRA IMAGES)</h4>
                 <div class="form-group" style="border: 2px dashed rgba(69, 162, 158, 0.4); padding: 10px; text-align: center; border-radius: 6px; cursor: pointer; margin-bottom: 10px;" id="paste-zone-obj-gallery" tabindex="0">
                     <label class="form-label">PASTE TO GALLERY (CTRL+V)</label>
-                    <p class="text-secondary font-mono" style="font-size: 0.8rem; margin: 0;">Paste extra images here to build a gallery roster</p>
+                    <p class="text-secondary font-mono" style="font-size: 0.8rem; margin: 0;">Click to focus this box, then press Ctrl+V to add extra images</p>
                 </div>
                 <div id="obj-gallery-thumbnails" class="grid" style="grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-bottom: 10px;">
                     <!-- Thumbnails will be injected here -->
@@ -657,21 +698,81 @@
         <h3>CAMPAIGN LORE & AI SPECS</h3>
         <p class="text-secondary font-mono" style="font-size: 0.9rem; margin-bottom: 15px;">Edit the knowledge base available to MU/TH/UR. The Public Lore is always known, while Classified Lore is only known if GM Override is active.</p>
         
-        <form method="POST" action="{{ url_for('save_lore') }}">
+        <form id="loreForm" method="POST" action="{{ url_for('save_lore') }}">
             <div class="form-group" style="margin-bottom: 20px;">
                 <label class="form-label text-warning">PUBLIC LORE</label>
+                <div class="text-muted" style="font-size: 0.8rem; margin-bottom: 4px;">Historia oficial que los personajes conocen. MU/TH/UR la SABE y puede CONTARLA a cualquiera.</div>
                 <textarea id="lore_public" name="lore_public">{{ campaign_lore_public }}</textarea>
             </div>
-            
+
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label class="form-label text-info">MU/TH/UR CONTEXT (BACKGROUND — historia previa)</label>
+                <div class="text-muted" style="font-size: 0.8rem; margin-bottom: 4px;">Trasfondo (ej: canon del Capítulo I). MU/TH/UR lo SABE en todos los niveles y lo usa para interpretar, pero NO debe revelarlo. "Sabe más de lo que dice."</div>
+                <textarea id="lore_muthr_context" name="lore_muthr_context">{{ campaign_lore_muthr_context }}</textarea>
+            </div>
+
             <div class="form-group" style="margin-bottom: 20px;">
                 <label class="form-label text-danger">CLASSIFIED GM LORE (SECRETS)</label>
+                <div class="text-muted" style="font-size: 0.8rem; margin-bottom: 4px;">Verdad letal actual (xeno, huevos). Filtro DURO: solo el Director. Nunca entra en el contexto de niveles inferiores.</div>
                 <textarea id="lore_secret" name="lore_secret">{{ campaign_lore_secret }}</textarea>
             </div>
-            
+
+            <div class="form-group" style="margin-bottom: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                <label class="form-label" style="color: var(--accent-amber);">INTEL / OBSERVACIONES (estado de certeza)</label>
+                <div class="text-muted" style="font-size: 0.8rem; margin-bottom: 8px;">Observaciones discretas que MU/TH/UR reporta respetando su certeza. Cada una tiene un nivel de visibilidad (filtro de acceso) y un estado: CONFIRMED / UNCONFIRMED / SUSPECTED / UNKNOWN / CONTRADICTORY. Vacío = no se usa.</div>
+                <div id="intelRows"></div>
+                <button type="button" class="action-btn" style="margin-top: 8px; padding: 6px 14px; font-size: 0.85rem;" onclick="addIntelRow()">+ AÑADIR OBSERVACIÓN</button>
+                <input type="hidden" name="intel_json" id="intel_json">
+            </div>
+
             <button type="submit" class="action-btn" style="width: 100%; padding: 15px; font-size: 1.2rem;">SAVE LORE DATABANKS</button>
         </form>
     </div>
 </div>
+
+<script>
+    var CERTAINTY_OPTS = ['CONFIRMED','UNCONFIRMED','SUSPECTED','UNKNOWN','CONTRADICTORY'];
+    var LEVEL_OPTS = [['0','0 PÚBLICO'],['1','1 OPERADOR'],['2','2 MANDO'],['3','3 DIRECTOR']];
+    var intelData = {{ campaign_intel | tojson | safe }};
+    if (!Array.isArray(intelData)) intelData = [];
+
+    function esc(s){ return String(s == null ? '' : s).replace(/"/g,'&quot;'); }
+    function intelRowHtml(e) {
+        e = e || {};
+        var lvl = (e.visibility_level !== undefined && e.visibility_level !== null) ? String(e.visibility_level) : '1';
+        var certSel = CERTAINTY_OPTS.map(function(c){ return '<option value="'+c+'"'+((e.certainty||'')===c?' selected':'')+'>'+c+'</option>'; }).join('');
+        var lvlSel = LEVEL_OPTS.map(function(o){ return '<option value="'+o[0]+'"'+(lvl===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('');
+        return '<div class="intel-row" style="display:grid; grid-template-columns: 140px 120px 70px 130px 1fr 34px; gap:6px; margin-bottom:6px; align-items:center;">'
+          + '<select class="intel-cert" style="padding:4px;">'+certSel+'</select>'
+          + '<select class="intel-lvl" style="padding:4px;">'+lvlSel+'</select>'
+          + '<input class="intel-ts" placeholder="03:31" value="'+esc(e.timestamp)+'" style="padding:4px;">'
+          + '<input class="intel-loc" placeholder="LABORATORIO" value="'+esc(e.location)+'" style="padding:4px;">'
+          + '<input class="intel-text" placeholder="Puerta C-17 abierta." value="'+esc(e.text)+'" style="padding:4px;">'
+          + '<button type="button" class="action-btn text-danger" style="padding:2px 8px;" onclick="this.parentNode.remove()">X</button>'
+          + '</div>';
+    }
+    function addIntelRow(){ document.getElementById('intelRows').insertAdjacentHTML('beforeend', intelRowHtml({})); }
+    function renderIntel(){ var c=document.getElementById('intelRows'); c.innerHTML=''; intelData.forEach(function(e){ c.insertAdjacentHTML('beforeend', intelRowHtml(e)); }); }
+    function collectIntel(){
+        var out = [];
+        document.querySelectorAll('#intelRows .intel-row').forEach(function(r){
+            var text = r.querySelector('.intel-text').value.trim();
+            if(!text) return;
+            out.push({
+                certainty: r.querySelector('.intel-cert').value,
+                visibility_level: parseInt(r.querySelector('.intel-lvl').value, 10),
+                timestamp: r.querySelector('.intel-ts').value.trim(),
+                location: r.querySelector('.intel-loc').value.trim(),
+                text: text
+            });
+        });
+        document.getElementById('intel_json').value = JSON.stringify(out);
+    }
+    (function(){
+        var f = document.getElementById('loreForm');
+        if (f) { f.addEventListener('submit', collectIntel); renderIntel(); }
+    })();
+</script>
 
 <!-- CROPPER CONTAINER (Moved outside tabs) -->
 <div id="cropper-container" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center; flex-direction: column;">
@@ -710,14 +811,14 @@
 
 <script>
     function renderInventoryList() {
-        const select = document.getElementById('hidden-inventory');
-        const list = document.getElementById('inventory-list');
+        var select = document.getElementById('hidden-inventory');
+        var list = document.getElementById('inventory-list');
         if (!select || !list) return;
         
         list.innerHTML = '';
         Array.from(select.options).forEach(opt => {
             if (opt.selected) {
-                const itemDiv = document.createElement('div');
+                var itemDiv = document.createElement('div');
                 itemDiv.className = 'flex';
                 itemDiv.style.justifyContent = 'space-between';
                 itemDiv.style.alignItems = 'center';
@@ -725,12 +826,12 @@
                 itemDiv.style.background = 'rgba(69, 162, 158, 0.1)';
                 itemDiv.style.border = '1px solid rgba(69, 162, 158, 0.3)';
                 
-                const textSpan = document.createElement('span');
+                var textSpan = document.createElement('span');
                 textSpan.innerText = opt.value;
                 textSpan.className = 'font-mono';
                 textSpan.style.fontSize = '0.85rem';
                 
-                const delBtn = document.createElement('button');
+                var delBtn = document.createElement('button');
                 delBtn.type = 'button';
                 delBtn.innerText = 'X';
                 delBtn.style.background = 'none';
@@ -751,18 +852,18 @@
 
     function openInventoryModal() {
         document.getElementById('inventory-modal').style.display = 'flex';
-        const select = document.getElementById('hidden-inventory');
+        var select = document.getElementById('hidden-inventory');
         Array.from(select.options).forEach(opt => {
-            const check = document.getElementById('check-' + opt.getAttribute('data-id'));
+            var check = document.getElementById('check-' + opt.getAttribute('data-id'));
             if (check) check.style.display = opt.selected ? 'block' : 'none';
         });
         
         // Setup search logic on open if not already setup
-        const invSearch = document.getElementById('inventory-search');
+        var invSearch = document.getElementById('inventory-search');
         if (invSearch && !invSearch.hasAttribute('data-bound')) {
             invSearch.setAttribute('data-bound', 'true');
             invSearch.addEventListener('input', function(e) {
-                const term = e.target.value.toLowerCase();
+                var term = e.target.value.toLowerCase();
                 document.querySelectorAll('.inventory-option').forEach(el => {
                     if (el.textContent.toLowerCase().includes(term)) {
                         el.style.display = 'flex';
@@ -780,49 +881,33 @@
     }
 
     function toggleInventoryItem(objId, objName) {
-        const select = document.getElementById('hidden-inventory');
-        const opt = Array.from(select.options).find(o => o.value === objName);
+        var select = document.getElementById('hidden-inventory');
+        var opt = Array.from(select.options).find(o => o.value === objName);
         if (opt) {
             opt.selected = !opt.selected;
-            const check = document.getElementById('check-' + objId);
+            var check = document.getElementById('check-' + objId);
             if (check) check.style.display = opt.selected ? 'block' : 'none';
         }
     }
     
-    document.addEventListener('DOMContentLoaded', renderInventoryList);
+    renderInventoryList();
 
-    function switchTab(tabId) {
-        document.getElementById('tab-characters').style.display = 'none';
-        document.getElementById('tab-locations').style.display = 'none';
-        document.getElementById('tab-objects').style.display = 'none';
-        document.getElementById('tab-lore').style.display = 'none';
-        if(document.getElementById('tab-timeline')) document.getElementById('tab-timeline').style.display = 'none';
-        document.getElementById('btn-characters').classList.remove('active');
-        document.getElementById('btn-locations').classList.remove('active');
-        document.getElementById('btn-objects').classList.remove('active');
-        document.getElementById('btn-lore').classList.remove('active');
-        if(document.getElementById('btn-timeline')) document.getElementById('btn-timeline').classList.remove('active');
-        document.getElementById('tab-' + tabId).style.display = 'block';
-        document.getElementById('btn-' + tabId).classList.add('active');
-        
-        // Refresh SimpleMDE if switching to lore tab
-        if(tabId === 'lore' && window.simplemdePublic) {
-            setTimeout(() => {
-                window.simplemdePublic.codemirror.refresh();
-                window.simplemdeSecret.codemirror.refresh();
-            }, 10);
-        }
-    }
 
-    document.addEventListener('DOMContentLoaded', function() {
+
+    setTimeout(function() {
         renderInventoryList();
         
-        window.simplemdePublic = new SimpleMDE({ 
+        window.simplemdePublic = new SimpleMDE({
             element: document.getElementById("lore_public"),
             spellChecker: false,
             status: false
         });
-        window.simplemdeSecret = new SimpleMDE({ 
+        window.simplemdeMuthrContext = new SimpleMDE({
+            element: document.getElementById("lore_muthr_context"),
+            spellChecker: false,
+            status: false
+        });
+        window.simplemdeSecret = new SimpleMDE({
             element: document.getElementById("lore_secret"),
             spellChecker: false,
             status: false
@@ -830,33 +915,33 @@
     });
 
 
-    let cropper;
-    const pasteZone = document.getElementById('paste-zone');
-    const cropperContainer = document.getElementById('cropper-container');
-    const imageToCrop = document.getElementById('image-to-crop');
+    var cropper;
+    var pasteZone = document.getElementById('paste-zone');
+    var cropperContainer = document.getElementById('cropper-container');
+    var imageToCrop = document.getElementById('image-to-crop');
 
-    let currentCropTarget = null;
-    let currentB64Full = null;
+    var currentCropTarget = null;
+    var currentB64Full = null;
 
     pasteZone.addEventListener('paste', function(e) {
         handlePasteWithCrop(e, 'character');
     });
 
     function handlePasteWithCrop(e, target) {
-        let items = (e.clipboardData || e.originalEvent.clipboardData).items;
-        for (let index in items) {
-            let item = items[index];
+        var items = (e.clipboardData || e.originalEvent.clipboardData).items;
+        for (var index in items) {
+            var item = items[index];
             if (item.kind === 'file') {
-                let blob = item.getAsFile();
-                let reader = new FileReader();
+                var blob = item.getAsFile();
+                var reader = new FileReader();
                 reader.onload = function(event){
-                    let img = new Image();
+                    var img = new Image();
                     img.onload = function() {
-                        let canvas = document.createElement('canvas');
-                        let ctx = canvas.getContext('2d');
-                        let maxWidth = 1024;
-                        let width = img.width;
-                        let height = img.height;
+                        var canvas = document.createElement('canvas');
+                        var ctx = canvas.getContext('2d');
+                        var maxWidth = 1920; // Allow a bit more detail for the full portrait
+                        var width = img.width;
+                        var height = img.height;
                         
                         if (width > maxWidth) {
                             height = Math.round(height * maxWidth / width);
@@ -866,7 +951,7 @@
                         canvas.width = width;
                         canvas.height = height;
                         ctx.drawImage(img, 0, 0, width, height);
-                        let b64 = canvas.toDataURL('image/jpeg', 0.8);
+                        var b64 = canvas.toDataURL('image/jpeg', 0.85);
                         
                         currentCropTarget = target;
                         currentB64Full = b64;
@@ -878,7 +963,7 @@
                         if (cropper) {
                             cropper.destroy();
                         }
-                        let aspectRatio = target === 'character' ? 280 / 250 : NaN;
+                        var aspectRatio = target === 'character' ? 280 / 250 : NaN;
                         cropper = new Cropper(imageToCrop, {
                             aspectRatio: aspectRatio,
                             viewMode: 1,
@@ -905,9 +990,9 @@
 
     document.getElementById('btn-apply-crop').addEventListener('click', () => {
         if (!cropper) return;
-        const canvas = cropper.getCroppedCanvas();
+        var canvas = cropper.getCroppedCanvas();
         if (!canvas) return;
-        const croppedB64 = canvas.toDataURL('image/jpeg', 0.8);
+        var croppedB64 = canvas.toDataURL('image/jpeg', 0.8);
         
         if (currentCropTarget === 'character') {
             document.getElementById('preview-portrait').src = croppedB64;
@@ -930,55 +1015,84 @@
         currentB64Full = null;
     });
 
-    const editorSearch = document.getElementById('editorSearch');
-    if (editorSearch) {
-        editorSearch.addEventListener('input', function(e) {
-            const term = e.target.value.toUpperCase();
-            document.querySelectorAll('.editor-char-item').forEach(el => {
-                if (el.getAttribute('data-name').includes(term)) {
-                    el.style.display = 'block';
-                } else {
-                    el.style.display = 'none';
+    try {
+        var editorSearch = document.getElementById('editorSearch');
+        if (editorSearch) {
+            editorSearch.addEventListener('input', function(e) {
+                try {
+                    var term = e.target.value.toUpperCase();
+                    document.querySelectorAll('.editor-char-item').forEach(el => {
+                        var dataName = el.getAttribute('data-name') || '';
+                        if (dataName.includes(term)) {
+                            el.style.display = 'block';
+                        } else {
+                            el.style.display = 'none';
+                        }
+                    });
+                } catch(err) {
+                    alert("Error en el buscador de personajes: " + err.message);
                 }
             });
-        });
+        }
+
+        var editorLocSearch = document.getElementById('editorLocSearch');
+        if (editorLocSearch) {
+            editorLocSearch.addEventListener('input', function(e) {
+                try {
+                    var term = e.target.value.toUpperCase();
+                    document.querySelectorAll('.editor-loc-item').forEach(el => {
+                        var dataName = el.getAttribute('data-name') || '';
+                        if (dataName.includes(term)) {
+                            el.style.display = 'block';
+                        } else {
+                            el.style.display = 'none';
+                        }
+                    });
+                } catch(err) {
+                    alert("Error en el buscador de localizaciones: " + err.message);
+                }
+            });
+        }
+    } catch(err) {
+        alert("Error crítico inicializando los buscadores: " + err.message);
     }
+    
     // Location Images Logic
-    let envImages = {% if edit_loc and edit_loc.env_images %}{{ edit_loc.env_images | tojson | safe }}{% else %}[]{% endif %};
-    let mapImages = {% if edit_loc and edit_loc.map_images %}{{ edit_loc.map_images | tojson | safe }}{% else %}[]{% endif %};
-    let galleryImages = {% if edit_char and edit_char.gallery_images %}{{ edit_char.gallery_images | tojson | safe }}{% else %}[]{% endif %};
-    let objGalleryImages = {% if edit_obj and edit_obj.gallery_images %}{{ edit_obj.gallery_images | tojson | safe }}{% else %}[]{% endif %};
-    let mainEnvIdx = {{ edit_loc.get('main_env_idx', 0) if edit_loc else 0 }};
-    let mainMapIdx = {{ edit_loc.get('main_map_idx', 0) if edit_loc else 0 }};
-    let mainObjIdx = {{ edit_obj.get('main_image_idx', 0) if edit_obj else 0 }};
+    var envImages = {% if edit_loc and edit_loc.env_images %}{{ edit_loc.env_images | tojson | safe }}{% else %}[]{% endif %};
+    var mapImages = {% if edit_loc and edit_loc.map_images %}{{ edit_loc.map_images | tojson | safe }}{% else %}[]{% endif %};
+    var galleryImages = {% if edit_char and edit_char.gallery_images %}{{ edit_char.gallery_images | tojson | safe }}{% else %}[]{% endif %};
+    var objGalleryImages = {% if edit_obj and edit_obj.gallery_images %}{{ edit_obj.gallery_images | tojson | safe }}{% else %}[]{% endif %};
+    var mainEnvIdx = {{ edit_loc.get('main_env_idx', 0) if edit_loc else 0 }};
+    var mainMapIdx = {{ edit_loc.get('main_map_idx', 0) if edit_loc else 0 }};
+    var mainObjIdx = {{ edit_obj.get('main_image_idx', 0) if edit_obj else 0 }};
 
     function renderThumbnails(type) {
-        const container = document.getElementById(type + '-thumbnails');
+        var container = document.getElementById(type + '-thumbnails');
         if (!container) return; // Might be on Character tab reload
-        const images = type === 'env' ? envImages : (type === 'map' ? mapImages : (type === 'obj-gallery' ? objGalleryImages : galleryImages));
-        let mainIdx = type === 'env' ? mainEnvIdx : (type === 'map' ? mainMapIdx : (type === 'obj-gallery' ? mainObjIdx : 0));
+        var images = type === 'env' ? envImages : (type === 'map' ? mapImages : (type === 'obj-gallery' ? objGalleryImages : galleryImages));
+        var mainIdx = type === 'env' ? mainEnvIdx : (type === 'map' ? mainMapIdx : (type === 'obj-gallery' ? mainObjIdx : 0));
         
         container.innerHTML = '';
         images.forEach((imgSrc, idx) => {
-            const div = document.createElement('div');
+            var div = document.createElement('div');
             div.style.position = 'relative';
             div.style.border = (idx === mainIdx && type !== 'gallery') ? '2px solid var(--accent-amber)' : '1px solid #333';
             
-            const img = document.createElement('img');
+            var img = document.createElement('img');
             img.src = imgSrc;
             img.style.width = '100%';
             img.style.height = '100px';
             img.style.objectFit = 'cover';
             img.style.display = 'block';
             
-            const controls = document.createElement('div');
+            var controls = document.createElement('div');
             controls.style.display = 'flex';
             controls.style.justifyContent = (type === 'gallery' || type === 'obj-gallery') ? 'space-between' : 'space-between';
             controls.style.padding = '5px';
             controls.style.background = '#111';
             
             if (type !== 'gallery') {
-                const mainBtn = document.createElement('button');
+                var mainBtn = document.createElement('button');
                 mainBtn.type = 'button';
                 mainBtn.innerText = idx === mainIdx ? '★ MAIN' : '☆';
                 mainBtn.style.background = 'none';
@@ -994,7 +1108,7 @@
                 controls.appendChild(mainBtn);
             }
             
-            const delBtn = document.createElement('button');
+            var delBtn = document.createElement('button');
             delBtn.type = 'button';
             delBtn.innerText = 'X';
             delBtn.style.background = 'none';
@@ -1036,21 +1150,21 @@
     renderThumbnails('obj-gallery');
 
     function handlePaste(e, type) {
-        let items = (e.clipboardData || e.originalEvent.clipboardData).items;
-        for (let index in items) {
-            let item = items[index];
+        var items = (e.clipboardData || e.originalEvent.clipboardData).items;
+        for (var index in items) {
+            var item = items[index];
             if (item.kind === 'file') {
-                let blob = item.getAsFile();
-                let reader = new FileReader();
+                var blob = item.getAsFile();
+                var reader = new FileReader();
                 reader.onload = function(event){
-                    let img = new Image();
+                    var img = new Image();
                     img.onload = function() {
                         // Resize to max 1024px width to save space
-                        let canvas = document.createElement('canvas');
-                        let ctx = canvas.getContext('2d');
-                        let maxWidth = 1024;
-                        let width = img.width;
-                        let height = img.height;
+                        var canvas = document.createElement('canvas');
+                        var ctx = canvas.getContext('2d');
+                        var maxWidth = 1024;
+                        var width = img.width;
+                        var height = img.height;
                         
                         if (width > maxWidth) {
                             height = Math.round(height * maxWidth / width);
@@ -1060,7 +1174,7 @@
                         canvas.width = width;
                         canvas.height = height;
                         ctx.drawImage(img, 0, 0, width, height);
-                        let b64 = canvas.toDataURL('image/jpeg', 0.8);
+                        var b64 = canvas.toDataURL('image/jpeg', 0.8);
                         
                         if(type === 'env') envImages.push(b64);
                         else if(type === 'map') mapImages.push(b64);
@@ -1077,47 +1191,110 @@
         }
     }
 
-    const pasteZoneEnv = document.getElementById('paste-zone-env');
-    const pasteZoneMap = document.getElementById('paste-zone-map');
-    const pasteZoneGallery = document.getElementById('paste-zone-gallery');
-    const pasteZoneObjGallery = document.getElementById('paste-zone-obj-gallery');
+    var pasteZoneEnv = document.getElementById('paste-zone-env');
+    var pasteZoneMap = document.getElementById('paste-zone-map');
+    var pasteZoneGallery = document.getElementById('paste-zone-gallery');
+    var pasteZoneObjGallery = document.getElementById('paste-zone-obj-gallery');
+    
+    // Helper to ensure paste zones get focus on click
+    [pasteZone, document.getElementById('paste-zone-obj'), pasteZoneEnv, pasteZoneMap, pasteZoneGallery, pasteZoneObjGallery].forEach(zone => {
+        if (zone) {
+            zone.addEventListener('click', function() {
+                this.focus();
+            });
+            // Add visual focus indication
+            zone.addEventListener('focus', function() {
+                this.style.backgroundColor = 'rgba(69, 162, 158, 0.2)';
+            });
+            zone.addEventListener('blur', function() {
+                this.style.backgroundColor = 'transparent';
+            });
+        }
+    });
+
     if (pasteZoneEnv) pasteZoneEnv.addEventListener('paste', (e) => handlePaste(e, 'env'));
     if (pasteZoneMap) pasteZoneMap.addEventListener('paste', (e) => handlePaste(e, 'map'));
     if (pasteZoneGallery) pasteZoneGallery.addEventListener('paste', (e) => handlePaste(e, 'gallery'));
     if (pasteZoneObjGallery) pasteZoneObjGallery.addEventListener('paste', (e) => handlePaste(e, 'obj-gallery'));
 
-    const pasteZoneObj = document.getElementById('paste-zone-obj');
+    var pasteZoneObj = document.getElementById('paste-zone-obj');
     if (pasteZoneObj) {
         pasteZoneObj.addEventListener('paste', function(e) {
             handlePasteWithCrop(e, 'object');
         });
     }
 
-    let actionTable = {% if edit_char and edit_char.action_table %}{{ edit_char.action_table | tojson | safe }}{% else %}[]{% endif %};
+    // Global paste handler to catch pastes when users forget to click a zone
+    document.addEventListener('paste', function(e) {
+        // Ignore if they are typing in an input or textarea
+        if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) {
+            return;
+        }
+        
+        // Ignore if a paste zone is already focused (it will handle itself)
+        if (document.activeElement && document.activeElement.id && document.activeElement.id.startsWith('paste-zone')) {
+            return;
+        }
+
+        // Determine active tab
+        var activeTab = document.querySelector('.tab-btn.active');
+        if (!activeTab) return;
+        var tabId = activeTab.id;
+
+        if (tabId === 'btn-characters') {
+            // Check if gallery is visible in viewport, if they are scrolled down to it
+            var rect = document.getElementById('paste-zone-gallery').getBoundingClientRect();
+            if (rect.top >= 0 && rect.bottom <= window.innerHeight) {
+                handlePaste(e, 'gallery');
+                alert("Auto-routed paste to Character Gallery!");
+            } else {
+                handlePasteWithCrop(e, 'character');
+            }
+        } else if (tabId === 'btn-locations') {
+            var rectMap = document.getElementById('paste-zone-map').getBoundingClientRect();
+            if (rectMap.top >= 0 && rectMap.bottom <= window.innerHeight) {
+                handlePaste(e, 'map');
+                alert("Auto-routed paste to Map Gallery!");
+            } else {
+                handlePaste(e, 'env');
+                alert("Auto-routed paste to Environment Gallery!");
+            }
+        } else if (tabId === 'btn-objects') {
+            var rectObjGal = document.getElementById('paste-zone-obj-gallery').getBoundingClientRect();
+            if (rectObjGal.top >= 0 && rectObjGal.bottom <= window.innerHeight) {
+                handlePaste(e, 'obj-gallery');
+                alert("Auto-routed paste to Object/Creature Gallery!");
+            } else {
+                handlePasteWithCrop(e, 'object');
+            }
+        }
+    });
+
+    var actionTable = {% if edit_char and edit_char.action_table %}{{ edit_char.action_table | tojson | safe }}{% else %}[]{% endif %};
     
     function renderActionTable() {
-        const container = document.getElementById('action-table-rows');
+        var container = document.getElementById('action-table-rows');
         if (!container) return;
         container.innerHTML = '';
         
         actionTable.forEach((action, idx) => {
-            const row = document.createElement('div');
+            var row = document.createElement('div');
             row.style.display = 'flex';
             row.style.gap = '10px';
             
-            const rollInput = document.createElement('input');
+            var rollInput = document.createElement('input');
             rollInput.type = 'number';
             rollInput.value = action.result;
             rollInput.style.width = '60px';
             rollInput.onchange = (e) => { actionTable[idx].result = e.target.value; updateActionTableJson(); };
             
-            const actionInput = document.createElement('input');
+            var actionInput = document.createElement('input');
             actionInput.type = 'text';
             actionInput.value = action.action;
             actionInput.style.flex = '1';
             actionInput.onchange = (e) => { actionTable[idx].action = e.target.value; updateActionTableJson(); };
             
-            const delBtn = document.createElement('button');
+            var delBtn = document.createElement('button');
             delBtn.type = 'button';
             delBtn.innerText = 'X';
             delBtn.className = 'action-btn';
@@ -1143,18 +1320,78 @@
     }
     
     function updateActionTableJson() {
-        const hidden = document.getElementById('action_table_json');
+        var hidden = document.getElementById('action_table_json');
         if (hidden) hidden.value = JSON.stringify(actionTable);
     }
     
     renderActionTable();
+
+    // --- AUDIO TRACKS LOGIC ---
+    var audioTracks = {% if edit_loc and edit_loc.audio_tracks %}{{ edit_loc.audio_tracks | tojson | safe }}{% else %}[]{% endif %};
+    
+    window.renderAudioTracks = function() {
+        var container = document.getElementById('audio-tracks-rows');
+        if (!container) return;
+        container.innerHTML = '';
+        
+        audioTracks.forEach((track, idx) => {
+            var row = document.createElement('div');
+            row.style.display = 'flex';
+            row.style.gap = '10px';
+            
+            var nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.value = track.name || '';
+            nameInput.placeholder = 'Nombre (ej. Tensión, Taberna)';
+            nameInput.style.flex = '1';
+            nameInput.onchange = (e) => { audioTracks[idx].name = e.target.value; updateAudioTracksJson(); };
+            
+            var urlInput = document.createElement('input');
+            urlInput.type = 'text';
+            urlInput.value = track.url || '';
+            urlInput.placeholder = 'https://www.youtube.com/...';
+            urlInput.style.flex = '2';
+            urlInput.onchange = (e) => { audioTracks[idx].url = e.target.value; updateAudioTracksJson(); };
+            
+            var delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.innerText = 'X';
+            delBtn.className = 'action-btn';
+            delBtn.style.padding = '5px 10px';
+            delBtn.style.background = 'var(--accent-red)';
+            delBtn.onclick = () => {
+                audioTracks.splice(idx, 1);
+                renderAudioTracks();
+                updateAudioTracksJson();
+            };
+            
+            row.appendChild(nameInput);
+            row.appendChild(urlInput);
+            row.appendChild(delBtn);
+            container.appendChild(row);
+        });
+        updateAudioTracksJson();
+    };
+    
+    window.addAudioTrackRow = function() {
+        audioTracks.push({ name: '', url: '' });
+        renderAudioTracks();
+    };
+    
+    function updateAudioTracksJson() {
+        var hidden = document.getElementById('audio_tracks_json');
+        if (hidden) hidden.value = JSON.stringify(audioTracks);
+    }
+    
+    renderAudioTracks();
+
     
     // Object Filtering Logic
-    let currentEditorObjCat = 'ALL';
+    var currentEditorObjCat = 'ALL';
     function filterEditorObjs(cat, btnElement) {
         currentEditorObjCat = cat;
         if (btnElement) {
-            const btns = document.getElementById('editorObjTabs').querySelectorAll('button');
+            var btns = document.getElementById('editorObjTabs').querySelectorAll('button');
             btns.forEach(b => b.classList.remove('active'));
             btnElement.classList.add('active');
         }
@@ -1162,36 +1399,56 @@
     }
     
     function applyEditorObjFilters() {
-        const term = document.getElementById('editorObjSearch').value.toLowerCase();
+        var term = document.getElementById('editorObjSearch').value.toLowerCase();
         document.querySelectorAll('.editor-obj-item').forEach(item => {
-            const name = item.textContent.toLowerCase();
-            const cat = item.getAttribute('data-category');
-            let show = true;
+            var name = item.textContent.toLowerCase();
+            var cat = item.getAttribute('data-category');
+            var show = true;
             if (currentEditorObjCat !== 'ALL' && cat !== currentEditorObjCat) show = false;
             if (term && !name.includes(term)) show = false;
             item.style.display = show ? 'block' : 'none';
         });
     }
     
-    const editorObjSearchInput = document.getElementById('editorObjSearch');
+    var editorObjSearchInput = document.getElementById('editorObjSearch');
     if (editorObjSearchInput) {
         editorObjSearchInput.addEventListener('input', applyEditorObjFilters);
     }
 
-    function updateCharacterFields() {
-        const typeSelect = document.getElementById('char-type-select');
-        if (!typeSelect) return;
-        const isCreature = typeSelect.value === 'creature';
-        
-        const humanFields = document.getElementById('char-human-fields');
-        const creatureFields = document.getElementById('char-creature-fields');
-        
-        if (humanFields) humanFields.style.display = isCreature ? 'none' : 'block';
-        if (creatureFields) creatureFields.style.display = isCreature ? 'block' : 'none';
+    window.updateCharacterFields = function() {
+        try {
+            var typeSelect = document.getElementById('char-type-select');
+            if (!typeSelect) return;
+            
+            var val = typeSelect.value.toLowerCase();
+            var isCreature = (val === 'creature');
+            
+            var humanFields = document.getElementById('char-human-fields');
+            var creatureFields = document.getElementById('char-creature-fields');
+            
+            if (humanFields) {
+                humanFields.style.display = isCreature ? 'none' : 'block';
+            }
+            if (creatureFields) {
+                creatureFields.style.display = isCreature ? 'block' : 'none';
+            }
+        } catch(err) {
+            alert("Error en updateCharacterFields: " + err.message);
+        }
     }
     
-    document.addEventListener("DOMContentLoaded", function() {
-        updateCharacterFields();
-    });
+    try {
+        // Run multiple times to absolutely ensure UI state is synced after DOM changes/framework quirks
+        setTimeout(window.updateCharacterFields, 50);
+        setTimeout(window.updateCharacterFields, 200);
+        setTimeout(window.updateCharacterFields, 500);
+        
+        // Fallback bindings if DOM needs it
+        document.addEventListener("DOMContentLoaded", function() {
+            window.updateCharacterFields();
+        });
+    } catch(err) {
+        console.error("Error setting up updateCharacterFields:", err);
+    }
 </script>
 {% endblock %}
