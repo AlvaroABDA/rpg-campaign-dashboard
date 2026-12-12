@@ -38,7 +38,7 @@
                             <span class="status-indicator {% if loc.status == 'ACTIVE' %}active{% endif %}" {% if loc.status == 'RESTRICTED' %}style="background-color: var(--accent-red);" {% endif %}></span> 
                             {{ loc.status }}
                         </div>
-                        {% if loc.population is defined %}
+                        {% if is_gm and loc.population is defined %}
                         <div style="color: var(--accent-green-bright); font-size: 0.8rem;">
                             POP: {{ loc.population }}
                         </div>
@@ -88,7 +88,11 @@
                 <div class="master-item-info">
                     <div class="master-item-name">{{ loc.name|upper }}</div>
                     <div class="master-item-subtitle">
+                        {% if is_gm %}
                         ESTABILIDAD: [ {{ loc.stability|default(10) }}/10 ]
+                        {% else %}
+                        SECTOR // COLONIA
+                        {% endif %}
                     </div>
                 </div>
                 <!-- Status Badge -->
@@ -188,8 +192,8 @@
                 stage.innerHTML = html;
 
                 // Hide standalone BACK link inside studio mode
-                const returnLink = stage.querySelector('.nav-link');
-                if (returnLink && returnLink.textContent.includes('BACK')) {
+                const returnLink = stage.querySelector('.loc-nav-back, .nav-link');
+                if (returnLink && (returnLink.textContent.includes('BACK') || returnLink.textContent.includes('VOLVER'))) {
                     returnLink.style.display = 'none';
                 }
 

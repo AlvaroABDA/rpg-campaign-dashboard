@@ -1,0 +1,1248 @@
+<!-- ==============================================================
+     FICHA TÁCTICA OFICIAL ALIEN RPG (PERSONAJE JUGADOR // PC)
+     Weyland-Yutani Personnel System // Tactical Operations Sheet
+     ============================================================== -->
+<style>
+/* Base Styles for Alien RPG PC Sheet */
+.alien-sheet-wrapper {
+    max-width: 1180px;
+    margin: 0 auto;
+    background: #06090e;
+    border: 2px solid var(--border-color);
+    border-radius: 6px;
+    padding: 18px;
+    font-family: var(--font-mono);
+    color: var(--text-primary);
+    box-shadow: 0 0 35px rgba(0, 229, 255, 0.08), inset 0 0 20px rgba(0,0,0,0.8);
+    position: relative;
+    user-select: none;
+}
+
+.alien-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid rgba(0, 229, 255, 0.4);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.alien-logo-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.alien-wy-logo {
+    font-size: 1.8rem;
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: var(--accent-green-bright);
+    text-shadow: 0 0 10px rgba(45, 115, 67, 0.8);
+    border: 2px solid var(--accent-green-bright);
+    padding: 2px 10px;
+    line-height: 1;
+}
+
+.alien-header-center {
+    flex: 1;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    max-width: 580px;
+}
+
+.alien-field-capsule {
+    background: rgba(0, 229, 255, 0.05);
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    border-radius: 4px;
+    padding: 4px 10px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.alien-capsule-label {
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+    letter-spacing: 1px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.alien-capsule-input {
+    background: transparent;
+    border: none;
+    color: var(--accent-green-bright);
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    font-weight: bold;
+    outline: none;
+    width: 100%;
+}
+
+.alien-capsule-input:focus {
+    color: #00e5ff;
+    text-shadow: 0 0 6px rgba(0, 229, 255, 0.6);
+}
+
+/* 3-Column Main Grid */
+.alien-grid-layout {
+    display: grid;
+    grid-template-columns: 280px 1.25fr 290px;
+    gap: 16px;
+    align-items: start;
+}
+
+@media (max-width: 1100px) {
+    .alien-grid-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Section Box Styling */
+.alien-panel {
+    background: #090e14;
+    border: 1px solid rgba(0, 229, 255, 0.25);
+    border-radius: 4px;
+    padding: 10px;
+    margin-bottom: 14px;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+    position: relative;
+}
+
+.alien-panel-title {
+    font-size: 0.72rem;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    color: var(--accent-amber);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 170, 0, 0.25);
+    padding-bottom: 3px;
+    text-transform: uppercase;
+}
+
+/* Trackers (Stress, Health, Radiation, Story, XP) */
+.alien-tracker-row {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.alien-pip-btn {
+    width: 23px;
+    height: 23px;
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: bold;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    transition: all 0.15s ease;
+}
+
+.alien-pip-btn:hover {
+    border-color: #fff;
+    color: #fff;
+    transform: scale(1.08);
+}
+
+.alien-pip-btn.active-stress {
+    background: rgba(255, 170, 0, 0.35);
+    border-color: var(--accent-warning);
+    color: #fff;
+    box-shadow: 0 0 8px rgba(255, 170, 0, 0.6);
+}
+
+.alien-pip-btn.active-rad {
+    background: rgba(57, 255, 20, 0.35);
+    border-color: #39ff14;
+    color: #fff;
+    box-shadow: 0 0 8px rgba(57, 255, 20, 0.6);
+}
+
+.alien-pip-btn.active-xp {
+    background: rgba(0, 229, 255, 0.35);
+    border-color: #00e5ff;
+    color: #fff;
+    box-shadow: 0 0 8px rgba(0, 229, 255, 0.6);
+}
+
+.alien-pip-btn.active-story {
+    background: rgba(255, 215, 0, 0.4);
+    border-color: #ffd700;
+    color: #fff;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+}
+
+/* Conditions (Starving, Dehydrated, Exhausted, Freezing) */
+.alien-condition-btn {
+    flex: 1;
+    min-width: 100px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 6px 4px;
+    font-size: 0.68rem;
+    font-family: var(--font-mono);
+    font-weight: bold;
+    text-align: center;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.alien-condition-btn.active {
+    background: rgba(211, 47, 47, 0.35);
+    border-color: var(--accent-red);
+    color: #ff6666;
+    box-shadow: 0 0 10px rgba(211, 47, 47, 0.5);
+}
+
+/* Consumables (Air, Food, Power, Water) */
+.alien-consumable-pill {
+    flex: 1;
+    background: rgba(0, 229, 255, 0.05);
+    border: 1px solid rgba(0, 229, 255, 0.25);
+    border-radius: 4px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.alien-stepper-btn {
+    background: rgba(0,0,0,0.5);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    width: 22px;
+    height: 22px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.alien-stepper-btn:hover {
+    border-color: #00e5ff;
+    color: #00e5ff;
+}
+
+/* Center Column: 3x3 Tactical Matrix (Attributes, Portrait, Conditions, Consumables, Armor, Encumbrance) */
+.alien-cross-container {
+    display: grid;
+    grid-template-columns: 1fr 180px 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 10px;
+    align-items: stretch;
+    margin: 10px 0;
+}
+
+@media (max-width: 950px) {
+    .alien-cross-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+.alien-cell-conditions { grid-column: 1; grid-row: 1; }
+.alien-node-top { grid-column: 2; grid-row: 1; }
+.alien-cell-consumables { grid-column: 3; grid-row: 1; }
+
+.alien-node-left { grid-column: 1; grid-row: 2; }
+.alien-tactical-portrait-box { grid-column: 2; grid-row: 2; }
+.alien-node-right { grid-column: 3; grid-row: 2; }
+
+.alien-cell-armor { grid-column: 1; grid-row: 3; }
+.alien-node-bottom { grid-column: 2; grid-row: 3; }
+.alien-cell-encumbrance { grid-column: 3; grid-row: 3; }
+
+/* Conditions boxes */
+.alien-cond-box {
+    background: rgba(0,0,0,0.65);
+    border: 1px solid rgba(0, 229, 255, 0.25);
+    border-radius: 3px;
+    padding: 6px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s ease;
+    user-select: none;
+    min-height: 48px;
+}
+.alien-cond-box:hover {
+    border-color: #00e5ff;
+    background: rgba(0, 229, 255, 0.12);
+}
+.alien-cond-box.active {
+    background: rgba(211, 47, 47, 0.35);
+    border-color: var(--accent-red);
+    box-shadow: 0 0 10px rgba(211, 47, 47, 0.6);
+}
+.alien-cond-title {
+    font-size: 0.68rem;
+    font-weight: bold;
+    color: #00e5ff;
+    letter-spacing: 0.5px;
+}
+.alien-cond-box.active .alien-cond-title {
+    color: #ff6666;
+}
+.alien-cond-sub {
+    font-size: 0.58rem;
+    color: var(--text-secondary);
+}
+
+/* Consumables boxes */
+.alien-cons-box {
+    background: rgba(0,0,0,0.65);
+    border: 1px solid rgba(0, 229, 255, 0.25);
+    border-radius: 3px;
+    padding: 6px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 48px;
+}
+
+/* Tactical portrait */
+.alien-tactical-portrait-box {
+    background: #000;
+    border: 2px solid rgba(0, 229, 255, 0.45);
+    box-shadow: 0 0 15px rgba(0, 229, 255, 0.25);
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    min-height: 185px;
+}
+.alien-tactical-portrait-img {
+    width: 100%;
+    height: 100%;
+    min-height: 155px;
+    object-fit: cover;
+    filter: grayscale(20%) contrast(1.15) sepia(10%) hue-rotate(90deg);
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+.alien-tactical-portrait-img:hover {
+    filter: none;
+    transform: scale(1.03);
+}
+
+.alien-attr-node {
+    background: #080d12;
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    border-radius: 4px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.alien-attr-node:hover {
+    border-color: #00e5ff;
+}
+
+.alien-attr-badge {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: #fff;
+    cursor: pointer;
+    background: rgba(0, 229, 255, 0.12);
+    border: 1px solid rgba(0, 229, 255, 0.4);
+    padding: 4px 8px;
+    border-radius: 3px;
+    transition: all 0.2s;
+}
+
+.alien-attr-badge:hover {
+    background: rgba(0, 229, 255, 0.28);
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+}
+
+.alien-skill-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(45, 115, 67, 0.1);
+    border: 1px solid rgba(69, 183, 102, 0.25);
+    padding: 3px 6px;
+    font-size: 0.7rem;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text-primary);
+}
+
+.alien-skill-btn:hover {
+    background: rgba(69, 183, 102, 0.3);
+    border-color: var(--accent-green-bright);
+    color: var(--accent-green-bright);
+}
+
+/* Quick Roll Buttons Grid */
+.alien-roll-btn-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    margin-bottom: 8px;
+}
+
+.alien-roll-btn {
+    background: rgba(0, 229, 255, 0.08);
+    border: 1px solid rgba(0, 229, 255, 0.35);
+    color: #00e5ff;
+    padding: 5px 2px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: bold;
+    text-align: center;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.alien-roll-btn:hover {
+    background: rgba(0, 229, 255, 0.3);
+    box-shadow: 0 0 8px rgba(0, 229, 255, 0.5);
+    color: #fff;
+}
+
+/* Weapons Section */
+.alien-weapon-card {
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 170, 0, 0.35);
+    border-radius: 4px;
+    padding: 10px;
+    margin-top: 8px;
+}
+
+.alien-weapon-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.alien-weapon-stats-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    padding: 6px;
+    border-radius: 3px;
+    font-size: 0.72rem;
+    margin-bottom: 6px;
+}
+
+/* Gear / Inventory Table */
+.alien-gear-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.74rem;
+}
+
+.alien-gear-table th {
+    border-bottom: 1px solid rgba(0, 229, 255, 0.3);
+    padding: 4px 6px;
+    color: var(--text-secondary);
+    text-align: left;
+    font-weight: bold;
+}
+
+.alien-gear-table td {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 5px 6px;
+}
+
+.alien-gear-table tr:hover {
+    background: rgba(0, 229, 255, 0.05);
+}
+
+.alien-gear-item-name {
+    color: var(--text-primary);
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: rgba(0, 229, 255, 0.4);
+    font-weight: bold;
+}
+
+.alien-gear-item-name:hover {
+    color: #00e5ff;
+}
+
+.alien-tab-pill {
+    padding: 3px 8px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    border: 1px solid var(--border-color);
+    background: rgba(0,0,0,0.5);
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-radius: 3px;
+}
+
+.alien-tab-pill.active {
+    border-color: var(--accent-amber);
+    color: var(--accent-amber);
+    background: rgba(255, 170, 0, 0.15);
+}
+</style>
+
+<div class="alien-sheet-wrapper" id="alienPcSheet">
+
+    <!-- 1. HEADER (LOGO, NAME, CAREER & VIEW MODES) -->
+    <div class="alien-header">
+        <div class="alien-logo-box">
+            <div class="alien-wy-logo">W-Y</div>
+            <div>
+                <div style="font-size: 0.68rem; color: var(--text-secondary); letter-spacing: 2px;">WEYLAND-YUTANI CORP</div>
+                <div style="font-size: 0.75rem; color: var(--accent-green-bright); font-weight: bold; letter-spacing: 1px;">BUILDING BETTER WORLDS</div>
+            </div>
+        </div>
+
+        <div class="alien-header-center">
+            <div class="alien-field-capsule">
+                <span class="alien-capsule-label">CHARACTER NAME</span>
+                <input type="text" class="alien-capsule-input" id="pcNameInput" value="{{ character.name }}" onblur="updatePcField('name', this.value)">
+            </div>
+            <div class="alien-field-capsule">
+                <span class="alien-capsule-label">CAREER / ESPECIALIDAD</span>
+                <input type="text" class="alien-capsule-input" id="pcRoleInput" value="{{ character.role }}" onblur="updatePcField('role', this.value)">
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <button type="button" class="action-btn" onclick="toggleCharacterStatus('{{ character.id }}')" id="btnTogglePcStatus" style="border-color: {% if character.status == 'ACTIVO' %}var(--accent-green-bright){% else %}var(--accent-amber){% endif %}; color: {% if character.status == 'ACTIVO' %}var(--accent-green-bright){% else %}var(--accent-amber){% endif %}; font-size: 0.75rem; padding: 4px 10px; font-weight: bold;" title="Alternar entre servicio ACTIVO y reserva INACTIVO">
+                ESTADO: [ <span id="pcStatusLabel">{{ character.status|default('ACTIVO')|upper }}</span> ]
+            </button>
+            <button type="button" class="action-btn" onclick="togglePcType()" id="btnTogglePc" style="border-color: #00e5ff; color: #00e5ff; font-size: 0.75rem; padding: 4px 10px;">
+                {% if character.is_pc %}[ 👤 PERSONAJE JUGADOR (PJ) ]{% else %}[ 👥 PNJ / CREW ]{% endif %}
+            </button>
+            <button type="button" class="action-btn" onclick="switchSheetTab('dossier')" style="border-color: rgba(0, 229, 255, 0.4); color: #00e5ff; font-size: 0.75rem; padding: 4px 10px;" title="Ver dossier biográfico, narrativa, equipo visual y notas">
+                [ 📁 VER DOSSIER & BIOGRAFÍA ]
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. MAIN 3-COLUMN TACTICAL GRID -->
+    {% set conds = character.conditions or {} %}
+    {% set cons = character.consumables or {} %}
+    {% set attrs = character.attributes or {} %}
+    {% set skills = character.skills or {} %}
+    {% set pc_max_hp = attrs.get('strength', 2)|int %}
+    {% set pc_cur_hp = character.current_hp if (character.current_hp is defined and character.current_hp is not none) else pc_max_hp %}
+
+    <div class="alien-grid-layout">
+
+        <!-- ==============================================
+             COLUMNA IZQUIERDA: SUPERVIVENCIA & ESTADO
+             ============================================== -->
+        <div class="alien-col-left">
+
+            <!-- PERSONAL AGENDA -->
+            <div class="alien-panel">
+                <div class="alien-panel-title">
+                    <span>PERSONAL AGENDA // SECRETO</span>
+                    <span style="font-size: 0.6rem; opacity: 0.8;">[ CAPÍTULO ACTUAL ]</span>
+                </div>
+                <textarea id="pcAgendaInput" rows="3" placeholder="Escribe aquí tu agenda personal secreta..." onblur="updatePcField('personal_agenda', this.value)" style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid var(--border-color); color: var(--accent-green-bright); padding: 6px; font-family: var(--font-mono); font-size: 0.75rem; resize: vertical; border-radius: 3px;">{{ character.personal_agenda }}</textarea>
+            </div>
+
+            <!-- RELATIONSHIPS -->
+            <div class="alien-panel">
+                <div class="alien-panel-title">RELATIONSHIPS</div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <span style="font-size: 0.68rem; color: #00e5ff; font-weight: bold; width: 60px;">BUDDY:</span>
+                        <input type="text" id="pcBuddyInput" list="pcCrewList" value="{{ character.buddy|default('', true) }}" placeholder="Camarada / Aliado..." onchange="updatePcField('buddy', this.value)" onblur="updatePcField('buddy', this.value)" style="flex: 1; background: #000; border: 1px solid var(--border-color); color: var(--text-primary); font-size: 0.75rem; padding: 3px 6px; font-family: var(--font-mono);">
+                        {% if buddy_char %}
+                        <a href="{{ url_for('character.character', char_id=buddy_char.id) }}" class="action-btn" style="font-size: 0.65rem; padding: 3px 6px; text-decoration: none;" title="Ver expediente de {{ buddy_char.name }}">🔗 VER</a>
+                        {% endif %}
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <span style="font-size: 0.68rem; color: var(--accent-red); font-weight: bold; width: 60px;">RIVAL:</span>
+                        <input type="text" id="pcRivalInput" list="pcCrewList" value="{{ character.rival|default('', true) }}" placeholder="Rival / Desconfianza..." onchange="updatePcField('rival', this.value)" onblur="updatePcField('rival', this.value)" style="flex: 1; background: #000; border: 1px solid var(--border-color); color: var(--text-primary); font-size: 0.75rem; padding: 3px 6px; font-family: var(--font-mono);">
+                        {% if rival_char %}
+                        <a href="{{ url_for('character.character', char_id=rival_char.id) }}" class="action-btn" style="font-size: 0.65rem; padding: 3px 6px; text-decoration: none; border-color: var(--accent-red); color: var(--accent-red);" title="Ver expediente de {{ rival_char.name }}">🔗 VER</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <datalist id="pcCrewList">
+                    {% for c_opt in all_characters|default([]) %}
+                    {% if c_opt.id != character.id %}
+                    <option value="{{ c_opt.name }}">
+                    {% endif %}
+                    {% endfor %}
+                </datalist>
+
+                <!-- CONTACTOS CONOCIDOS EN LA COLONIA (PNJs que este PJ conoce) -->
+                {% if known_npcs and known_npcs|length > 0 %}
+                <div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border-color);">
+                    <div style="font-size: 0.65rem; color: var(--text-secondary); margin-bottom: 6px; letter-spacing: 1px;">
+                        📋 CONTACTOS CONOCIDOS EN LA COLONIA ({{ known_npcs|length }}):
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+                        {% for npc in known_npcs %}
+                        <a href="{{ url_for('character.character', char_id=npc.id) }}" style="display: inline-flex; align-items: center; gap: 5px; text-decoration: none; background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.3); border-radius: 2px; padding: 2px 6px; font-size: 0.68rem; font-family: var(--font-mono); color: #00e5ff;" title="{{ npc.role|default('Contacto colonial') }}">
+                            <span>👤</span> {{ npc.name }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- STRESS LEVEL (1-10) -->
+            <div class="alien-panel" style="border-color: rgba(255, 170, 0, 0.4);">
+                <div class="alien-panel-title" style="color: var(--accent-warning); border-bottom-color: rgba(255, 170, 0, 0.4); display: flex; justify-content: space-between; align-items: center;">
+                    <span>⚠️ STRESS LEVEL // ESTRÉS</span>
+                    <span id="stressValueDisplay" style="font-size: 1rem; font-weight: bold; color: #fff;">{{ character.stress|default(0) }}</span>
+                </div>
+                <div class="alien-tracker-row" id="stressPipsContainer">
+                    {% for s in range(1, 11) %}
+                    <div class="alien-pip-btn {% if s <= character.stress|default(0) %}active-stress{% endif %}" onclick="setStressLevel({{ s }})" title="Fijar Estrés en {{ s }}">
+                        {{ s }}
+                    </div>
+                    {% endfor %}
+                    <button type="button" onclick="setStressLevel(0)" style="background: none; border: 1px solid var(--border-color); color: var(--text-secondary); font-size: 0.65rem; padding: 2px 6px; cursor: pointer; border-radius: 2px;" title="Resetear a 0">CLR</button>
+                </div>
+                <div style="margin-top: 8px;">
+                    <button type="button" class="action-btn text-danger" onclick="rollPanicCheck()" style="width: 100%; box-sizing: border-box; border-color: var(--accent-red); color: var(--accent-red); font-weight: bold; font-size: 0.75rem; padding: 5px;">
+                        ⚠️ TIRAR CHEQUEO DE PÁNICO (1D6 + ESTRÉS)
+                    </button>
+                </div>
+            </div>
+
+            <!-- HEALTH (HP) -->
+            <div class="alien-panel">
+                <div class="alien-panel-title">
+                    <span>HEALTH // SALUD</span>
+                    <span id="hpValueDisplay" style="font-size: 0.85rem; font-weight: bold; color: var(--accent-green-bright);">{{ pc_cur_hp }} / {{ pc_max_hp }}</span>
+                </div>
+                <div class="alien-tracker-row" id="pcHpPipsContainer">
+                    <!-- Ticks rendered via JS -->
+                </div>
+            </div>
+
+            <!-- RADIATION (1-10) -->
+            <div class="alien-panel" style="border-color: rgba(57, 255, 20, 0.3);">
+                <div class="alien-panel-title" style="color: #39ff14; border-bottom-color: rgba(57, 255, 20, 0.3);">
+                    <span>☢️ RADIATION // RADIACIÓN</span>
+                    <span id="radValueDisplay" style="font-size: 0.85rem; font-weight: bold; color: #fff;">{{ character.radiation|default(0) }}</span>
+                </div>
+                <div class="alien-tracker-row">
+                    {% for r in range(1, 11) %}
+                    <div class="alien-pip-btn {% if r <= character.radiation|default(0) %}active-rad{% endif %}" onclick="setRadiationLevel({{ r }})" title="Fijar Radiación en {{ r }}">
+                        {{ r }}
+                    </div>
+                    {% endfor %}
+                    <button type="button" onclick="setRadiationLevel(0)" style="background: none; border: 1px solid var(--border-color); color: var(--text-secondary); font-size: 0.65rem; padding: 2px 6px; cursor: pointer; border-radius: 2px;" title="Resetear a 0">CLR</button>
+                </div>
+            </div>
+
+            <!-- CRITICAL INJURIES -->
+            <div class="alien-panel">
+                <div class="alien-panel-title">
+                    <span>CRITICAL INJURIES // HERIDAS</span>
+                    <button type="button" onclick="openCriticalInjuryModal()" style="background: none; border: 1px solid var(--accent-red); color: var(--accent-red); font-size: 0.65rem; padding: 2px 6px; cursor: pointer; border-radius: 2px;">+ AÑADIR</button>
+                </div>
+                <div id="pcCriticalInjuriesList" style="display: flex; flex-direction: column; gap: 5px;">
+                    {% for inj in character.critical_injuries or [] %}
+                    <div style="background: rgba(211, 47, 47, 0.15); border: 1px solid var(--accent-red); padding: 5px 8px; border-radius: 3px; font-size: 0.72rem; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="color: var(--accent-red); font-weight: bold;">#{{ inj.roll|default('?') }}: {{ inj.injury }}</div>
+                            <div style="color: var(--text-secondary); font-size: 0.65rem;">{{ inj.effect }}</div>
+                        </div>
+                        <button type="button" onclick="removeCriticalInjury({{ loop.index0 }})" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 0.85rem;" title="Eliminar">&times;</button>
+                    </div>
+                    {% else %}
+                    <div style="color: var(--text-secondary); font-size: 0.72rem; text-align: center; padding: 8px;">Sin heridas críticas registradas.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ==============================================
+             COLUMNA CENTRAL: TIRADAS, ATRIBUTOS Y ARMAS
+             ============================================== -->
+        <div class="alien-col-center">
+
+            <!-- 1. QUICK ROLL BUTTONS PANEL -->
+            <div class="alien-panel" style="border-color: rgba(0, 229, 255, 0.4);">
+                <div class="alien-panel-title" style="color: #00e5ff; border-bottom-color: rgba(0, 229, 255, 0.3);">
+                    <span>🎲 ROLL BUTTONS // TIRADAS RÁPIDAS</span>
+                    <span style="font-size: 0.65rem; color: var(--text-secondary);">CLIC PARA LANZAR</span>
+                </div>
+                <div class="alien-roll-btn-grid">
+                    <button type="button" class="alien-roll-btn" onclick="rollSimpleDice(3)">1D3</button>
+                    <button type="button" class="alien-roll-btn" onclick="rollSimpleDice(6)">1D6</button>
+                    <button type="button" class="alien-roll-btn" onclick="rollMultipleD6(2)">2D6</button>
+                    <button type="button" class="alien-roll-btn" onclick="rollMultipleD6(3)">3D6</button>
+                    <button type="button" class="alien-roll-btn" onclick="rollD66()">D66</button>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="action-btn text-danger" onclick="rollPanicCheck()" style="flex: 1; border-color: var(--accent-red); color: var(--accent-red); font-weight: bold; font-size: 0.78rem; padding: 5px;">
+                        ⚠️ CHEQUEO DE PÁNICO (1D6 + STRESS)
+                    </button>
+                    <button type="button" class="action-btn" onclick="openCustomRollModal()" style="border-color: var(--accent-amber); color: var(--accent-amber); font-size: 0.75rem; padding: 5px 10px;">
+                        TIRADA LIBRE...
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. ATTRIBUTES, PORTRAIT & TACTICAL MATRIX (3X3) -->
+            <div class="alien-panel">
+                <div class="alien-panel-title">
+                    <span>TACTICAL MATRIX & ATTRIBUTES // MATRIZ TÁCTICA</span>
+                    <span style="font-size: 0.65rem; color: var(--text-secondary);">CLIC EN ATRIBUTOS O HABILIDADES PARA TIRAR DADOS</span>
+                </div>
+
+                <div class="alien-cross-container">
+
+                    <!-- (1, 1) TOP-LEFT: CONDITIONS // ESTADOS -->
+                    <div class="alien-cell-conditions" style="grid-column: 1; grid-row: 1; background: #060a0f; border: 1px solid rgba(0, 229, 255, 0.3); border-radius: 4px; padding: 6px 8px; display: flex; flex-direction: column;">
+                        <div style="font-size: 0.72rem; font-weight: bold; color: var(--accent-amber); letter-spacing: 1px; border-bottom: 1px solid rgba(255, 170, 0, 0.25); padding-bottom: 4px; margin-bottom: 6px; text-transform: uppercase;">
+                            CONDITIONS // ESTADOS
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1;">
+                            <div class="alien-cond-box {% if conds.get('starving') %}active{% endif %}" onclick="toggleCondition('starving')" id="cond-starving">
+                                <span class="alien-cond-title">STARVING</span>
+                                <span class="alien-cond-sub">(HAMBRE)</span>
+                            </div>
+                            <div class="alien-cond-box {% if conds.get('dehydrated') %}active{% endif %}" onclick="toggleCondition('dehydrated')" id="cond-dehydrated">
+                                <span class="alien-cond-title">DEHYDRATED</span>
+                                <span class="alien-cond-sub">(SED)</span>
+                            </div>
+                            <div class="alien-cond-box {% if conds.get('exhausted') %}active{% endif %}" onclick="toggleCondition('exhausted')" id="cond-exhausted">
+                                <span class="alien-cond-title">EXHAUSTED</span>
+                                <span class="alien-cond-sub">(SUEÑO)</span>
+                            </div>
+                            <div class="alien-cond-box {% if conds.get('freezing') %}active{% endif %}" onclick="toggleCondition('freezing')" id="cond-freezing">
+                                <span class="alien-cond-title">FREEZING</span>
+                                <span class="alien-cond-sub">(FRÍO)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- (1, 2) TOP-CENTER: STRENGTH -->
+                    <div class="alien-attr-node alien-node-top">
+                        <div class="alien-attr-badge" onclick="rollStat('STRENGTH', {{ attrs.get('strength', 2) }})" title="Tirar Fuerza pura">
+                            <span>STRENGTH</span>
+                            <span style="font-size: 1.1rem; color: #00e5ff;">{{ attrs.get('strength', 2) }}</span>
+                        </div>
+                        <div class="alien-skill-btn" onclick="rollStatSkill('CLOSE COMBAT (C. CERCANO)', {{ attrs.get('strength', 2) }}, {{ skills.get('close_combat', 0) }})">
+                            <span>CLOSE COMBAT</span>
+                            <strong>{{ skills.get('close_combat', 0) }}</strong>
+                        </div>
+                        <div class="alien-skill-btn" onclick="rollStatSkill('HEAVY MACHINERY (MAQUINARIA)', {{ attrs.get('strength', 2) }}, {{ skills.get('heavy_machinery', 0) }})">
+                            <span>HEAVY MACHINERY</span>
+                            <strong>{{ skills.get('heavy_machinery', 0) }}</strong>
+                        </div>
+                        <div class="alien-skill-btn" onclick="rollStatSkill('STAMINA (RESISTENCIA)', {{ attrs.get('strength', 2) }}, {{ skills.get('stamina', 0) }})">
+                            <span>STAMINA</span>
+                            <strong>{{ skills.get('stamina', 0) }}</strong>
+                        </div>
+                    </div>
+
+                    <!-- (1, 3) TOP-RIGHT: CONSUMABLES // SUMINISTROS -->
+                    <div class="alien-cell-consumables" style="grid-column: 3; grid-row: 1; background: #060a0f; border: 1px solid rgba(0, 229, 255, 0.3); border-radius: 4px; padding: 6px 8px; display: flex; flex-direction: column;">
+                        <div style="font-size: 0.72rem; font-weight: bold; color: var(--accent-amber); letter-spacing: 1px; border-bottom: 1px solid rgba(255, 170, 0, 0.25); padding-bottom: 4px; margin-bottom: 6px; text-transform: uppercase;">
+                            CONSUMABLES // SUMINISTROS
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1;">
+                            <div class="alien-cons-box">
+                                <span style="font-size: 0.65rem; color: #00e5ff; font-weight: bold;">AIR (AIRE)</span>
+                                <div style="display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 2px;">
+                                    <button type="button" class="alien-stepper-btn" onclick="stepConsumable('air', -1)">-</button>
+                                    <span id="cons-air" style="font-size: 1.05rem; font-weight: bold; width: 20px; text-align: center; color: #fff;">{{ cons.get('air', 4) }}</span>
+                                    <button type="button" class="alien-stepper-btn" onclick="stepConsumable('air', 1)">+</button>
+                                </div>
+                            </div>
+                            <div class="alien-cons-box">
+                                <span style="font-size: 0.65rem; color: var(--accent-amber); font-weight: bold;">FOOD (COMIDA)</span>
+                                <div style="display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 2px;">
+                                    <button type="button" class="alien-stepper-btn" onclick="stepConsumable('food', -1)">-</button>
+                                    <span id="cons-food" style="font-size: 1.05rem; font-weight: bold; width: 20px; text-align: center; color: #fff;">{{ cons.get('food', 2) }}</span>
+                                    <button type="button" class="alien-stepper-btn" onclick="stepConsumable('food', 1)">+</button>
+                                </div>
+                            </div>
+                            <div class="alien-cons-box">
+                                <span style="font-size: 0.65rem; color: #ffd700; font-weight: bold;">POWER (BATERÍA)</span>
+                                <div style="display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 2px;">
+                                    <button type="button" class="alien-stepper-btn" onclick="stepConsumable('power', -1)">-</button>
+                                    <span id="cons-power" style="font-size: 1.05rem; font-weight: bold; width: 20px; text-align: center; color: #fff;">{{ cons.get('power', 3) }}</span>
+                                    <button type="button" class="alien-stepper-btn" onclick="stepConsumable('power', 1)">+</button>
+                                </div>
+                            </div>
+                            <div class="alien-cons-box">
+                                <span style="font-size: 0.65rem; color: #66b3ff; font-weight: bold;">WATER (AGUA)</span>
+                                <div style="display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 2px;">
+                                    <button type="button" class="alien-stepper-btn" onclick="stepConsumable('water', -1)">-</button>
+                                    <span id="cons-water" style="font-size: 1.05rem; font-weight: bold; width: 20px; text-align: center; color: #fff;">{{ cons.get('water', 2) }}</span>
+                                    <button type="button" class="alien-stepper-btn" onclick="stepConsumable('water', 1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- (2, 1) MID-LEFT: AGILITY -->
+                    <div class="alien-attr-node alien-node-left">
+                        <div class="alien-attr-badge" onclick="rollStat('AGILITY', {{ attrs.get('agility', 2) }})" title="Tirar Agilidad pura">
+                            <span>AGILITY</span>
+                            <span style="font-size: 1.1rem; color: #00e5ff;">{{ attrs.get('agility', 2) }}</span>
+                        </div>
+                        <div class="alien-skill-btn" onclick="rollStatSkill('RANGED COMBAT (DISPARO)', {{ attrs.get('agility', 2) }}, {{ skills.get('ranged_combat', 0) }})">
+                            <span>RANGED COMBAT</span>
+                            <strong>{{ skills.get('ranged_combat', 0) }}</strong>
+                        </div>
+                        <div class="alien-skill-btn" onclick="rollStatSkill('MOBILITY (MOVILIDAD)', {{ attrs.get('agility', 2) }}, {{ skills.get('mobility', 0) }})">
+                            <span>MOBILITY</span>
+                            <strong>{{ skills.get('mobility', 0) }}</strong>
+                        </div>
+                        <div class="alien-skill-btn" onclick="rollStatSkill('PILOTING (PILOTAJE)', {{ attrs.get('agility', 2) }}, {{ skills.get('piloting', 0) }})">
+                            <span>PILOTING</span>
+                            <strong>{{ skills.get('piloting', 0) }}</strong>
+                        </div>
+                    </div>
+
+                    <!-- (2, 2) CENTER-CENTER: FOTO / RETRATO TÁCTICO DEL PERSONAJE -->
+                    <div class="alien-tactical-portrait-box">
+                        {% if character.portrait %}
+                            <img src="{{ character.portrait }}" class="alien-tactical-portrait-img" onclick="showFullImg('{{ character.portrait_full if character.portrait_full else character.portrait }}')" title="Clic para ampliar foto táctica">
+                        {% else %}
+                            <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-secondary); text-align: center; padding: 12px; min-height: 155px;">
+                                <div style="font-size: 2rem; margin-bottom: 4px;">👤</div>
+                                <div style="font-size: 0.68rem; color: #00e5ff; letter-spacing: 1px; font-weight: bold;">NO BIOMETRIC ID</div>
+                                <div style="font-size: 0.58rem; color: #777;">W-Y HUD ARCHIVE</div>
+                            </div>
+                        {% endif %}
+                        <!-- Tactical scanlines overlay -->
+                        <div style="position: absolute; top:0; left:0; width:100%; height:100%; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 229, 255, 0.08) 50%); background-size: 100% 4px; pointer-events: none;"></div>
+                        <!-- Status strip at bottom of portrait -->
+                        <div style="background: rgba(0,0,0,0.85); border-top: 1px solid rgba(0, 229, 255, 0.3); padding: 3px 6px; display: flex; justify-content: space-between; align-items: center; font-size: 0.65rem; z-index: 2;">
+                            <span style="color: var(--text-secondary); font-size: 0.6rem;">ID #{{ character.id }}</span>
+                            <span style="color: {% if character.status == 'MUERTO' %}var(--accent-red){% elif character.status == 'HERIDO' %}var(--accent-amber){% else %}var(--accent-green-bright){% endif %}; font-weight: bold;">
+                                {{ character.status|upper }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- (2, 3) MID-RIGHT: WITS / KNOWLEDGE -->
+                    <div class="alien-attr-node alien-node-right">
+                        <div class="alien-attr-badge" onclick="rollStat('WITS', {{ attrs.get('knowledge', 2) }})" title="Tirar Ingenio / Conocimiento puro">
+                            <span>WITS (INGENIO)</span>
+                            <span style="font-size: 1.1rem; color: #00e5ff;">{{ attrs.get('knowledge', 2) }}</span>
+                        </div>
+                        <div class="alien-skill-btn" onclick="rollStatSkill('OBSERVATION (OBSERVACIÓN)', {{ attrs.get('knowledge', 2) }}, {{ skills.get('observation', 0) }})">
+                            <span>OBSERVATION</span>
+                            <strong>{{ skills.get('observation', 0) }}</strong>
+                        </div>
+                        <div class="alien-skill-btn" onclick="rollStatSkill('SURVIVAL (SUPERVIVENCIA)', {{ attrs.get('knowledge', 2) }}, {{ skills.get('survival', 0) }})">
+                            <span>SURVIVAL</span>
+                            <strong>{{ skills.get('survival', 0) }}</strong>
+                        </div>
+                        <div class="alien-skill-btn" onclick="rollStatSkill('COMTECH (TECNOLOGÍA)', {{ attrs.get('knowledge', 2) }}, {{ skills.get('comtech', 0) }})">
+                            <span>COMTECH</span>
+                            <strong>{{ skills.get('comtech', 0) }}</strong>
+                        </div>
+                    </div>
+
+                    <!-- (3, 1) BOTTOM-LEFT: ARMOR RATING // BLINDAJE -->
+                    <div class="alien-cell-armor" style="grid-column: 1; grid-row: 3; background: #060a0f; border: 1px solid rgba(0, 229, 255, 0.3); border-radius: 4px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div style="font-size: 0.72rem; font-weight: bold; color: #00e5ff; letter-spacing: 1px; border-bottom: 1px solid rgba(0, 229, 255, 0.25); padding-bottom: 4px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
+                            <span>ARMOR RATING</span>
+                            <span style="font-size: 0.62rem; color: var(--text-secondary);">BLINDAJE</span>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0;">
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <input type="number" id="pcArmorInput" value="{{ character.armor|default(0) }}" min="0" max="25" onchange="updatePcField('armor', parseInt(this.value)||0)" style="width: 48px; background: #000; border: 1px solid #00e5ff; color: #00e5ff; font-size: 1.15rem; font-weight: bold; text-align: center; font-family: var(--font-mono); border-radius: 3px; padding: 2px;">
+                                <span style="font-size: 0.65rem; color: var(--text-secondary);">D6</span>
+                            </div>
+                            <button type="button" class="action-btn" onclick="rollArmor()" style="border-color: #00e5ff; color: #00e5ff; font-weight: bold; font-size: 0.72rem; padding: 5px 12px; border-radius: 3px;" title="Tirar dados de protección de blindaje">
+                                🎲 TIRAR
+                            </button>
+                        </div>
+                        <div style="font-size: 0.62rem; color: var(--text-secondary); line-height: 1.2;">
+                            Anula 1 punto de daño por cada 6 obtenido.
+                        </div>
+                    </div>
+
+                    <!-- (3, 2) BOTTOM-CENTER: EMPATHY -->
+                    <div class="alien-attr-node alien-node-bottom">
+                        <div class="alien-attr-badge" onclick="rollStat('EMPATHY', {{ attrs.get('empathy', 2) }})" title="Tirar Empatía pura">
+                            <span>EMPATHY</span>
+                            <span style="font-size: 1.1rem; color: #00e5ff;">{{ attrs.get('empathy', 2) }}</span>
+                        </div>
+                        <div class="alien-skill-btn" onclick="rollStatSkill('COMMAND (MANDO)', {{ attrs.get('empathy', 2) }}, {{ skills.get('command', 0) }})">
+                            <span>COMMAND</span>
+                            <strong>{{ skills.get('command', 0) }}</strong>
+                        </div>
+                        <div class="alien-skill-btn" onclick="rollStatSkill('MANIPULATION (MANIPULACIÓN)', {{ attrs.get('empathy', 2) }}, {{ skills.get('manipulation', 0) }})">
+                            <span>MANIPULATION</span>
+                            <strong>{{ skills.get('manipulation', 0) }}</strong>
+                        </div>
+                        <div class="alien-skill-btn" onclick="rollStatSkill('MEDICAL AID (MEDICINA)', {{ attrs.get('empathy', 2) }}, {{ skills.get('medical_aid', 0) }})">
+                            <span>MEDICAL AID</span>
+                            <strong>{{ skills.get('medical_aid', 0) }}</strong>
+                        </div>
+                    </div>
+
+                    <!-- (3, 3) BOTTOM-RIGHT: ENCUMBRANCE // SOBRECARGA -->
+                    <div class="alien-cell-encumbrance" style="grid-column: 3; grid-row: 3; background: #060a0f; border: 1px solid rgba(0, 229, 255, 0.3); border-radius: 4px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div style="font-size: 0.72rem; font-weight: bold; color: var(--accent-amber); letter-spacing: 1px; border-bottom: 1px solid rgba(255, 170, 0, 0.25); padding-bottom: 4px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
+                            <span>ENCUMBRANCE</span>
+                            <span style="font-size: 0.62rem; color: var(--text-secondary);">CARGA</span>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin: 4px 0;">
+                            <span style="font-size: 0.72rem; color: var(--text-secondary);">PESO:</span>
+                            <div id="encumbranceBadge" style="font-size: 1.15rem; font-weight: bold; color: #fff;">
+                                <span id="currentWeightVal">0</span> / <span id="maxEncumbranceVal">{{ attrs.get('strength', 2)|int * 2 }}</span>
+                            </div>
+                        </div>
+                        <div id="encumbranceStatusText" style="font-size: 0.62rem; color: var(--accent-green-bright); line-height: 1.2;">
+                            ✓ Capacidad normal (STR × 2)
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 3. WEAPONS SECTION (INTEGRADA CON BASE DE DATOS) -->
+            <div class="alien-panel" style="border-color: rgba(255, 170, 0, 0.35);">
+                <div class="alien-panel-title" style="color: var(--accent-amber); border-bottom-color: rgba(255, 170, 0, 0.3);">
+                    <span>WEAPONS // ARMAS EQUIPADAS</span>
+                    <button type="button" onclick="openAddWeaponModal()" style="background: none; border: 1px solid var(--accent-amber); color: var(--accent-amber); font-size: 0.65rem; padding: 2px 8px; cursor: pointer; border-radius: 2px;">
+                        + EQUIPAR ARMA
+                    </button>
+                </div>
+
+                <!-- Tabs de armas preparadas -->
+                <div style="display: flex; gap: 5px; margin-bottom: 8px;" id="weaponTabsContainer">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Active Weapon Card -->
+                <div id="activeWeaponBox" class="alien-weapon-card">
+                    <div style="color: var(--text-secondary); font-size: 0.75rem; text-align: center; padding: 15px;">
+                        [ NO HAY ARMA SELECCIONADA ] &mdash; Equipa un arma desde la base de datos o el inventario.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ==============================================
+             COLUMNA DERECHA: TALENTOS, XP & CARTAS DE EQUIPO
+             ============================================== -->
+        <div class="alien-col-right">
+
+            <!-- TALENTS -->
+            <div class="alien-panel">
+                <div class="alien-panel-title">
+                    <span>TALENTS // TALENTOS</span>
+                    <button type="button" onclick="openAddTalentModal()" style="background: none; border: 1px solid var(--accent-green-bright); color: var(--accent-green-bright); font-size: 0.65rem; padding: 2px 6px; cursor: pointer; border-radius: 2px;">+ AÑADIR</button>
+                </div>
+
+                <div id="pcTalentsList" style="display: flex; flex-direction: column; gap: 6px;">
+                    {% for tal in character.talents or [] %}
+                    <div style="background: rgba(45, 115, 67, 0.15); border: 1px solid var(--accent-green-bright); padding: 6px 8px; border-radius: 3px; font-size: 0.72rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                            <strong style="color: var(--accent-green-bright);">{{ tal.name }}</strong>
+                            <button type="button" onclick="removeTalent({{ loop.index0 }})" style="background: none; border: none; color: var(--text-secondary); cursor: pointer;" title="Eliminar">&times;</button>
+                        </div>
+                        <div style="color: var(--text-secondary); font-size: 0.68rem; line-height: 1.3;">{{ tal.description }}</div>
+                    </div>
+                    {% else %}
+                    <div style="color: var(--text-secondary); font-size: 0.72rem; text-align: center; padding: 10px;">Sin talentos registrados.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- STORY POINTS & EXPERIENCE -->
+            <div class="alien-panel">
+                <div style="margin-bottom: 10px;">
+                    <div class="alien-panel-title" style="color: #ffd700; border-bottom-color: rgba(255, 215, 0, 0.3);">
+                        <span>STORY POINTS // PUNTOS DE HISTORIA</span>
+                        <span id="storyPointsDisplay" style="font-weight: bold; color: #fff;">{{ character.story_points|default(1) }}</span>
+                    </div>
+                    <div class="alien-tracker-row">
+                        {% for sp in range(1, 4) %}
+                        <div class="alien-pip-btn {% if sp <= character.story_points|default(1) %}active-story{% endif %}" onclick="setStoryPoints({{ sp }})" title="Puntos de Historia: {{ sp }}">
+                            {{ sp }}
+                        </div>
+                        {% endfor %}
+                        <button type="button" onclick="setStoryPoints(0)" style="background: none; border: 1px solid var(--border-color); color: var(--text-secondary); font-size: 0.65rem; padding: 2px 6px; cursor: pointer; border-radius: 2px;">CLR</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="alien-panel-title" style="color: #00e5ff; border-bottom-color: rgba(0, 229, 255, 0.3); display: flex; justify-content: space-between; align-items: center;">
+                        <span>EXPERIENCE // PUNTOS DE EXPERIENCIA</span>
+                        <div style="display: flex; align-items: center; gap: 4px;">
+                            <span id="xpDisplay" style="font-weight: bold; color: #fff; font-size: 1rem;">{{ character.experience|default(0) }}</span>
+                            <span style="font-size: 0.7rem; color: #00e5ff;">PX</span>
+                        </div>
+                    </div>
+                    <div class="alien-tracker-row">
+                        {% for x in range(1, 11) %}
+                        <div class="alien-pip-btn {% if x <= character.experience|default(0) %}active-xp{% endif %}" onclick="setXp({{ x }})" title="Experiencia: {{ x }}">
+                            {{ x }}
+                        </div>
+                        {% endfor %}
+                        <button type="button" onclick="setXp(0)" style="background: none; border: 1px solid var(--border-color); color: var(--text-secondary); font-size: 0.65rem; padding: 2px 6px; cursor: pointer; border-radius: 2px;">CLR</button>
+                    </div>
+
+                    <!-- BOTÓN DE GASTO DE PX (CONSOLA DE ENTRENAMIENTO) -->
+                    <div style="margin-top: 8px;">
+                        <button type="button" class="action-btn" onclick="openSpendXpModal()" style="width: 100%; border-color: #ffd700; color: #ffd700; background: rgba(255, 215, 0, 0.12); font-weight: bold; font-size: 0.74rem; padding: 6px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;">
+                            <span>⚡ CONSOLA DE ENTRENAMIENTO // GASTAR PX (5 PX)</span>
+                            {% if (character.experience|default(0)|int) >= 5 %}
+                            <span id="xpAvailableBadge" style="background: #ffd700; color: #000; border-radius: 2px; padding: 1px 6px; font-size: 0.65rem; font-weight: bold;">
+                                {{ (character.experience|default(0)|int) // 5 }} DISP.
+                            </span>
+                            {% endif %}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIGNATURE ITEM & TINY ITEMS -->
+            <div class="alien-panel">
+                <div class="alien-panel-title">SIGNATURE & TINY ITEMS</div>
+                <div style="margin-bottom: 8px;">
+                    <label style="font-size: 0.65rem; color: #00e5ff; font-weight: bold; display: block; margin-bottom: 2px;">OBJETO PERSONAL (ALIVIA ESTRÉS):</label>
+                    <input type="text" id="pcSignatureItemInput" value="{{ character.signature_item }}" placeholder="Ej: Mechero grabado, reloj antiguo..." onblur="updatePcField('signature_item', this.value)" style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid var(--border-color); color: var(--accent-green-bright); padding: 4px; font-size: 0.72rem; font-family: var(--font-mono);">
+                </div>
+                <div>
+                    <label style="font-size: 0.65rem; color: var(--text-secondary); font-weight: bold; display: block; margin-bottom: 2px;">OBJETOS DIMINUTOS (PESO 0):</label>
+                    <textarea id="pcTinyItemsInput" rows="2" placeholder="Ej: Foto familiar, llave de tarjeta, amuleto..." onblur="updatePcField('tiny_items', this.value)" style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid var(--border-color); color: var(--text-primary); padding: 4px; font-size: 0.72rem; font-family: var(--font-mono); resize: vertical;">{{ character.tiny_items }}</textarea>
+                </div>
+            </div>
+
+            <!-- GEAR (INVENTARIO CON CARTAS INTEGRADAS) -->
+            <div class="alien-panel" style="border-color: rgba(0, 229, 255, 0.4);">
+                <div class="alien-panel-title" style="color: #00e5ff; border-bottom-color: rgba(0, 229, 255, 0.3);">
+                    <span>GEAR // INVENTARIO (CARTAS)</span>
+                    <button type="button" onclick="openAddGearModal()" style="background: none; border: 1px solid #00e5ff; color: #00e5ff; font-size: 0.65rem; padding: 2px 6px; cursor: pointer; border-radius: 2px;">
+                        + AGREGAR
+                    </button>
+                </div>
+
+                <div style="max-height: 280px; overflow-y: auto;">
+                    <table class="alien-gear-table" id="pcGearTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 28px;">#</th>
+                                <th>OBJETO</th>
+                                <th style="width: 40px; text-align: center;">WT</th>
+                                <th style="width: 30px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="pcGearTableBody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ==============================================
+     MODALES ESPECÍFICOS DE LA FICHA ALIEN RPG
+     ============================================== -->
+
+<!-- MODAL: AGREGAR EQUIPO / OBJETO DESDE BASE DE DATOS -->
+<div id="addGearModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+    <div class="card" style="max-width: 600px; width: 92%; border-color: #00e5ff; box-shadow: 0 0 30px rgba(0, 229, 255, 0.4); background: #080c12; font-family: var(--font-mono); padding: 18px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0, 229, 255, 0.3); padding-bottom: 8px; margin-bottom: 12px;">
+            <h3 style="margin: 0; color: #00e5ff; font-size: 1rem; letter-spacing: 1px;">
+                📦 AGREGAR EQUIPO A LA FICHA
+            </h3>
+            <button type="button" onclick="closeAddGearModal()" style="background: none; border: none; color: var(--text-secondary); font-size: 1.2rem; cursor: pointer;">&times;</button>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+            <input type="text" id="gearSearchInput" placeholder="BUSCAR OBJETO EN BASE DE DATOS..." oninput="filterGearObjects()" style="flex: 1; background: #000; border: 1px solid var(--border-color); color: var(--accent-green-bright); padding: 6px 10px; font-family: var(--font-mono); font-size: 0.8rem;">
+            <select id="gearCategoryFilter" onchange="filterGearObjects()" style="background: #000; border: 1px solid var(--border-color); color: #fff; padding: 6px; font-family: var(--font-mono); font-size: 0.75rem;">
+                <option value="ALL">TODAS LAS CATEGORÍAS</option>
+                <option value="ARMAS">ARMAS</option>
+                <option value="ARMADURAS">ARMADURAS</option>
+                <option value="EQUIPO / OBJETOS">EQUIPO / OBJETOS</option>
+            </select>
+        </div>
+
+        <div style="max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;" id="gearSearchResultsList">
+            <!-- Rendered via JS -->
+        </div>
+
+        <div style="text-align: right; margin-top: 12px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 8px;">
+            <button type="button" class="action-btn" onclick="closeAddGearModal()" style="border-color: var(--border-color); color: var(--text-secondary); padding: 4px 14px; font-size: 0.75rem;">[ CERRAR ]</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: AGREGAR TALENTO -->
+<div id="addTalentModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+    <div class="card" style="max-width: 480px; width: 90%; border-color: var(--accent-green-bright); box-shadow: 0 0 25px rgba(69, 183, 102, 0.4); background: #080c10; font-family: var(--font-mono); padding: 16px;">
+        <h3 style="margin-top: 0; color: var(--accent-green-bright); font-size: 1rem;">+ AÑADIR TALENTO</h3>
+        <div style="margin-bottom: 10px;">
+            <label style="font-size: 0.7rem; color: var(--text-secondary); display: block; margin-bottom: 2px;">NOMBRE DEL TALENTO:</label>
+            <input type="text" id="newTalentName" placeholder="Ej: Mula de carga, Duro, Francotirador..." style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid var(--border-color); color: #fff; padding: 6px; font-family: var(--font-mono); font-size: 0.8rem;">
+        </div>
+        <div style="margin-bottom: 12px;">
+            <label style="font-size: 0.7rem; color: var(--text-secondary); display: block; margin-bottom: 2px;">DESCRIPCIÓN DEL EFECTO:</label>
+            <textarea id="newTalentDesc" rows="3" placeholder="Describe los bonificadores y efectos mecánicos..." style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid var(--border-color); color: var(--text-primary); padding: 6px; font-family: var(--font-mono); font-size: 0.75rem; resize: vertical;"></textarea>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+            <button type="button" class="action-btn" onclick="saveNewTalent()" style="border-color: var(--accent-green-bright); color: var(--accent-green-bright); padding: 4px 14px;">[ GUARDAR ]</button>
+            <button type="button" class="action-btn" onclick="closeAddTalentModal()" style="border-color: var(--border-color); color: var(--text-secondary); padding: 4px 10px;">[ CANCELAR ]</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: SELECCIONAR HERIDA CRÍTICA (TABLA ALIEN RPG 11-66) -->
+<div id="criticalInjuryModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+    <div class="card" style="max-width: 650px; width: 92%; border-color: var(--accent-red); box-shadow: 0 0 30px rgba(211, 47, 47, 0.5); background: #0c0808; font-family: var(--font-mono); padding: 18px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(211, 47, 47, 0.4); padding-bottom: 8px; margin-bottom: 12px;">
+            <h3 style="margin: 0; color: var(--accent-red); font-size: 1rem; letter-spacing: 1px;">
+                ⚠️ TABLA DE HERIDAS CRÍTICAS (ALIEN RPG)
+            </h3>
+            <button type="button" onclick="closeCriticalInjuryModal()" style="background: none; border: none; color: var(--text-secondary); font-size: 1.2rem; cursor: pointer;">&times;</button>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+            <button type="button" class="action-btn text-danger" onclick="rollRandomCriticalInjury()" style="border-color: var(--accent-red); color: var(--accent-red); padding: 5px 12px; font-weight: bold;">
+                🎲 TIRAR D66 ALEATORIO
+            </button>
+            <input type="text" id="critSearchInput" placeholder="Filtrar herida por nombre o número..." oninput="filterCriticalInjuries()" style="flex: 1; background: #000; border: 1px solid var(--border-color); color: #fff; padding: 4px 8px; font-family: var(--font-mono); font-size: 0.78rem;">
+        </div>
+
+        <div style="max-height: 320px; overflow-y: auto;" id="critInjuriesTableContainer">
+            <!-- Table generated via JS -->
+        </div>
+
+        <div style="text-align: right; margin-top: 10px;">
+            <button type="button" class="action-btn" onclick="closeCriticalInjuryModal()" style="border-color: var(--border-color); color: var(--text-secondary); padding: 4px 14px; font-size: 0.75rem;">[ CERRAR ]</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: RESULTADO DE TIRADA DE DADOS -->
+<div id="diceResultModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 10000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+    <div class="card" style="max-width: 500px; width: 90%; border-color: #00e5ff; box-shadow: 0 0 35px rgba(0, 229, 255, 0.5); background: #070c10; font-family: var(--font-mono); padding: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0, 229, 255, 0.3); padding-bottom: 8px; margin-bottom: 14px;">
+            <h3 id="diceResultTitle" style="margin: 0; color: #00e5ff; font-size: 1.05rem; letter-spacing: 1px;">
+                🎲 RESULTADO DE LA TIRADA
+            </h3>
+            <button type="button" onclick="closeDiceResultModal()" style="background: none; border: none; color: var(--text-secondary); font-size: 1.3rem; cursor: pointer;">&times;</button>
+        </div>
+
+        <div id="diceResultContent" style="font-size: 0.85rem; line-height: 1.5; color: var(--text-primary); margin-bottom: 15px;">
+            <!-- Output via JS -->
+        </div>
+
+        <div style="text-align: right;">
+            <button type="button" class="action-btn" onclick="closeDiceResultModal()" style="border-color: #00e5ff; color: #00e5ff; font-weight: bold; padding: 5px 18px;">[ ENTENDIDO ]</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: CONSOLA DE GASTO DE EXPERIENCIA (PX) -->
+<div id="spendXpModal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 10000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+    <div style="background: #080f14; border: 2px solid #ffd700; border-radius: 6px; width: 95%; max-width: 850px; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 0 30px rgba(255, 215, 0, 0.35); font-family: var(--font-mono);">
+        
+        <!-- Header -->
+        <div style="padding: 14px 20px; border-bottom: 1px solid rgba(255, 215, 0, 0.3); display: flex; justify-content: space-between; align-items: center; background: rgba(255, 215, 0, 0.08);">
+            <div>
+                <div style="font-size: 0.68rem; color: #ffd700; letter-spacing: 2px;">WEYLAND-YUTANI CORP // TRAINING & ADVANCEMENT PROTOCOL</div>
+                <h3 style="margin: 2px 0 0 0; color: #fff; font-size: 1.15rem; letter-spacing: 1px;">
+                    ⚡ CONSOLA DE ENTRENAMIENTO // GASTO DE PX
+                </h3>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="background: rgba(0,0,0,0.6); border: 1px solid #ffd700; border-radius: 3px; padding: 4px 10px; font-size: 0.8rem; color: #ffd700;">
+                    SALDO: <strong id="modalXpAvailable" style="color: #fff; font-size: 1rem;">{{ character.experience|default(0) }}</strong> PX
+                </div>
+                <button type="button" onclick="closeSpendXpModal()" style="background: none; border: 1px solid var(--border-color); color: var(--text-secondary); font-size: 1.1rem; padding: 3px 8px; cursor: pointer; border-radius: 3px;">✕</button>
+            </div>
+        </div>
+
+        <!-- Tabs: Habilidades / Talentos -->
+        <div style="display: flex; border-bottom: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.4);">
+            <button type="button" class="action-btn" id="tabBtnSpendSkills" onclick="switchSpendXpTab('skills')" style="flex: 1; border: none; border-bottom: 2px solid #00f0ff; color: #00f0ff; border-radius: 0; padding: 10px; font-weight: bold; font-size: 0.8rem; background: rgba(0, 240, 255, 0.1);">
+                1. MEJORAR HABILIDADES (+1 = 5 PX)
+            </button>
+            <button type="button" class="action-btn" id="tabBtnSpendTalents" onclick="switchSpendXpTab('talents')" style="flex: 1; border: none; border-bottom: 2px solid transparent; color: var(--text-secondary); border-radius: 0; padding: 10px; font-weight: bold; font-size: 0.8rem; background: transparent;">
+                2. APRENDER NUEVO TALENTO (+1 = 5 PX)
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div style="padding: 20px; overflow-y: auto; flex: 1;">
+            
+            <!-- PESTAÑA 1: HABILIDADES -->
+            <div id="spendTabSkills">
+                <div style="font-size: 0.75rem; color: #94a3b8; margin-bottom: 12px;">
+                    En ALIEN RPG, mejorar cualquier habilidad cuesta un coste plano de <strong style="color: #ffd700;">5 PX por nivel</strong> (hasta un máximo de 5). Requiere tiempo de descanso o entrenamiento entre misiones.
+                </div>
+                <div id="spendSkillsContainer" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <!-- Rellenado por JS -->
+                </div>
+            </div>
+
+            <!-- PESTAÑA 2: TALENTOS -->
+            <div id="spendTabTalents" style="display: none;">
+                <div style="font-size: 0.75rem; color: #94a3b8; margin-bottom: 12px;">
+                    Aprender un nuevo talento de tu carrera o general cuesta <strong style="color: #ffd700;">5 PX</strong>.
+                </div>
+                <div id="spendTalentsContainer" style="display: flex; flex-direction: column; gap: 10px;">
+                    <!-- Rellenado por JS -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div style="padding: 12px 20px; border-top: 1px solid rgba(255, 215, 0, 0.3); display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.5);">
+            <div style="font-size: 0.72rem; color: #94a3b8;">
+                * La asignación de PX es irreversible una vez formalizada en el expediente.
+            </div>
+            <button type="button" class="action-btn" onclick="closeSpendXpModal()" style="border-color: var(--border-color); color: var(--text-secondary); padding: 5px 16px; font-size: 0.8rem;">
+                CERRAR
+            </button>
+        </div>
+    </div>
+</div>

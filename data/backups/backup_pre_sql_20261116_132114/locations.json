@@ -1,0 +1,583 @@
+[
+  {
+    "id": "administration",
+    "name": "TORRE ADMINISTRATIVA",
+    "status": "OPERATIONAL — DEGRADED",
+    "image": "",
+    "description": "La Torre Administrativa domina el centro de la colonia. Su enorme estructura alberga no solo el control central y los repetidores de comunicaciones, sino también el Cuartel de Seguridad Colonial, la Clínica médica y la Zona Científica. Desde aquí se coordinan las operaciones civiles, de vigilancia, médicas y de investigación de todo el asentamiento, convirtiéndola en el núcleo neurálgico inexpugnable de Tau Ceti.\r\n\r\nLas instalaciones incluyen modernos laboratorios especializados, celdas de detención, áreas médicas de diagnóstico, y los sistemas críticos de control atmosférico y logístico. En las plantas superiores se encuentran los sistemas de comunicaciones y los despachos administrativos.",
+    "characters": [
+      "Mara Venn",
+      "Sera Malik",
+      "Rhea Kovacs",
+      "Dr. Elias Noren",
+      "Juno Kerra",
+      "Pavel Orlov",
+      "Superviviente Herido",
+      "Naomi Price"
+    ],
+    "events": [
+      "Pérdida del enlace con Talos I.",
+      "Comunicaciones orbitales interrumpidas.",
+      "Sistemas administrativos funcionando parcialmente.",
+      "Cerberus mantiene restricciones sobre determinados sistemas.",
+      "Personal administrativo intentando recuperar el control.",
+      "Cerberus ha tomado control de determinados sistemas.",
+      "Seguridad humana conserva autoridad sobre las patrullas.",
+      "Conflictos entre órdenes manuales y protocolos automáticos.",
+      "Recién llegados sometidos a vigilancia.",
+      "Incremento de pacientes por estrés y lesiones.",
+      "Recursos médicos limitados.",
+      "Personal intentando determinar el origen de algunas heridas recibidas por los recién llegados.",
+      "Accesos restringidos.",
+      "Comunicaciones internas parcialmente perdidas.",
+      "Investigaciones suspendidas.",
+      "Parte del personal permanece aislado en sus laboratorios."
+    ],
+    "threats": "Sistemas de seguridad autónomos.\r\nInformación incompleta sobre la situación exterior.\r\nConflictos entre órdenes humanas y protocolos corporativos.\r\nConflicto interno de autoridad.\r\nPosible sabotaje.\r\nRiesgo biológico no confirmado.\r\nUNKNOWN BIOLOGICAL RISK\r\nUNKNOWN BIOLOGICAL HAZARD",
+    "notes": "Principal centro de comunicaciones de la colonia.\r\nContiene los repetidores que distribuyen señal por el asentamiento.\r\nEl acceso a los niveles técnicos está restringido.\r\nMU/TH/UR tiene su núcleo físico bajo la torre.\r\nLa seguridad todavía no comprende la naturaleza de la amenaza.\r\nConsideran a los supervivientes de Talos potencialmente peligrosos.\r\nPueden convertirse en aliados o antagonistas dependiendo de la información que reciban.\r\nPrimer punto donde podría detectarse una anomalía médica.\r\nEl personal médico carece de información sobre los xenomorfos.\r\nPuede convertirse en un lugar crítico cuando aparezcan los primeros síntomas de infección.\r\nLos científicos pueden aportar información sobre la fauna nativa.\r\nAlgunos registros podrían ayudar a distinguir organismos autóctonos de organismos extraterrestres.\r\nPosible conflicto entre investigadores y administración sobre qué información revelar.",
+    "npc_count": 130,
+    "env_images": [
+      "/static/uploads/locations/loc_administration_torre_administrativa_env_1_017f4805.jpg"
+    ],
+    "map_images": [],
+    "main_env_idx": 0,
+    "main_map_idx": 0,
+    "stability": 10,
+    "tags": [
+      "COMMUNICATIONS_LOST",
+      "ISOLATED"
+    ],
+    "youtube_audio": "",
+    "youtube_audio_tension": "https://www.youtube.com/watch?v=MF0IMP72DCU",
+    "audio_tracks": [
+      {
+        "name": "Tensión",
+        "url": "https://www.youtube.com/watch?v=MF0IMP72DCU"
+      },
+      {
+        "name": "musica ambiente",
+        "url": "https://www.youtube.com/watch?v=Mz1xyXXr4kA"
+      },
+      {
+        "name": "ambiente de oficina",
+        "url": "https://www.youtube.com/watch?v=sZBTgOvRrNk"
+      }
+    ]
+  },
+  {
+    "id": "sector-residencial-comercial",
+    "name": "SECTOR RESIDENCIAL Y COMERCIAL",
+    "status": "OPERATIONAL",
+    "image": "",
+    "description": "Este gran sector unifica las antiguas zonas residenciales, el barrio familiar y el distrito comercial, creando el corazón vital de la colonia. Los edificios de apartamentos se alzan sobre calles peatonales flanqueadas por tiendas, cafeterías y locales de suministro. Pequeñas plazas y zonas comunitarias separan los bloques residenciales, ofreciendo un entorno acogedor que transmite la sensación de que Tau Ceti es un verdadero hogar y no un mero puesto avanzado.\r\n\r\nLa Plaza Central es el corazón social de la colonia.\r\n\r\nEl espacio está rodeado por edificios administrativos, comercios y restaurantes, con zonas peatonales, árboles adaptados al clima de Tau Ceti y pequeñas áreas de descanso. Durante los periodos de actividad normal suele estar llena de trabajadores desplazándose entre sus turnos, familias y personal científico.\r\n\r\nVarias pantallas públicas muestran información meteorológica, avisos de transporte y comunicaciones de la administración.\r\n\r\nAhora la plaza resulta extrañamente silenciosa.\r\n\r\nLas pantallas siguen funcionando.\r\n\r\nLas fuentes siguen circulando.\r\n\r\nLas luces siguen encendidas.\r\n\r\nPero la cantidad de gente es muy inferior a la habitual.",
+    "characters": [
+      "Jonas Reeve",
+      "Anaïs Moreau",
+      "Lidia Serrano",
+      "Hector Bell",
+      "Nora Bell",
+      "Priya Das"
+    ],
+    "events": [
+      "Algunos establecimientos continúan abiertos.",
+      "Actividad civil irregular.",
+      "Comunicaciones comerciales interrumpidas.",
+      "Algunos negocios han cerrado por precaución.",
+      "Residentes confinados voluntariamente o por Cerberus.",
+      "Comunicaciones domésticas parcialmente interrumpidas.",
+      "Algunos habitantes han abandonado sus viviendas.",
+      "Actividad nocturna reducida.",
+      "Lockdown impuesto.",
+      "Actividad educativa suspendida.",
+      "Familias confinadas en sus viviendas.",
+      "Personal educativo parcialmente evacuado.",
+      "Actividad civil reducida.",
+      "Lockdown parcial.",
+      "Sistemas informativos continúan funcionando.",
+      "Evacuación espontánea de parte de la población."
+    ],
+    "threats": "Ninguna confirmada.\r\nNinguna confirmada.\r\nPosibles incidentes aislados.\r\nDesconocidas.\r\nNinguna confirmada.",
+    "notes": "Alta densidad de población.\r\nBuen lugar para introducir rumores, conflictos y personajes civiles.\r\nAlgunos comerciantes pueden disponer de información no oficial sobre los recién llegados.\r\nPrincipal concentración de población civil.\r\nNumerosas cámaras y sensores.\r\nPerfecto escenario para desapariciones que inicialmente pueden confundirse con evacuaciones.\r\nAlta sensibilidad social.\r\nCualquier incidente aquí provocará una reacción inmediata de la población.\r\nEvitar utilizar esta zona como escenario de horror demasiado pronto; funciona mejor cuando la colonia ya ha perdido parte de su sensación de seguridad.\r\nPrincipal punto de reunión de la colonia.\r\nLugar ideal para rumores y conflictos entre población local y recién llegados.\r\nCámaras públicas proporcionan cobertura parcial del área.",
+    "npc_count": 475,
+    "env_images": [
+      "/static/uploads/locations/loc_sector_residencial_comercial_sector_residencial_y_comercial_env_1_d88e9d06.jpg",
+      "/static/uploads/locations/loc_sector_residencial_comercial_sector_residencial_y_comercial_env_2_d11a22a6.jpg",
+      "/static/uploads/locations/loc_sector_residencial_comercial_sector_residencial_y_comercial_env_3_6cd63f6e.jpg"
+    ],
+    "map_images": [],
+    "main_env_idx": 0,
+    "main_map_idx": 0,
+    "markers": [],
+    "stability": 10,
+    "tags": [],
+    "youtube_audio": "https://www.youtube.com/watch?v=Z0nIA_b9ors",
+    "youtube_audio_tension": "",
+    "audio_tracks": [
+      {
+        "name": "Calma",
+        "url": "https://www.youtube.com/watch?v=Z0nIA_b9ors"
+      }
+    ]
+  },
+  {
+    "id": "talasa",
+    "name": "TALASSA",
+    "status": "ACTIVE",
+    "description": "Nave de patrulla y exploración planetaria\r\n\r\nLa Talasa es una nave especializada en patrulla orbital, exploración planetaria y reconocimiento de alta atmósfera. Su diseño está orientado a operar durante largos periodos alrededor de mundos colonizados o en proceso de exploración, combinando sensores, capacidad de respuesta, transporte de personal y autonomía logística.\r\n\r\nSu configuración alargada y compacta está organizada en tres cubiertas principales. La cubierta de mando, más corta que las inferiores, concentra el puente y los sistemas de observación orientados hacia la superficie planetaria. Las dos cubiertas inferiores contienen las instalaciones de habitabilidad, logística, exploración y soporte necesarias para mantener a la tripulación operativa durante misiones prolongadas.\r\n\r\nLa nave dispone de un montacargas para un vehículo ligero de exploración, permitiendo desplegar rápidamente personal y equipos sobre la superficie. El taller situado junto a este sistema proporciona mantenimiento y acceso a la infraestructura técnica de la nave.\r\n\r\nLa cubierta inferior concentra los sistemas especializados, incluyendo enfermería, criogenia, comunicaciones, sensores y control secundario de armamento. El reactor principal ocupa verticalmente la sección de popa y alimenta los sistemas de propulsión y operación de la nave.\r\n\r\nLa Talasa no está concebida como transporte masivo ni como nave colonial. Es una plataforma de presencia avanzada: suficientemente pequeña para operar con agilidad, suficientemente grande para permanecer semanas o meses en una zona de operaciones y equipada para investigar, vigilar y responder ante incidentes planetarios.",
+    "threats": "",
+    "notes": "Corbeta ligera de patrulla.\r\n- habitabilidad para 12.\r\n- Carga un vehiculo Rover de exploracion\r\n- Recursos de sobra para varias semanas\r\n- puede hacer entradas atmosfericas en baja gravedad pero requiere grandes espacios para aterrizar de forma segura.\r\n- armas a bordo: 2 escopetas, 2 fusa, 2 armas cortas.",
+    "env_images": [
+      "/static/uploads/locations/1786703665_TALASA.jpg",
+      "/static/uploads/locations/loc_talasa_talassa_env_2_cb334ece.jpg"
+    ],
+    "map_images": [
+      "/static/uploads/locations/loc_talasa_talassa_map_1_da748ce3.jpg"
+    ],
+    "main_env_idx": 0,
+    "main_map_idx": 0,
+    "markers": [
+      {
+        "id": "6b417a02-32d5-4641-b378-c582feaf428d",
+        "type": "map",
+        "img_idx": 0,
+        "x": 26.096388057879256,
+        "y": 38.72325459475208,
+        "text": "clave acceso 4583"
+      },
+      {
+        "id": "044ab834-ae63-469c-9295-6f3b45adf90f",
+        "type": "map",
+        "img_idx": 0,
+        "x": 70.15529292559324,
+        "y": 14.390996014513629,
+        "text": "Alien escondido incubando"
+      }
+    ],
+    "npc_count": 4,
+    "characters": [
+      "Alistair Ward",
+      "Xenomorpho Parallax",
+      "Marcus Carver",
+      "Tina Carver"
+    ],
+    "stability": 10,
+    "tags": [],
+    "audio_tracks": [
+      {
+        "name": "puente",
+        "url": "https://www.youtube.com/watch?v=0GbMnUc71tw"
+      },
+      {
+        "name": "tension",
+        "url": "https://www.youtube.com/watch?v=CXXPYlQk3LE"
+      }
+    ],
+    "events": []
+  },
+  {
+    "id": "nucleo-colonial",
+    "name": "NÚCLEO COLONIAL-HALCION",
+    "status": "OPERATIONAL — DEGRADED",
+    "description": "La colonia de Tau Ceti está muy lejos de las imágenes habituales de los asentamientos de Weyland-Yutani. Ubicada junto al mar en uno de los inmensos acantilados del planeta en lo que se ha bautizado como la cuenca de Halcion, El asentamiento oficialmente denominado como TC-Halcion-Basin-1, presenta una imagen casi idilica de lo que uno esperaria en una colonia. No hay interminables filas de contenedores ni estructuras provisionales apiladas unas sobre otras. Aunque gran parte de sus edificios siguen utilizando sistemas constructivos modulares, años de inversión masiva y expansión han convertido el asentamiento en una pequeña ciudad.\r\n\r\nEdificios residenciales de varias plantas rodean calles pavimentadas, pequeñas plazas y zonas ajardinadas. Las fachadas están diseñadas para aprovechar la luz del planeta y muchas viviendas disponen de grandes ventanales desde los que se puede contemplar el paisaje exterior.\r\n\r\nEn el centro se levanta la Torre Administrativa, visible prácticamente desde cualquier punto de la colonia. A su alrededor se concentran comercios, restaurantes, servicios públicos, instalaciones científicas y zonas de ocio.\r\n\r\nEs una ciudad cómoda, limpia y sorprendentemente tranquila.\r\n\r\nPero también es una ciudad aislada.\r\n\r\nMás allá de sus límites comienza la infraestructura productiva y, después, la inmensa extensión de Tau Ceti. No existe ninguna otra población visible desde aquí.",
+    "threats": "Ninguna amenaza biológica confirmada.\r\nSistemas de seguridad autónomos.\r\nPosibles conflictos derivados del protocolo Cerberus.",
+    "notes": "La mayor parte de la población permanece dentro del núcleo urbano.\r\nLa colonia todavía conserva apariencia de normalidad.\r\nLos recién llegados son considerados una fuente potencial de riesgo hasta esclarecer su procedencia.",
+    "npc_count": 120,
+    "events": [
+      "Protocolo Cerberus activo.",
+      "Pérdida del enlace con Talos I.",
+      "Red satelital parcialmente inaccesible.",
+      "Comunicaciones exteriores interrumpidas.",
+      "Sistemas urbanos funcionando de forma independiente.",
+      "Autoridades intentando determinar el origen de la emergencia."
+    ],
+    "characters": [
+      "Tomas Vale",
+      "Supervisor-7"
+    ],
+    "stability": 10,
+    "tags": [],
+    "youtube_audio": "https://www.youtube.com/watch?v=Z0nIA_b9ors",
+    "youtube_audio_tension": "",
+    "env_images": [
+      "/static/uploads/locations/loc_nucleo_colonial_núcleo_colonial_halcion_env_1_a482f555.jpg",
+      "/static/uploads/locations/loc_nucleo_colonial_núcleo_colonial_halcion_env_2_d5d40334.jpg"
+    ],
+    "map_images": [],
+    "main_env_idx": 1,
+    "main_map_idx": 0,
+    "audio_tracks": [
+      {
+        "name": "Calma",
+        "url": "https://www.youtube.com/watch?v=Z0nIA_b9ors"
+      },
+      {
+        "name": "Ambiente General",
+        "url": "https://www.youtube.com/watch?v=m7SV9nPtQTM"
+      },
+      {
+        "name": "Tracker",
+        "url": "https://www.youtube.com/watch?v=mqcAI5X1WRU"
+      },
+      {
+        "name": "musica y ambiente general 2",
+        "url": "https://www.youtube.com/watch?v=osLpg_Zx9nU"
+      }
+    ]
+  },
+  {
+    "id": "the-meridian",
+    "name": "THE MERIDIAN",
+    "status": "OPEN — LIMITED SERVICE",
+    "description": "Un bar y restaurante situado junto a la Plaza Central. El Meridian es uno de los lugares de reunión más populares entre los habitantes de la colonia, especialmente trabajadores de la industria, técnicos y personal científico.\r\n\r\nEl interior intenta reproducir una estética deliberadamente terrestre: madera sintética, iluminación cálida, grandes ventanales y una barra que domina la sala principal.\r\n\r\nDurante los cambios de turno suele estar lleno.\r\n\r\nAhora las mesas están prácticamente vacías y parte del local permanece a oscuras.",
+    "threats": "Ninguna confirmada.",
+    "notes": "Punto de reunión informal.\r\nLos rumores se propagan rápidamente.\r\nPuede convertirse en uno de los primeros lugares donde la población empieza a cuestionar la versión oficial.",
+    "npc_count": 25,
+    "events": [
+      "Evacuación parcial durante el inicio del lockdown.",
+      "Personal intentando mantener el establecimiento operativo.",
+      "Rumores sobre Talos y los supervivientes."
+    ],
+    "characters": [
+      "Samuel Ortega",
+      "Leah Morgan"
+    ],
+    "env_images": [
+      "/static/uploads/locations/loc_the_meridian_the_meridian_env_1_470d51a0.jpg",
+      "/static/uploads/locations/loc_the_meridian_the_meridian_env_2_bebd0a4b.jpg"
+    ],
+    "map_images": [],
+    "main_env_idx": 0,
+    "main_map_idx": 0,
+    "stability": 10,
+    "tags": [],
+    "youtube_audio": "https://www.youtube.com/watch?v=HhZIqWFRvU8",
+    "youtube_audio_tension": "https://www.youtube.com/watch?v=iRFSM5iplBM",
+    "audio_tracks": [
+      {
+        "name": "Calma",
+        "url": "https://www.youtube.com/watch?v=HhZIqWFRvU8"
+      },
+      {
+        "name": "Tensión",
+        "url": "https://www.youtube.com/watch?v=iRFSM5iplBM"
+      }
+    ]
+  },
+  {
+    "id": "distrito-industrial",
+    "name": "DISTRITO INDUSTRIAL",
+    "status": "PARTIALLY OPERATIONAL",
+    "description": "El distrito industrial marca la transición entre la ciudad y la periferia productiva.\r\n\r\nAquí desaparecen progresivamente los edificios residenciales y empiezan a dominar los talleres, almacenes, vehículos pesados, maquinaria y estructuras técnicas.\r\n\r\nLa zona es más ruidosa y menos cuidada que el núcleo urbano. Grandes tuberías atraviesan algunas calles y las instalaciones de mantenimiento funcionan durante las veinticuatro horas.\r\n\r\nDesde aquí parten las carreteras hacia la mina, las instalaciones agrícolas y las estaciones exteriores.",
+    "threats": "Maquinaria autónoma.\r\nSistemas Cerberus.\r\nZonas sin iluminación.",
+    "notes": "Principal conexión entre la ciudad y la periferia.\r\nAlta cantidad de conductos, talleres y espacios técnicos.\r\nExcelente escenario para primeros encuentros con criaturas sin necesidad de involucrar todavía al núcleo urbano.",
+    "npc_count": 110,
+    "events": [
+      "Sistemas automáticos funcionando.",
+      "Tráfico industrial reducido.",
+      "Varias instalaciones aisladas.",
+      "Algunos trabajadores no han regresado."
+    ],
+    "characters": [
+      "Darius Holt",
+      "Ivo Chen",
+      "Nia Okafor",
+      "Kellan \"Rick\" Orso",
+      "Elena \"Nell\" Varga"
+    ],
+    "stability": 10,
+    "tags": [],
+    "env_images": [
+      "/static/uploads/locations/loc_distrito_industrial_distrito_industrial_env_1_30efa701.jpg"
+    ],
+    "map_images": [],
+    "main_env_idx": 0,
+    "main_map_idx": 0,
+    "youtube_audio": "https://www.youtube.com/watch?v=7wxDy14vlvM&t=1735s",
+    "youtube_audio_tension": "https://www.youtube.com/watch?v=ADIdzDNliqs",
+    "audio_tracks": [
+      {
+        "name": "Calma",
+        "url": "https://www.youtube.com/watch?v=t-7224vD_Rg"
+      },
+      {
+        "name": "Tensión",
+        "url": "https://www.youtube.com/watch?v=ADIdzDNliqs"
+      },
+      {
+        "name": "talleres",
+        "url": "https://www.youtube.com/watch?v=lYRS-Gqt6Rs"
+      }
+    ]
+  },
+  {
+    "id": "periferia-productiva",
+    "name": "PERIFERIA PRODUCTIVA",
+    "status": "DEGRADED",
+    "description": "Más allá del núcleo urbano se extiende la infraestructura que mantiene viva a la colonia.\r\n\r\nGrandes invernaderos y cultivos experimentales ocupan extensiones de terreno junto a plantas de tratamiento de agua y sistemas de purificación atmosférica.\r\n\r\nLas instalaciones de WY son especialmente importantes aquí. La compañía ha desarrollado sistemas capaces de mantener condiciones atmosféricas estables en regiones donde el planeta todavía no ha sido completamente terraformado.\r\n\r\nLa ciudad comienza a desaparecer poco a poco.\r\n\r\nLas carreteras siguen asfaltadas, pero los edificios son cada vez más escasos.\r\n\r\nMás allá solo queda Tau Ceti.",
+    "threats": "UNKNOWN FAUNA",
+    "notes": "Última zona claramente controlada antes del territorio exterior.\r\nLas instalaciones son esenciales para la supervivencia de la colonia.",
+    "npc_count": 60,
+    "events": [
+      "Instalaciones funcionando parcialmente en automático.",
+      "Algunos sistemas de purificación funcionan con capacidad reducida.",
+      "Un trabajador apareció triturado hace una semana, al parecer una de las maquinas debió activarse durante el mantenimiento al estar mal condenada y acabó con su vida."
+    ],
+    "characters": [
+      "Kenji Arata",
+      "Milo Santek",
+      "Fugitivo Desconocido"
+    ],
+    "stability": 10,
+    "tags": [],
+    "env_images": [
+      "/static/uploads/locations/loc_periferia_productiva_periferia_productiva_env_1_4beff6de.jpg",
+      "/static/uploads/locations/loc_periferia_productiva_periferia_productiva_env_2_56403e31.jpg"
+    ],
+    "map_images": [],
+    "main_env_idx": 1,
+    "main_map_idx": 0,
+    "audio_tracks": []
+  },
+  {
+    "id": "complejo-minero",
+    "name": "COMPLEJO MINERO",
+    "status": "OPERATIONAL — DEGRADED",
+    "description": "A varias decenas de kilómetros de la colonia se encuentra la principal explotación de tantalio de Tau Ceti.\r\n\r\nLa mina está altamente automatizada y utiliza excavadoras, vehículos autónomos y plantas de procesamiento que funcionan prácticamente sin intervención humana.\r\n\r\nEl complejo es una de las principales fuentes de riqueza de la colonia y una de las razones por las que WY mantiene una presencia permanente en el planeta.\r\n\r\nDesde la carretera puede distinguirse su silueta industrial contra el horizonte: enormes estructuras de extracción, torres de procesamiento y luces de señalización extendiéndose sobre la llanura.",
+    "threats": "UNKNOWN",
+    "notes": "Una de las principales fuentes de riqueza de la colonia.\r\nInstalación aislada.\r\nPosible fuente de vehículos, suministros y combustible.\r\nEl funcionamiento continuado de la mina puede ocultar cualquier incidente ocurrido en su interior.",
+    "npc_count": 150,
+    "events": [
+      "Comunicaciones perdidas.",
+      "Maquinaria continúa funcionando.",
+      "Personal minero no responde.",
+      "Sistemas automáticos mantienen la extracción."
+    ],
+    "characters": [
+      "Gabriel Rusk",
+      "Pectisiphon Aracnophor"
+    ],
+    "stability": 10,
+    "tags": [],
+    "youtube_audio": "https://www.youtube.com/watch?v=DI2RP5XjB4I",
+    "env_images": [
+      "/static/uploads/locations/loc_complejo_minero_complejo_minero_env_1_2ceae245.jpg"
+    ],
+    "map_images": [
+      "/static/uploads/locations/loc_complejo_minero_complejo_minero_map_1_f8cac548.jpg",
+      "/static/uploads/locations/loc_complejo_minero_complejo_minero_map_2_3a0ad145.jpg"
+    ],
+    "main_env_idx": 0,
+    "main_map_idx": 0,
+    "youtube_audio_tension": "https://www.youtube.com/watch?v=ADIdzDNliqs",
+    "audio_tracks": [
+      {
+        "name": "Calma",
+        "url": "https://www.youtube.com/watch?v=DI2RP5XjB4I"
+      },
+      {
+        "name": "Tensión",
+        "url": "https://www.youtube.com/watch?v=ADIdzDNliqs"
+      }
+    ]
+  },
+  {
+    "id": "observatorio-deep-range",
+    "name": "OBSERVATORIO DEEP RANGE",
+    "status": "OPERATIONAL — NO EXTERNAL LINK",
+    "description": "El Deep Range Observatory se encuentra muy lejos del núcleo urbano, en una región con condiciones especialmente favorables para la observación astronómica.\r\n\r\nSus enormes antenas permiten estudiar el espacio profundo, realizar observaciones planetarias y establecer comunicaciones de largo alcance.\r\n\r\nLa instalación también sirve como nodo de comunicaciones de emergencia para las expediciones que operan fuera de la red principal.\r\n\r\nCon la pérdida de los satélites y del enlace con Talos, el observatorio se ha convertido en la única posibilidad evidente de establecer contacto directo con el exterior.",
+    "threats": "UNKNOWN",
+    "notes": "Única instalación con capacidad realista para intentar contactar con el exterior.\r\nPuede transmitir directamente a una nave o instalación distante.\r\nPuede convertirse en el objetivo principal de una expedición.\r\nUna señal enviada desde aquí podría atraer a la fuerza militar de rescate.",
+    "npc_count": 5,
+    "events": [
+      "Red satelital perdida.",
+      "Enlace con Talos I perdido.",
+      "Sistemas internos responden.",
+      "Antena principal disponible para operación manual."
+    ],
+    "characters": [
+      "Arjun Rao"
+    ],
+    "stability": 10,
+    "tags": [],
+    "audio_tracks": [],
+    "env_images": [
+      "/static/uploads/locations/loc_observatorio_deep_range_observatorio_deep_range_env_1_3a96ecd7.jpg"
+    ],
+    "map_images": [],
+    "main_env_idx": 0,
+    "main_map_idx": 0
+  },
+  {
+    "id": "perimetro-colonial",
+    "name": "PERÍMETRO COLONIAL",
+    "status": "LOCKED — CERBERUS",
+    "description": "Una combinación de vallas, sensores y torres de vigilancia delimita la zona urbanizada.\r\n\r\nEl perímetro no fue diseñado como una fortaleza. Su función principal es mantener alejados a animales peligrosos, controlar el acceso a la colonia y proteger las instalaciones frente a las condiciones ambientales del planeta.\r\n\r\nLas puertas principales conducen a las carreteras exteriores.\r\n\r\nMás allá de ellas comienza un mundo que todavía pertenece a Tau Ceti.",
+    "threats": "Sistemas de seguridad.\r\nFauna exterior.\r\nFalta de comunicaciones.",
+    "notes": "Principal punto de salida terrestre.\r\nPuede requerir autorización de administración o intervención técnica.\r\nEs uno de los primeros puntos donde queda claro que Cerberus afecta directamente a la colonia.",
+    "npc_count": 15,
+    "events": [
+      "Tránsito exterior bloqueado.",
+      "Identificación automática activa.",
+      "Vehículos civiles retenidos.",
+      "Órdenes manuales de apertura rechazadas."
+    ],
+    "characters": [
+      "Daniel Wu"
+    ],
+    "env_images": [
+      "/static/uploads/locations/loc_perimetro_colonial_perímetro_colonial_env_1_9d31b9f0.jpg",
+      "/static/uploads/locations/loc_perimetro_colonial_perímetro_colonial_env_2_20038252.jpg"
+    ],
+    "map_images": [],
+    "main_env_idx": 1,
+    "main_map_idx": 0,
+    "stability": 10,
+    "tags": [],
+    "audio_tracks": []
+  },
+  {
+    "id": "las-llanuras",
+    "name": "LAS LLANURAS",
+    "status": "OPERATIONAL",
+    "description": "Más allá de la colonia se extiende una inmensa llanura que parece no terminar nunca.\r\n\r\nLa vegetación es baja y dispersa y grandes extensiones de terreno permanecen prácticamente intactas. A lo lejos pueden distinguirse cadenas montañosas que se pierden bajo la bruma atmosférica.\r\n\r\nUna carretera de tierra atraviesa la llanura desde la colonia y conecta las distintas instalaciones remotas. Desde cierta distancia, la carretera deja de distinguirse y simplemente desaparece en el paisaje.\r\n\r\nNo hay ciudades.\r\n\r\nNo hay luces.\r\n\r\nNo hay otras colonias.\r\n\r\nSolo Tau Ceti.\r\n\r\nY cuanto más lejos se mira, más pequeña parece la colonia.",
+    "threats": "UNKNOWN FAUNA",
+    "notes": "Última zona urbanizada.\r\nA partir de aquí comienza el territorio abierto.\r\nBuena localización para establecer la transición entre 'ciudad' y 'planeta'.",
+    "npc_count": 0,
+    "events": [
+      "Tráfico reducido.",
+      "Vehículos abandonados.",
+      "Sin comunicaciones exteriores fiables.",
+      "Actividad de fauna registrada."
+    ],
+    "characters": [],
+    "env_images": [
+      "/static/uploads/locations/loc_las_llanuras_las_llanuras_env_1_a04ec168.jpg"
+    ],
+    "map_images": [],
+    "main_env_idx": 0,
+    "main_map_idx": 0,
+    "stability": 10,
+    "tags": [],
+    "audio_tracks": [
+      {
+        "name": "tormenta distante",
+        "url": "https://www.youtube.com/watch?v=Q5Xr4jM-QtA&t"
+      },
+      {
+        "name": "Lluvia y ambiente tenso",
+        "url": "https://www.youtube.com/watch?v=rhYEztvHW-g"
+      }
+    ]
+  },
+  {
+    "name": "NODO COLONIAL MU/TH/UR",
+    "description": "",
+    "status": "OPERATIONAL",
+    "npc_count": 2,
+    "events": [
+      "Pérdida de autoridad externa.",
+      "Cerberus continúa activo.",
+      "Sistemas operando bajo instrucciones locales.",
+      "Se han detectado órdenes contradictorias.",
+      "Comunicación con Talos imposible."
+    ],
+    "threats": "PROTOCOL CONFLICT\r\nPosibles errores de clasificación.\r\nSistemas de seguridad bajo control autónomo.",
+    "notes": "MU/TH/UR no parece actuar de forma hostil.\r\nContinúa ejecutando instrucciones consideradas válidas.\r\nNo dispone de información suficiente para determinar la naturaleza real de la crisis.\r\nTiene acceso a sensores e infraestructura de toda la colonia.",
+    "id": "muthur-colony-node",
+    "characters": [],
+    "env_images": [
+      "/static/uploads/locations/loc_muthur_colony_node_nodo_colonial_muthur_env_1_6b7cf2c5.jpg"
+    ],
+    "map_images": [],
+    "main_env_idx": 0,
+    "main_map_idx": 0,
+    "stability": 10,
+    "tags": [],
+    "youtube_audio": "https://www.youtube.com/watch?v=8Xakopz2-Ck",
+    "youtube_audio_tension": "",
+    "audio_tracks": [
+      {
+        "name": "Calma",
+        "url": "https://www.youtube.com/watch?v=8Xakopz2-Ck"
+      }
+    ]
+  },
+  {
+    "name": "LABORATORIO DE INVESTIGACIÓN PLANETARIA",
+    "description": "",
+    "status": "LOCKED",
+    "npc_count": 15,
+    "events": [
+      "Acceso bloqueado.",
+      "Registros parcialmente inaccesibles.",
+      "Última comunicación interna incompleta."
+    ],
+    "threats": "BIOLOGICAL — UNCONFIRMED",
+    "notes": "Contiene muestras biológicas de Tau Ceti.\r\nPuede contener registros relevantes sobre organismos nativos.\r\nNo establecer todavía si existe relación entre fauna local y xenomorfos.",
+    "id": "planetary-research-lab",
+    "characters": [
+      "Marta Ivers"
+    ],
+    "stability": 10,
+    "tags": [],
+    "env_images": [
+      "/static/uploads/locations/loc_planetary_research_lab_laboratorio_de_investigación_planetaria_env_1_ceecf058.jpg",
+      "/static/uploads/locations/loc_planetary_research_lab_laboratorio_de_investigación_planetaria_env_2_6941eeff.jpg",
+      "/static/uploads/locations/loc_planetary_research_lab_laboratorio_de_investigación_planetaria_env_3_2a068361.jpg"
+    ],
+    "map_images": [],
+    "main_env_idx": 0,
+    "main_map_idx": 0,
+    "youtube_audio": "https://www.youtube.com/watch?v=XQX8NMaFuxw",
+    "youtube_audio_tension": "https://www.youtube.com/watch?v=VYDIoAPAylA",
+    "audio_tracks": [
+      {
+        "name": "Calma",
+        "url": "https://www.youtube.com/watch?v=XQX8NMaFuxw"
+      },
+      {
+        "name": "Tensión",
+        "url": "https://www.youtube.com/watch?v=VYDIoAPAylA"
+      }
+    ]
+  },
+  {
+    "name": "ESTACIONES DE TERRAFORMACION LIGERA",
+    "description": "Estaciones Ligeras de purificacion de aire de WY, ensambladas sobre el terreno, lanzan enormes chorros de vapor de agua, acercarse supone estar expuesto a corrientes de aire fuertisimas que pueden derribar a una persona.",
+    "status": "PARTIALLY OFFLINE",
+    "npc_count": 2,
+    "events": [
+      "Varias estaciones han dejado de transmitir.",
+      "Algunas continúan enviando datos incompletos.",
+      "Coordenadas de varias estaciones no responden."
+    ],
+    "threats": "UNKNOWN",
+    "notes": "Estaciones automatizadas.\r\nRecogen datos meteorológicos, geológicos y biológicos.\r\nPueden contener registros de actividad en zonas alejadas de la colonia.\r\n",
+    "id": "remote-survey-stations",
+    "characters": [
+      "Ibrahim Kader"
+    ],
+    "env_images": [
+      "/static/uploads/locations/loc_remote_survey_stations_estaciones_de_terraformacion_ligera_env_1_63172260.jpg",
+      "/static/uploads/locations/loc_remote_survey_stations_estaciones_de_terraformacion_ligera_env_2_a555046c.jpg",
+      "/static/uploads/locations/loc_remote_survey_stations_estaciones_de_terraformacion_ligera_env_3_5b6f0125.jpg"
+    ],
+    "map_images": [],
+    "main_env_idx": 0,
+    "main_map_idx": 0,
+    "stability": 10,
+    "tags": [
+      "SYSTEM_FAILURE"
+    ],
+    "audio_tracks": [
+      {
+        "name": "estacion de control",
+        "url": "https://www.youtube.com/watch?v=8Q0MAOxlhAk&list=PLpSJT3T-350fWLijlIs0dd_mxKAIYxz1F&index=32"
+      },
+      {
+        "name": "inmediaciones y viento",
+        "url": ""
+      }
+    ]
+  }
+]

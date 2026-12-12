@@ -1,0 +1,26 @@
+[
+  {
+    "id": "usr-97e33a45",
+    "username": "asier",
+    "password_hash": "scrypt:32768:8:1$b51xNjiciBtoMg91$748cea3553f062bad0aad6d693a49b5b32bbf58914e5e2e141a04fecf522b6fb041c0b8ac42bd589f7620db8a0c73db2b753e2bfac0676311b72e06b46281a5c",
+    "display_name": "H. Blake",
+    "role": "player",
+    "assigned_character_ids": [
+      "44"
+    ],
+    "is_active": 1,
+    "created_at": "2026-11-16 14:19:12",
+    "last_login": "2026-11-21 12:22:24"
+  },
+  {
+    "id": "usr-6b69a876",
+    "username": "director",
+    "password_hash": "scrypt:32768:8:1$XdLXlTnQXVM0urST$83ffbc862f960a40b99e44c488418d341c1a3d293da9b962eda936eea96318cebb8e398128c9be3585ecd7a454504ca2bbeb7ef12321ed30734485add5050e1c",
+    "display_name": "Director de Juego",
+    "role": "director",
+    "assigned_character_ids": [],
+    "is_active": 1,
+    "created_at": "2026-11-16 13:55:47",
+    "last_login": "2026-11-22 13:35:29"
+  }
+]

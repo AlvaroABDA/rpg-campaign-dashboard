@@ -1,9 +1,21 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 20px;">
-    <h2 style="margin: 0;">SESSIONS DIARY</h2>
-    <a href="{{ url_for('session_edit', session_id='new') }}" class="action-btn" style="text-decoration: none;">+ NEW SESSION</a>
+<div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+        <h2 style="margin: 0;">SESSIONS DIARY</h2>
+        <a href="{{ url_for('campaign.campaign_hub') }}" class="action-btn" style="text-decoration: none; font-size: 0.8rem; border-color: #00f0ff; color: #00f0ff; background: rgba(0, 240, 255, 0.08);">
+            📅 CALENDARIO & TRASFONDO &rarr;
+        </a>
+    </div>
+    {% if is_gm %}
+    <div class="flex gap-2">
+        <button type="button" class="action-btn" onclick="openDebriefingModal()" style="border-color: #ffd700; color: #ffd700; font-weight: bold; background: rgba(255, 215, 0, 0.1);">
+            🎖️ DEBRIEFING // ASIGNAR PX A TRIPULACIÓN
+        </button>
+        <a href="{{ url_for('session_edit', session_id='new') }}" class="action-btn" style="text-decoration: none;">+ NEW SESSION</a>
+    </div>
+    {% endif %}
 </div>
 
 
@@ -23,10 +35,16 @@
             <p style="margin-bottom: 15px;">{{ s.summary }}</p>
             <div class="flex gap-2">
                 <a href="{{ url_for('session_view', session_id=s.id) }}" class="action-btn" style="text-decoration: none; padding: 5px 10px; font-size: 0.8rem;">VIEW LOG</a>
+                {% if is_gm %}
                 <a href="{{ url_for('session_edit', session_id=s.id) }}" class="action-btn" style="text-decoration: none; padding: 5px 10px; font-size: 0.8rem;">EDIT</a>
+                {% endif %}
             </div>
         </div>
         {% endfor %}
     {% endif %}
 </div>
+
+{% if is_gm %}
+    {% include 'partials/debriefing_modal.html' %}
+{% endif %}
 {% endblock %}

@@ -1,0 +1,1614 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mtg-cards.css') }}">
+
+<style>
+    .sheet-container {
+        max-width: 1050px;
+        margin: 0 auto;
+        padding: 15px 20px;
+        font-family: var(--font-mono);
+        background: #080a08;
+        border-top: 3px solid var(--border-color);
+        border-bottom: 3px solid var(--border-color);
+        transition: all 0.3s ease;
+    }
+    .info-box {
+        background: rgba(45, 115, 67, 0.08);
+        border: 1px solid var(--border-color);
+        display: flex;
+        flex-direction: column;
+        border-radius: 3px;
+        transition: all 0.2s ease;
+        overflow: hidden;
+    }
+    .box-label {
+        background: rgba(45, 115, 67, 0.5);
+        color: var(--accent-green-bright);
+        padding: 4px 10px;
+        font-size: 0.72rem;
+        font-weight: bold;
+        letter-spacing: 1px;
+        text-shadow: 0 0 2px #000;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .box-content {
+        padding: 10px 12px;
+        color: var(--text-primary);
+    }
+    .equip-chip {
+        background: rgba(45, 115, 67, 0.2);
+        border: 1px solid var(--border-color);
+        padding: 5px 10px;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        color: var(--text-primary);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 3px;
+    }
+    .equip-chip:hover {
+        background: rgba(69, 183, 102, 0.45);
+        border-color: var(--accent-green-bright);
+        color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 0 8px rgba(85,255,85,0.3);
+    }
+    .action-row {
+        transition: background-color 0.2s;
+    }
+    .dossier-edit-input {
+        width: 100%;
+        background: rgba(0, 0, 0, 0.75);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        padding: 6px 8px;
+        border-radius: 3px;
+        box-sizing: border-box;
+    }
+    .dossier-edit-input:focus {
+        border-color: #00e5ff;
+        outline: none;
+        box-shadow: 0 0 6px rgba(0, 229, 255, 0.4);
+    }
+    .dossier-edit-label {
+        font-size: 0.7rem;
+        color: #00e5ff;
+        font-weight: bold;
+        letter-spacing: 0.5px;
+        margin-bottom: 3px;
+        display: block;
+    }
+    .dossier-edit-field {
+        display: flex;
+        flex-direction: column;
+    }
+    .btn-save-dossier {
+        background: #00e5ff;
+        color: #000;
+        border: none;
+        font-family: var(--font-mono);
+        font-weight: bold;
+        font-size: 0.8rem;
+        padding: 6px 16px;
+        border-radius: 3px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .btn-save-dossier:hover {
+        background: #55ffff;
+        box-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
+    }
+    .btn-cancel-dossier {
+        background: transparent;
+        color: var(--accent-red);
+        border: 1px solid var(--accent-red);
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        padding: 6px 14px;
+        border-radius: 3px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .btn-cancel-dossier:hover {
+        background: rgba(255, 51, 102, 0.2);
+    }
+</style>
+
+{% set is_creature = (character.type == 'creature' or character.faction|upper == 'CRIATURA' or character.role|upper == 'CRIATURA' or character.faction|upper == 'ALIEN' or 'XENOMORPH' in character.role|upper) %}
+{% set is_pc = (character.is_pc or character.type == 'pc' or '(PJ)' in character.role) %}
+{% set card_theme = 'card-pc' if is_pc else ('card-creature' if is_creature else 'card-npc') %}
+{% set attrs = character.attributes or {} %}
+{% set max_hp = attrs.get('strength', 2)|int %}
+{% set cur_hp = character.current_hp if (character.current_hp is defined and character.current_hp is not none) else max_hp %}
+{% set hp_pct = (cur_hp / max_hp * 100) if max_hp > 0 else 0 %}
+
+<!-- CABECERA SUPERIOR: VOLVER AL ROSTER + IDENTIFICADOR CORPORATIVO + ASIGNACIÓN GM -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <a href="{{ url_for('characters') }}" class="nav-link" style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; font-size: 0.8rem; font-family: var(--font-mono);">
+            <span>&larr;</span> VOLVER AL ROSTER
+        </a>
+
+        {% if is_gm %}
+        <!-- ASIGNACIÓN DIRECTA DE JUGADOR (DIRECTOR) -->
+        <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(0, 240, 255, 0.35); padding: 4px 10px; border-radius: 3px;">
+            <span style="font-size: 0.72rem; color: #00f0ff; font-weight: bold; letter-spacing: 0.5px;">🎮 JUGADOR ASIGNADO:</span>
+            <select id="charAssignUserSelect" onchange="submitAssignUser('{{ character.id }}', this.value)" style="background: #000; border: 1px solid var(--border-color); color: var(--accent-green-bright); font-size: 0.75rem; padding: 3px 6px; font-family: var(--font-mono); border-radius: 2px; outline: none; cursor: pointer;">
+                <option value="">-- SIN JUGADOR (LIBRE) --</option>
+                {% for p in registered_players %}
+                <option value="{{ p.id }}" {% if p.id == assigned_user_id or character.id|string in p.assigned_character_ids|map('string')|list %}selected{% endif %}>
+                    {{ p.display_name or p.username }} (@{{ p.username }})
+                </option>
+                {% endfor %}
+            </select>
+            <span id="assignStatusBadge" style="font-size: 0.68rem; color: var(--accent-green-bright); display: none;">✓ GUARDADO</span>
+        </div>
+        {% endif %}
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 12px;">
+        <span style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-secondary);">
+            WEYLAND-YUTANI // DOSSIER REGISTRO #{{ character.id }}
+        </span>
+        <span class="badge" style="font-size: 0.72rem; padding: 2px 8px; border-radius: 3px; font-family: var(--font-mono); {% if is_pc %}border: 1px solid #00f0ff; color: #00f0ff; background: rgba(0,240,255,0.15);{% elif is_creature %}border: 1px solid #ff3366; color: #ff3366; background: rgba(255,51,102,0.15);{% else %}border: 1px solid #f2a900; color: #f2a900; background: rgba(242,169,0,0.15);{% endif %}">
+            {% if is_pc %}★ AGENTE / PJ{% elif is_creature %}☣️ XENOMORFO / CRIATURA{% else %}👥 PERSONAL / PNJ{% endif %}
+        </span>
+    </div>
+</div>
+
+<!-- BARRA SWITCHER PARA EL JUGADOR: TUS OPERATIVOS -->
+{% if user_assigned_characters and user_assigned_characters|length > 0 %}
+<div class="user-pc-switcher-bar" style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px; padding: 8px 14px; background: rgba(0, 240, 255, 0.06); border: 1px solid rgba(0, 240, 255, 0.25); border-radius: 4px; flex-wrap: wrap;">
+    <span style="font-size: 0.72rem; color: #00f0ff; font-weight: bold; letter-spacing: 0.5px;">TUS OPERATIVOS:</span>
+    {% for uchar in user_assigned_characters %}
+    <a href="{{ url_for('character', char_id=uchar.id) }}" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; font-size: 0.75rem; border-radius: 3px; font-family: var(--font-mono); transition: all 0.2s; {% if uchar.id|string == character.id|string %}background: rgba(0, 240, 255, 0.22); border: 1px solid #00f0ff; color: #fff; font-weight: bold; box-shadow: 0 0 8px rgba(0,240,255,0.25);{% else %}background: rgba(0,0,0,0.5); border: 1px solid var(--border-color); color: #94a3b8;{% endif %}">
+        <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: {% if uchar.status == 'ACTIVO' %}var(--accent-green-bright){% else %}var(--accent-amber){% endif %}; box-shadow: 0 0 5px {% if uchar.status == 'ACTIVO' %}var(--accent-green-bright){% else %}var(--accent-amber){% endif %};"></span>
+        <span>{{ uchar.name|upper }}</span>
+        <span style="font-size: 0.65rem; opacity: 0.85;">[{{ uchar.status|default('ACTIVO')|upper }}]</span>
+    </a>
+    {% endfor %}
+    <a href="{{ url_for('character.character_create') }}" style="text-decoration: none; padding: 4px 10px; font-size: 0.72rem; border: 1px dashed #00f0ff; color: #00f0ff; border-radius: 3px; background: rgba(0, 240, 255, 0.05); font-family: var(--font-mono); font-weight: bold; transition: all 0.2s;">
+        + NUEVO OPERATIVO
+    </a>
+</div>
+{% endif %}
+
+<style>
+.char-sheet-tab-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.char-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    cursor: pointer;
+    background: rgba(0, 0, 0, 0.65);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    border-radius: 3px;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    user-select: none;
+}
+.char-tab-btn:hover {
+    background: rgba(0, 229, 255, 0.1);
+    border-color: rgba(0, 229, 255, 0.5);
+    color: #fff;
+    transform: translateY(-1px);
+}
+.char-tab-btn.active-tab {
+    background: rgba(0, 229, 255, 0.2);
+    border-color: #00e5ff;
+    color: #00e5ff;
+    font-weight: bold;
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.25);
+}
+.char-tab-btn.tab-dossier.active-tab {
+    background: rgba(69, 183, 102, 0.2);
+    border-color: var(--accent-green-bright);
+    color: var(--accent-green-bright);
+    box-shadow: 0 0 12px rgba(69, 183, 102, 0.25);
+}
+</style>
+
+<!-- ==============================================================
+     BARRA DE NAVEGACIÓN SUPERIOR POR PESTAÑAS W-Y
+     ============================================================== -->
+{% if can_view_tactical %}
+<div class="char-sheet-tab-bar">
+    {% if is_pc %}
+    <!-- PARA PERSONAJES JUGADOR (PJ): LA FICHA ALIEN RPG SALE PRIMERO -->
+    <button type="button" class="char-tab-btn active-tab" id="tabBtn_tactical" onclick="switchSheetTab('tactical')">
+        <span style="font-size: 1rem;">🎮</span> FICHA ALIEN RPG (STATS & COMBATE)
+    </button>
+    <button type="button" class="char-tab-btn tab-dossier" id="tabBtn_dossier" onclick="switchSheetTab('dossier')">
+        <span style="font-size: 1rem;">📁</span> DOSSIER CORPORATIVO & BIOGRAFÍA
+    </button>
+    {% else %}
+    <!-- PARA PNJ / CREW / XENOMORFOS: EL DOSSIER SALE PRIMERO -->
+    <button type="button" class="char-tab-btn tab-dossier active-tab" id="tabBtn_dossier" onclick="switchSheetTab('dossier')">
+        <span style="font-size: 1rem;">📁</span> DOSSIER CORPORATIVO & BIOGRAFÍA
+    </button>
+    <button type="button" class="char-tab-btn" id="tabBtn_tactical" onclick="switchSheetTab('tactical')">
+        {% if is_creature %}
+            <span style="font-size: 1rem;">☣️</span> PERFIL DE AMENAZA & COMBATE (XENO)
+        {% else %}
+            <span style="font-size: 1rem;">⚙️</span> FICHA TÁCTICA ALIEN RPG
+        {% endif %}
+    </button>
+    {% endif %}
+
+    <div style="margin-left: auto; font-size: 0.72rem; color: var(--text-secondary); font-family: var(--font-mono); display: flex; align-items: center; gap: 8px;">
+        <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: {% if is_pc %}#00e5ff{% else %}var(--accent-green-bright){% endif %}; box-shadow: 0 0 6px {% if is_pc %}#00e5ff{% else %}var(--accent-green-bright){% endif %};" id="activeTabDot"></span>
+        <span>MODO ACTIVO: <strong id="activeTabIndicator" style="color: {% if is_pc %}#00e5ff{% else %}var(--accent-green-bright){% endif %};">{% if is_pc %}FICHA TÁCTICA ALIEN RPG{% else %}DOSSIER CORPORATIVO{% endif %}</strong></span>
+    </div>
+</div>
+{% else %}
+<!-- MODO SÓLO DOSSIER DE CONTACTO PARA JUGADORES (SIN FICHA TÁCTICA) -->
+<div class="char-sheet-tab-bar" style="margin-bottom: 15px; border-bottom: 1px solid rgba(0, 240, 255, 0.3); padding-bottom: 8px; display: flex; align-items: center; justify-content: space-between;">
+    <div style="display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.85rem; color: #00e5ff; font-weight: bold;">
+        <span>📁</span> EXPEDIENTE DE CONTACTO // DOSSIER PÚBLICO
+    </div>
+    <div style="font-size: 0.72rem; color: var(--text-secondary); font-family: var(--font-mono);">
+        CLEARANCE: <span style="color: var(--accent-green-bright); font-weight: bold;">● ACCESO AUTORIZADO</span>
+    </div>
+</div>
+{% endif %}
+
+<!-- ==============================================================
+     PANEL 1: DOSSIER CORPORATIVO (CARTA MTG + BIOGRAFÍA NARRATIVA)
+     ============================================================== -->
+<div id="tabPane_dossier" style="display: {% if is_pc and can_view_tactical %}none{% else %}block{% endif %};">
+<div class="unified-dossier-grid">
+    <!-- COLUMNA IZQUIERDA: CARTA TÁCTICA MTG CON CONTROLES RÁPIDOS -->
+    <div style="width: 260px; max-width: 100%;">
+        <div class="mtg-card {{ card_theme }}" id="mtg-card-{{ character.id }}" data-id="{{ character.id }}" data-status="{{ character.status|default('ACTIVO')|upper }}">
+            <!-- Header -->
+            <div class="mtg-card-header">
+                <span class="mtg-card-title" id="mtg-card-title-{{ character.id }}" title="{{ character.name }}">{{ character.name|upper }}</span>
+                <span class="mtg-type-badge {{ 'pc' if is_pc else ('creature' if is_creature else 'npc') }}">
+                    {% if is_pc %}★ PJ{% elif is_creature %}☣️ XENO{% else %}👥 PNJ{% endif %}
+                </span>
+            </div>
+
+            <!-- Retrato con click para ampliar -->
+            <div class="mtg-art-box" style="height: 165px; cursor: pointer;" onclick="showFullImg('{{ character.portrait_full if character.portrait_full else character.portrait }}')" title="Clic para ampliar retrato">
+                {% if character.portrait %}
+                    <img src="{{ character.portrait }}" class="mtg-art-img" id="mtg-art-img-{{ character.id }}" alt="{{ character.name }}">
+                {% else %}
+                    <div class="mtg-art-placeholder" id="mtg-art-placeholder-{{ character.id }}"><span>[ NO ID IMAGE ]</span></div>
+                {% endif %}
+                {% if character.faction %}
+                <span class="mtg-badge-faction" id="mtg-badge-faction-{{ character.id }}">{{ character.faction|upper }}</span>
+                {% endif %}
+            </div>
+
+            <!-- Línea de tipo y rol -->
+            <div class="mtg-type-line">
+                <span title="{{ character.role }}" id="mtg-type-role-{{ character.id }}">{{ character.role|default('COLONO')|upper }}</span>
+                <span id="mtg-badge-status-{{ character.id }}" style="font-size: 0.65rem; color: {% if character.status == 'ACTIVO' %}var(--accent-green-bright){% elif character.status == 'HERIDO' %}var(--accent-amber){% else %}var(--accent-red){% endif %}; font-weight: bold;">
+                    ● {{ character.status|default('ACTIVO')|upper }}
+                </span>
+            </div>
+
+            <!-- Control táctico interactivo rápido -->
+            <div class="mtg-text-box">
+                {% if can_edit_character(character.id) %}
+                <!-- Zona / Ubicación rápida interactiva -->
+                <div class="mtg-location-row" title="Ubicación / Sector actual">
+                    <span class="mtg-loc-label">📍 ZONA:</span>
+                    <select class="mtg-loc-select" id="mtg-loc-{{ character.id }}" onchange="updateCardLocation('{{ character.id }}', this.value)">
+                        <option value="">-- SIN ASIGNAR --</option>
+                        {% set current_loc = character.location|default('')|trim|upper %}
+                        {% set ns = namespace(found=false) %}
+                        {% for loc in locations %}
+                            {% set loc_name = loc.name|trim|upper %}
+                            <option value="{{ loc.name }}" {% if current_loc == loc_name %}{% set ns.found = true %}selected{% endif %}>
+                                {{ loc.name|upper }}
+                            </option>
+                        {% endfor %}
+                        {% if current_loc and not ns.found %}
+                            <option value="{{ character.location }}" selected>{{ current_loc }}</option>
+                        {% endif %}
+                    </select>
+                </div>
+
+                <!-- Estado operativo rápido interactivo -->
+                <div class="mtg-status-row" title="Estado operativo">
+                    <select class="mtg-status-select" id="mtg-status-{{ character.id }}" onchange="updateCardStatus('{{ character.id }}', this.value)">
+                        <option value="ACTIVO" {% if character.status == 'ACTIVO' %}selected{% endif %}>🟢 ACTIVO</option>
+                        <option value="HERIDO" {% if character.status == 'HERIDO' %}selected{% endif %}>🟠 HERIDO</option>
+                        <option value="INCAPACITADO" {% if character.status == 'INCAPACITADO' %}selected{% endif %}>🟣 INCAPACITADO</option>
+                        <option value="DESAPARECIDO" {% if character.status == 'DESAPARECIDO' %}selected{% endif %}>🔵 DESAPARECIDO</option>
+                        <option value="MUERTO" {% if character.status == 'MUERTO' %}selected{% endif %}>🔴 MUERTO</option>
+                    </select>
+                </div>
+
+                <!-- Salud / Heridas interactiva (Power/Toughness) -->
+                <div class="mtg-hp-container">
+                    <div class="mtg-hp-header">
+                        <span class="mtg-hp-label">SALUD / HERIDAS:</span>
+                        <div class="mtg-hp-controls">
+                            <button type="button" class="mtg-btn-hp" onclick="updateCardHp('{{ character.id }}', -1, {{ max_hp }})" title="Reducir 1 HP">-</button>
+                            <span class="mtg-hp-display">
+                                <span id="mtg-hp-val-{{ character.id }}">{{ cur_hp }}</span> / {{ max_hp }}
+                            </span>
+                            <button type="button" class="mtg-btn-hp" onclick="updateCardHp('{{ character.id }}', 1, {{ max_hp }})" title="Aumentar 1 HP">+</button>
+                        </div>
+                    </div>
+                    <div class="mtg-hp-bar-bg">
+                        <div id="mtg-hp-bar-{{ character.id }}" 
+                             class="mtg-hp-bar-fill {% if cur_hp <= 0 %}danger{% elif cur_hp < max_hp %}warning{% endif %}" 
+                             style="width: {{ hp_pct }}%;"></div>
+                    </div>
+                </div>
+
+                <!-- Estrés Alien RPG interactivo (solo si no es criatura) -->
+                {% if not is_creature %}
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.65rem; color: var(--text-secondary); background: rgba(0,0,0,0.3); padding: 3px 6px; border-radius: 2px;">
+                    <span>⚠️ ESTRÉS:</span>
+                    <div style="display: flex; align-items: center; gap: 4px;">
+                        <button type="button" class="mtg-btn-hp" style="width: 17px; height: 17px; font-size: 0.7rem;" onclick="updateCardStress('{{ character.id }}', -1)">-</button>
+                        <span id="mtg-stress-val-{{ character.id }}" style="color: #ffaa00; font-weight: bold; min-width: 14px; text-align: center;">{{ character.stress|default(0) }}</span>
+                        <button type="button" class="mtg-btn-hp" style="width: 17px; height: 17px; font-size: 0.7rem;" onclick="updateCardStress('{{ character.id }}', 1)">+</button>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% else %}
+                <!-- SUMARIO BÁSICO READ-ONLY (NO PUEDEN ALTERAR) -->
+                <div class="mtg-location-row" style="padding: 4px 6px;">
+                    <span class="mtg-loc-label">📍 ZONA:</span>
+                    <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-green-bright); font-weight: bold;">
+                        {{ character.location|default('SIN ASIGNAR')|upper }}
+                    </span>
+                </div>
+
+                <div class="mtg-status-row" style="padding: 4px 6px; display: flex; align-items: center; justify-content: space-between;">
+                    <span style="font-size: 0.68rem; color: var(--text-secondary);">ESTADO:</span>
+                    <span style="font-size: 0.72rem; font-family: var(--font-mono); color: {% if character.status == 'ACTIVO' %}var(--accent-green-bright){% elif character.status == 'HERIDO' %}var(--accent-amber){% else %}var(--accent-red){% endif %}; font-weight: bold;">
+                        ● {{ character.status|default('ACTIVO')|upper }}
+                    </span>
+                </div>
+
+                <div class="mtg-hp-container">
+                    <div class="mtg-hp-header">
+                        <span class="mtg-hp-label">ESTADO FÍSICO:</span>
+                        <span class="mtg-hp-display">{{ cur_hp }} / {{ max_hp }}</span>
+                    </div>
+                    <div class="mtg-hp-bar-bg">
+                        <div id="mtg-hp-bar-{{ character.id }}" 
+                             class="mtg-hp-bar-fill {% if cur_hp <= 0 %}danger{% elif cur_hp < max_hp %}warning{% endif %}" 
+                             style="width: {{ hp_pct }}%;"></div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Atributos -->
+                {% if is_creature %}
+                <div class="mtg-attr-row">
+                    <div class="mtg-attr-pill" title="Vitalidad">VTL: <strong>{{ character.vitality|default('-') }}</strong></div>
+                    <div class="mtg-attr-pill" title="Velocidad">SPD: <strong>{{ character.speed|default('-') }}</strong></div>
+                    <div class="mtg-attr-pill" title="Armadura">ARM: <strong>{{ character.armor|default('-') }}</strong></div>
+                </div>
+                {% else %}
+                <div class="mtg-attr-row">
+                    <div class="mtg-attr-pill" title="Fuerza (Strength)">FUE: <strong>{{ attrs.get('strength', 2) }}</strong></div>
+                    <div class="mtg-attr-pill" title="Agilidad (Agility)">AGI: <strong>{{ attrs.get('agility', 2) }}</strong></div>
+                    <div class="mtg-attr-pill" title="Ingenio / Conocimiento (Knowledge)">ING: <strong>{{ attrs.get('knowledge', 2) }}</strong></div>
+                    <div class="mtg-attr-pill" title="Empatía (Empathy)">EMP: <strong>{{ attrs.get('empathy', 2) }}</strong></div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: DOSSIER CONTEXTUAL DE INFORMACIÓN NARRATIVA Y TÁCTICA -->
+    <div style="display: flex; flex-direction: column; gap: 14px; min-width: 0;">
+        <!-- Cabecera de Identificación Corporativa -->
+        <div class="info-box" style="padding: 12px 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                <div>
+                    <h2 id="dossierDisplay_name" style="margin: 0; font-family: var(--font-mono); color: var(--accent-green-bright); font-size: 1.45rem; letter-spacing: 1px;">
+                        {{ character.name|upper }}
+                    </h2>
+                    <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 3px;">
+                        <span id="dossierDisplay_role">{{ character.role|default('COLONO')|upper }}</span> // FACTION: <strong id="dossierDisplay_faction" style="color: var(--text-primary);">{{ character.faction|default('DESCONOCIDA')|upper }}</strong> // SECTOR: <strong id="dossierDisplay_location" style="color: var(--accent-green-bright);">{{ character.location|default('SIN ASIGNAR')|upper }}</strong>
+                    </div>
+                </div>
+                {% if can_edit_character(character.id) %}
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <button type="button" class="action-btn" id="btnToggleDossierEdit" onclick="toggleDossierEdit()" style="background: rgba(0, 229, 255, 0.15); border: 1px solid #00e5ff; color: #00e5ff; padding: 5px 14px; font-size: 0.78rem; font-family: var(--font-mono); font-weight: bold; border-radius: 3px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;">
+                        <span>✏️</span> EDITAR DOSSIER
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ==========================================
+             2.1 MODO VISTA: DOSSIER CORPORATIVO W-Y
+             ========================================== -->
+        <div id="dossierViewMode" style="display: flex; flex-direction: column; gap: 14px;">
+            {% if is_creature and (is_gm or is_own_character) %}
+            <!-- INFORMACIÓN ESPECÍFICA DE CRIATURA / XENOMORFO (DIRECTOR) -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                <div class="info-box" style="border-color: rgba(255, 51, 102, 0.4);">
+                    <div class="box-label text-center" style="background: rgba(255, 51, 102, 0.25); color: #ff3366;">VITALIDAD (VTL)</div>
+                    <div id="dossierDisplay_vitality" class="box-content text-center" style="font-size: 1.8rem; font-weight: bold; color: #ff3366;">{{ character.vitality|default('-') }}</div>
+                </div>
+                <div class="info-box" style="border-color: rgba(255, 51, 102, 0.4);">
+                    <div class="box-label text-center" style="background: rgba(255, 51, 102, 0.25); color: #ff3366;">VELOCIDAD (SPD)</div>
+                    <div id="dossierDisplay_speed" class="box-content text-center" style="font-size: 1.8rem; font-weight: bold; color: #ff3366;">{{ character.speed|default('-') }}</div>
+                </div>
+                <div class="info-box" style="border-color: rgba(255, 51, 102, 0.4);">
+                    <div class="box-label text-center" style="background: rgba(255, 51, 102, 0.25); color: #ff3366;">ARMADURA (ARM)</div>
+                    <div id="dossierDisplay_armor" class="box-content text-center" style="font-size: 1.8rem; font-weight: bold; color: #ff3366;">{{ character.armor|default('-') }}</div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="info-box">
+                    <div class="box-label">COMPORTAMIENTO / NATURALEZA</div>
+                    <div id="dossierDisplay_personality" class="box-content" style="font-size: 0.82rem; min-height: 45px;">{{ character.personality|default('Hostil, depredador.') }}</div>
+                </div>
+                <div class="info-box">
+                    <div class="box-label">REACCIÓN / AGRESIVIDAD</div>
+                    <div id="dossierDisplay_reaction" class="box-content" style="font-size: 0.82rem; min-height: 45px;">{{ character.reaction|default('Ataca inmediatamente.') }}</div>
+                </div>
+            </div>
+
+            <div class="info-box" id="dossierBox_creature_skills" style="{% if not character.creature_skills %}display: none;{% endif %}">
+                <div class="box-label" style="color: #ff3366;">HABILIDADES DE CRIATURA</div>
+                <div id="dossierDisplay_creature_skills" class="box-content" style="font-size: 0.9rem;">{{ character.creature_skills|default('') }}</div>
+            </div>
+
+            <div class="info-box" id="dossierBox_creature_attacks" style="{% if not character.creature_attacks %}display: none;{% endif %}">
+                <div class="box-label" style="color: #ff3366;">ATAQUES Y RASGOS ESPECIALES</div>
+                <div id="dossierDisplay_creature_attacks" class="box-content" style="font-size: 0.85rem; white-space: pre-wrap; font-family: var(--font-mono); line-height: 1.5;">{{ character.creature_attacks|default('') }}</div>
+            </div>
+
+            <!-- TABLA DE ATAQUES / ACCIONES ALEATORIAS D6 (XENOMORFO) -->
+            <div class="info-box" style="border-color: rgba(255, 51, 102, 0.5);">
+                <div class="box-label" style="background: rgba(255, 51, 102, 0.25); color: #ff3366; display: flex; justify-content: space-between; align-items: center; padding: 6px 12px;">
+                    <span style="font-size: 0.8rem; font-weight: bold; letter-spacing: 1px;">⚔️ TABLA DE ATAQUES Y ACCIONES ALEATORIAS (ALIEN RPG)</span>
+                    <button type="button" onclick="rollAction()" class="action-btn" style="background: #ff3366; color: #000; border: none; padding: 3px 12px; font-size: 0.75rem; font-family: var(--font-mono); font-weight: bold; cursor: pointer; border-radius: 3px;">🎲 ROLL D6</button>
+                </div>
+                <div class="box-content" style="padding: 0;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem;" id="action-table">
+                        <thead>
+                            <tr style="border-bottom: 1px solid var(--border-color); background: rgba(0,0,0,0.6);">
+                                <th style="padding: 8px 12px; text-align: center; width: 65px; color: var(--text-secondary);">DADO</th>
+                                <th style="padding: 8px 12px; text-align: left; color: var(--text-secondary);">ACCIÓN / EFECTO TÁCTICO</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for action in character.action_table %}
+                            <tr class="action-row" data-roll="{{ action.result }}" style="border-bottom: 1px solid rgba(255,255,255,0.08); transition: background-color 0.2s;">
+                                <td style="padding: 9px 12px; text-align: center; font-weight: bold; font-size: 1rem; color: #ff3366; font-family: var(--font-mono);">
+                                    [ {{ action.result }} ]
+                                </td>
+                                <td style="padding: 9px 12px; line-height: 1.4;">{{ action.action }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="2" style="padding: 15px; text-align: center; color: var(--text-secondary);">NO HAY ACCIONES REGISTRADAS EN LA TABLA</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {% elif not is_creature and (is_gm or is_own_character) %}
+            <!-- INFORMACIÓN ESPECÍFICA DE HUMANO / TRIPULACIÓN / PJ (DIRECTOR O PROPIETARIO) -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="info-box">
+                    <div class="box-label">APPEARANCE & PERSONALITY</div>
+                    <div id="dossierDisplay_personality" class="box-content" style="font-size: 0.82rem; min-height: 55px; line-height: 1.4;">{{ character.personality|default('Sin observaciones registradas.') }}</div>
+                </div>
+                <div class="info-box">
+                    <div class="box-label">REACTION / ATTITUDE</div>
+                    <div id="dossierDisplay_reaction" class="box-content" style="font-size: 0.82rem; min-height: 55px; line-height: 1.4;">{{ character.reaction|default('Neutral.') }}</div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="info-box">
+                    <div class="box-label">BUDDY (CAMARADA)</div>
+                    <div id="dossierDisplay_buddy" class="box-content" style="font-size: 0.82rem; display: flex; justify-content: space-between; align-items: center;">
+                        <span>{{ character.buddy|default('Ninguno asignado', true) }}</span>
+                        {% if buddy_char %}
+                        <a href="{{ url_for('character.character', char_id=buddy_char.id) }}" class="action-btn" style="font-size: 0.65rem; padding: 2px 6px; text-decoration: none;" title="Abrir expediente de {{ buddy_char.name }}">🔗 EXPEDIENTE</a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="info-box">
+                    <div class="box-label">RIVAL (RIVAL)</div>
+                    <div id="dossierDisplay_rival" class="box-content" style="font-size: 0.82rem; display: flex; justify-content: space-between; align-items: center;">
+                        <span>{{ character.rival|default('Ninguno conocido', true) }}</span>
+                        {% if rival_char %}
+                        <a href="{{ url_for('character.character', char_id=rival_char.id) }}" class="action-btn" style="font-size: 0.65rem; padding: 2px 6px; text-decoration: none; border-color: var(--accent-red); color: var(--accent-red);" title="Abrir expediente de {{ rival_char.name }}">🔗 EXPEDIENTE</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <div class="box-label">BACKGROUND / DOSSIER PÚBLICO</div>
+                <div id="dossierDisplay_public_info" class="box-content" style="font-size: 0.82rem; line-height: 1.5; white-space: pre-wrap;">{{ character.public_info|default('No existen antecedentes disciplinarios en el servidor colonial de Weyland-Yutani.') }}</div>
+            </div>
+
+            <!-- EQUIPO / INVENTARIO RÁPIDO EN CHIPS -->
+            <div class="info-box">
+                <div class="box-label">EQUIPMENT & GEAR (CLIC PARA INSPECCIONAR TARJETA)</div>
+                <div class="box-content" style="display: flex; flex-wrap: wrap; gap: 8px; padding: 10px;">
+                    {% set inventory_items = character.inventory.split('\n') if character.inventory else [] %}
+                    {% set has_items = false %}
+                    {% for item in inventory_items %}
+                        {% set clean_item = item.strip(' -*•') %}
+                        {% if clean_item %}
+                            {% set has_items = true %}
+                            <div class="equip-chip" onclick="openEquipModal('{{ clean_item|replace("'", "\\'") }}')">
+                                ⚙️ {{ clean_item }}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                    {% if not has_items %}
+                        <span style="color: var(--text-secondary); font-size: 0.78rem;">SIN EQUIPO REGISTRADO EN EL INVENTARIO GENERAL</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% else %}
+            <!-- VISTA RESTRINGIDA PARA JUGADORES // CONTACTOS CONOCIDOS (SÓLO APARIENCIA Y ANTECEDENTES PÚBLICOS) -->
+            <div class="info-box">
+                <div class="box-label">APPEARANCE & PERSONALITY</div>
+                <div id="dossierDisplay_personality" class="box-content" style="font-size: 0.82rem; min-height: 45px; line-height: 1.4;">{{ character.personality|default('Sin observaciones registradas.') }}</div>
+            </div>
+
+            <div class="info-box">
+                <div class="box-label">BACKGROUND / DOSSIER PÚBLICO</div>
+                <div id="dossierDisplay_public_info" class="box-content" style="font-size: 0.82rem; line-height: 1.5; white-space: pre-wrap;">{{ character.public_info|default('No existen antecedentes disciplinarios en el servidor colonial de Weyland-Yutani.') }}</div>
+            </div>
+            {% endif %}
+
+            <!-- SECCIÓN DE NOTAS DE CAMPO // OBSERVACIONES PERSONALES DEL OPERATIVO -->
+            {% if current_user %}
+            <div class="info-box" style="border-color: #00e5ff; background: rgba(0, 20, 25, 0.45); margin-top: 4px;">
+                <div class="box-label" style="background: rgba(0, 229, 255, 0.18); color: #00e5ff; display: flex; justify-content: space-between; align-items: center; padding: 6px 12px;">
+                    <span style="letter-spacing: 1px;">📝 NOTAS DE CAMPO // OBSERVACIONES DEL OPERATIVO ({{ current_user.display_name or current_user.username }})</span>
+                    <span id="playerNotesFeedback_{{ character.id }}" style="font-size: 0.72rem; font-family: var(--font-mono); color: var(--accent-green-bright); font-weight: bold;"></span>
+                </div>
+                <div class="box-content" style="padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;">
+                    <textarea id="player_notes_input_{{ character.id }}" rows="3" placeholder="Añade aquí tus notas personales sobre este contacto o personaje (pistas, sospechas, acuerdos)..." style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.6); border: 1px solid rgba(0, 229, 255, 0.3); color: #fff; font-family: var(--font-mono); font-size: 0.82rem; padding: 8px; border-radius: 3px; outline: none; resize: vertical; line-height: 1.4;">{{ user_field_notes }}</textarea>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 0.7rem; color: var(--text-secondary); font-family: var(--font-mono);">
+                            🔒 Notas privadas de tu usuario. Visibles únicamente para ti.
+                        </span>
+                        <button type="button" onclick="submitPlayerNotes('{{ character.id }}')" style="background: rgba(0, 229, 255, 0.2); border: 1px solid #00e5ff; color: #00e5ff; padding: 5px 14px; font-size: 0.78rem; font-family: var(--font-mono); font-weight: bold; cursor: pointer; border-radius: 3px; transition: all 0.2s;">
+                            💾 GUARDAR NOTAS
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- GALERÍA FOTOGRÁFICA (SI EXISTE) -->
+            {% if character.gallery_images and character.gallery_images|length > 0 %}
+            <div class="info-box">
+                <div class="box-label">PHOTO ARCHIVE / AVISTAMIENTOS</div>
+                <div class="box-content" style="display: flex; gap: 10px; overflow-x: auto; padding: 10px;">
+                    {% for img in character.gallery_images %}
+                    <img src="{{ img }}" onclick="showFullImg('{{ img }}')" style="height: 100px; border: 1px solid var(--border-color); cursor: pointer; object-fit: cover; border-radius: 3px;" alt="Registro fotográfico">
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- CONTROL DE VISIBILIDAD DE INTELIGENCIA PARA EL GM (TICKS DE PERSONAJES JUGADORES) -->
+            {% if is_gm and not character.is_pc and character.type != 'pc' and '(PJ)' not in character.role|default('') %}
+            <div class="info-box" style="border-color: #00e5ff; background: rgba(0, 20, 30, 0.7); margin-bottom: 12px;">
+                <div class="box-label" style="background: rgba(0, 229, 255, 0.2); color: #00e5ff; display: flex; justify-content: space-between; align-items: center;">
+                    <span>👁️ COMPARTIMENTACIÓN // PJs CON ACCESO A ESTE DOSSIER</span>
+                    <span id="knownFeedback_{{ character.id }}" style="font-size: 0.72rem; font-family: var(--font-mono); color: var(--accent-green-bright); font-weight: bold;"></span>
+                </div>
+                <div class="box-content" style="padding: 10px 14px;">
+                    <!-- TICK RÁPIDO: SELECCIONAR TODOS -->
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed rgba(0, 229, 255, 0.3);">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--accent-green-bright); font-family: var(--font-mono); font-weight: bold; font-size: 0.8rem;">
+                            <input type="checkbox" id="check_known_all_{{ character.id }}" onchange="handleKnownAllToggle('{{ character.id }}', this.checked)" {% if character.known_to_all %}checked{% endif %} style="accent-color: var(--accent-green-bright); cursor: pointer;">
+                            <span>★ SELECCIONAR TODOS (DESBLOQUEADO PARA TODA LA TRIPULACIÓN)</span>
+                        </label>
+                        <span style="font-size: 0.68rem; color: var(--text-secondary); font-family: var(--font-mono);">ACCESO GLOBAL</span>
+                    </div>
+
+                    <!-- TICKS INDIVIDUALES POR PERSONAJE JUGADOR (PJ) -->
+                    {% set pcs = player_characters|default(get_player_characters()) %}
+                    {% if pcs and pcs|length > 0 %}
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;" id="playersKnownContainer_{{ character.id }}">
+                        {% for pc in pcs %}
+                        {% set is_pc_known = character.known_to_all or (character.known_by and (pc.id|string in character.known_by|map('string')|list or (pc.assigned_user and (pc.assigned_user.id in character.known_by or pc.assigned_user.username|lower in character.known_by)))) %}
+                        <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-family: var(--font-mono); font-size: 0.78rem; background: rgba(0,0,0,0.5); padding: 5px 10px; border: 1px solid rgba(0, 229, 255, 0.25); border-radius: 3px; color: {% if is_pc_known %}#00e5ff{% else %}var(--text-secondary){% endif %};" id="label_player_{{ character.id }}_{{ pc.id }}">
+                            <input type="checkbox" class="player-known-checkbox-{{ character.id }}" value="{{ pc.id }}" onchange="handlePlayerKnownChange('{{ character.id }}')" {% if is_pc_known %}checked{% endif %} style="accent-color: #00e5ff; cursor: pointer;">
+                            <img src="{{ pc.portrait|default('/static/img/default_avatar.png') }}" style="width: 22px; height: 22px; border-radius: 2px; object-fit: cover;" alt="{{ pc.name }}">
+                            <span style="font-weight: bold;">🪖 {{ pc.name }}</span>
+                            {% if pc.assigned_user %}
+                            <span style="font-size: 0.65rem; color: var(--accent-green-bright); margin-left: 2px;">({{ pc.assigned_user.display_name or pc.assigned_user.username }})</span>
+                            {% endif %}
+                        </label>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div style="font-size: 0.75rem; color: var(--text-secondary); font-family: var(--font-mono);">
+                        No hay Personajes Jugadores (PJs) registrados en la tripulación.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- SECCIÓN CONFIDENCIAL DEL DIRECTOR DE JUEGO (GM) -->
+            {% if is_gm %}
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="info-box" style="border-color: rgba(69, 183, 102, 0.4);">
+                    <div class="box-label" style="background: rgba(69, 183, 102, 0.25); display: flex; justify-content: space-between; align-items: center;">
+                        <span>GM SITREP / NOTAS PRIVADAS</span>
+                        <button type="button" onclick="toggleSpoiler('gm_notes_content')" style="background: transparent; color: var(--accent-green-bright); border: 1px solid var(--border-color); padding: 1px 6px; font-size: 0.65rem; cursor: pointer; font-family: var(--font-mono); border-radius: 2px;">[ REVELAR ]</button>
+                    </div>
+                    <div id="gm_notes_content" class="box-content text-secondary" style="font-size: 0.8rem; white-space: pre-wrap; line-height: 1.5; min-height: 50px; filter: blur(5px); transition: filter 0.3s; user-select: none;">{{ character.gm_info|default('Sin notas privadas registradas.') }}</div>
+                </div>
+                <div class="info-box" style="border-color: rgba(211, 47, 47, 0.4);">
+                    <div class="box-label" style="background: rgba(211, 47, 47, 0.25); color: var(--accent-red); border-bottom-color: var(--accent-red); display: flex; justify-content: space-between; align-items: center;">
+                        <span>SECRETS & CORPORATE DIRECTIVES</span>
+                        <button type="button" onclick="toggleSpoiler('gm_secrets_content')" style="background: transparent; color: var(--accent-red); border: 1px solid var(--accent-red); padding: 1px 6px; font-size: 0.65rem; cursor: pointer; font-family: var(--font-mono); border-radius: 2px;">[ REVELAR ]</button>
+                    </div>
+                    <div id="gm_secrets_content" class="box-content text-secondary" style="font-size: 0.8rem; white-space: pre-wrap; line-height: 1.5; min-height: 50px; filter: blur(5px); transition: filter 0.3s; user-select: none;">{{ character.secrets|default('Sin secretos confidenciales clasificados.') }}</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- ==========================================
+             2.2 MODO EDICIÓN EN CONTEXTO (IN-PLACE EDITOR)
+             ========================================== -->
+        {% if can_edit_character(character.id) %}
+        <div id="dossierEditMode" style="display: none; flex-direction: column; gap: 14px; background: rgba(5, 15, 8, 0.95); border: 1px solid #00e5ff; padding: 18px; border-radius: 4px; box-shadow: 0 0 20px rgba(0, 229, 255, 0.15);">
+            <!-- Barra Superior de Acciones de Edición -->
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #00e5ff; padding-bottom: 10px; margin-bottom: 5px; flex-wrap: wrap; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 1.1rem; color: #00e5ff;">✏️</span>
+                    <span style="font-family: var(--font-mono); font-weight: bold; font-size: 0.9rem; color: #00e5ff; letter-spacing: 1px;">MODO EDICIÓN DIRECTA // REGISTRO #{{ character.id }}</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span id="dossierEditStatusTop" style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--accent-green-bright);"></span>
+                    <button type="button" class="btn-cancel-dossier" onclick="cancelDossierEdit()">✕ CANCELAR</button>
+                    <button type="button" class="btn-save-dossier" onclick="saveDossierEdit('{{ character.id }}')">💾 GUARDAR CAMBIOS</button>
+                </div>
+            </div>
+
+            <!-- Fila 1: Identificación y Ubicación -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+                <div class="dossier-edit-field">
+                    <label class="dossier-edit-label">NOMBRE DEL SUJETO</label>
+                    <input type="text" class="dossier-edit-input" id="edit_name" value="{{ character.name|replace('"', '&quot;') }}" required>
+                </div>
+                <div class="dossier-edit-field">
+                    <label class="dossier-edit-label">ROL / RANGO / OCUPACIÓN</label>
+                    <input type="text" class="dossier-edit-input" id="edit_role" value="{{ character.role|default('')|replace('"', '&quot;') }}">
+                </div>
+                <div class="dossier-edit-field">
+                    <label class="dossier-edit-label">FACCIÓN</label>
+                    <input type="text" class="dossier-edit-input" id="edit_faction" value="{{ character.faction|default('')|replace('"', '&quot;') }}">
+                </div>
+                <div class="dossier-edit-field">
+                    <label class="dossier-edit-label">SECTOR / UBICACIÓN</label>
+                    <select class="dossier-edit-input" id="edit_location">
+                        <option value="">-- SIN ASIGNAR --</option>
+                        {% set current_loc = character.location|default('')|trim|upper %}
+                        {% for loc in locations %}
+                            <option value="{{ loc.name }}" {% if current_loc == loc.name|trim|upper %}selected{% endif %}>{{ loc.name|upper }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="dossier-edit-field">
+                    <label class="dossier-edit-label">ESTADO OPERATIVO</label>
+                    <select class="dossier-edit-input" id="edit_status">
+                        <option value="ACTIVO" {% if character.status == 'ACTIVO' %}selected{% endif %}>🟢 ACTIVO</option>
+                        <option value="HERIDO" {% if character.status == 'HERIDO' %}selected{% endif %}>🟠 HERIDO</option>
+                        <option value="INCAPACITADO" {% if character.status == 'INCAPACITADO' %}selected{% endif %}>🟣 INCAPACITADO</option>
+                        <option value="DESAPARECIDO" {% if character.status == 'DESAPARECIDO' %}selected{% endif %}>🔵 DESAPARECIDO</option>
+                        <option value="MUERTO" {% if character.status == 'MUERTO' %}selected{% endif %}>🔴 MUERTO</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Fila 2: Actualización de Retrato / Imagen -->
+            <div class="info-box" style="padding: 10px 14px; border-color: rgba(0, 229, 255, 0.4); background: rgba(0,0,0,0.4);">
+                <label class="dossier-edit-label">RETRATO / ARCHIVO FOTOGRÁFICO</label>
+                <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+                    <img id="edit_portrait_preview" src="{{ character.portrait if character.portrait else '' }}" style="width: 55px; height: 55px; object-fit: cover; border: 1px solid var(--border-color); border-radius: 3px; display: {% if character.portrait %}block{% else %}none{% endif %};">
+                    <input type="hidden" id="edit_portrait" value="{{ character.portrait if character.portrait else '' }}">
+                    <input type="file" id="edit_portrait_file" accept="image/*" style="display: none;" onchange="handlePortraitFileSelect(this)">
+                    
+                    <button type="button" onclick="document.getElementById('edit_portrait_file').click()" class="action-btn" style="background: rgba(0, 229, 255, 0.15); border: 1px solid #00e5ff; color: #00e5ff; padding: 5px 12px; font-size: 0.75rem; font-family: var(--font-mono); border-radius: 3px; cursor: pointer;">
+                        📁 SUBIR ARCHIVO
+                    </button>
+                    
+                    <div id="edit_paste_zone" tabindex="0" onclick="this.focus()" style="flex: 1; min-width: 200px; padding: 6px 12px; border: 1px dashed rgba(0, 229, 255, 0.6); border-radius: 3px; font-size: 0.72rem; color: #00e5ff; cursor: pointer; text-align: center; background: rgba(0, 229, 255, 0.04); font-family: var(--font-mono);">
+                        📋 HAZ CLIC AQUÍ Y PULSA CTRL+V PARA PEGAR IMAGEN DESDE EL PORTAPAPELES
+                    </div>
+                </div>
+            </div>
+
+            {% if is_creature %}
+            <!-- Campos específicos de Criatura en Modo Edición -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                <div class="dossier-edit-field">
+                    <label class="dossier-edit-label" style="color: #ff3366;">VITALIDAD (VTL)</label>
+                    <input type="text" class="dossier-edit-input" id="edit_vitality" value="{{ character.vitality|default('') }}" placeholder="8">
+                </div>
+                <div class="dossier-edit-field">
+                    <label class="dossier-edit-label" style="color: #ff3366;">VELOCIDAD (SPD)</label>
+                    <input type="text" class="dossier-edit-input" id="edit_speed" value="{{ character.speed|default('') }}" placeholder="2">
+                </div>
+                <div class="dossier-edit-field">
+                    <label class="dossier-edit-label" style="color: #ff3366;">ARMADURA (ARM)</label>
+                    <input type="text" class="dossier-edit-input" id="edit_armor" value="{{ character.armor|default('') }}" placeholder="6">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="dossier-edit-field">
+                    <label class="dossier-edit-label">COMPORTAMIENTO / NATURALEZA</label>
+                    <textarea class="dossier-edit-input" id="edit_personality" rows="3">{{ character.personality|default('') }}</textarea>
+                </div>
+                <div class="dossier-edit-field">
+                    <label class="dossier-edit-label">REACCIÓN / AGRESIVIDAD</label>
+                    <textarea class="dossier-edit-input" id="edit_reaction" rows="3">{{ character.reaction|default('') }}</textarea>
+                </div>
+            </div>
+
+            <div class="dossier-edit-field">
+                <label class="dossier-edit-label" style="color: #ff3366;">HABILIDADES DE CRIATURA</label>
+                <textarea class="dossier-edit-input" id="edit_creature_skills" rows="2" placeholder="Movilidad 8, Observación 6">{{ character.creature_skills|default('') }}</textarea>
+            </div>
+
+            <div class="dossier-edit-field">
+                <label class="dossier-edit-label" style="color: #ff3366;">ATAQUES Y RASGOS ESPECIALES</label>
+                <textarea class="dossier-edit-input" id="edit_creature_attacks" rows="4" placeholder="Salpicadura de Ácido, Ataques D6...">{{ character.creature_attacks|default('') }}</textarea>
+            </div>
+
+            {% else %}
+            <!-- Campos específicos de Humano / PC / NPC en Modo Edición -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="dossier-edit-field">
+                    <label class="dossier-edit-label">APPEARANCE & PERSONALITY</label>
+                    <textarea class="dossier-edit-input" id="edit_personality" rows="3">{{ character.personality|default('') }}</textarea>
+                </div>
+                <div class="dossier-edit-field">
+                    <label class="dossier-edit-label">REACTION / ATTITUDE</label>
+                    <textarea class="dossier-edit-input" id="edit_reaction" rows="3">{{ character.reaction|default('') }}</textarea>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="dossier-edit-field">
+                    <label class="dossier-edit-label">BUDDY (CAMARADA)</label>
+                    <input type="text" class="dossier-edit-input" id="edit_buddy" list="crewCharactersList" value="{{ character.buddy|default('')|replace('"', '&quot;') }}" placeholder="Seleccionar personaje...">
+                </div>
+                <div class="dossier-edit-field">
+                    <label class="dossier-edit-label">RIVAL (RIVAL)</label>
+                    <input type="text" class="dossier-edit-input" id="edit_rival" list="crewCharactersList" value="{{ character.rival|default('')|replace('"', '&quot;') }}" placeholder="Seleccionar personaje...">
+                </div>
+            </div>
+            <datalist id="crewCharactersList">
+                {% for c_opt in all_characters|default([]) %}
+                {% if c_opt.id != character.id %}
+                <option value="{{ c_opt.name }}">
+                {% endif %}
+                {% endfor %}
+            </datalist>
+            {% endif %}
+
+            <div class="dossier-edit-field">
+                <label class="dossier-edit-label">BACKGROUND / DOSSIER PÚBLICO</label>
+                <textarea class="dossier-edit-input" id="edit_public_info" rows="4">{{ character.public_info|default('') }}</textarea>
+            </div>
+
+            {% if is_gm %}
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="dossier-edit-field">
+                    <label class="dossier-edit-label" style="color: var(--accent-green-bright);">GM SITREP / NOTAS PRIVADAS</label>
+                    <textarea class="dossier-edit-input" id="edit_gm_info" rows="4" style="border-color: rgba(69, 183, 102, 0.4);">{{ character.gm_info|default('') }}</textarea>
+                </div>
+                <div class="dossier-edit-field">
+                    <label class="dossier-edit-label" style="color: var(--accent-red);">SECRETS & CORPORATE DIRECTIVES</label>
+                    <textarea class="dossier-edit-input" id="edit_secrets" rows="4" style="border-color: rgba(255, 51, 102, 0.4);">{{ character.secrets|default('') }}</textarea>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Barra Inferior de Acciones de Edición -->
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(0, 229, 255, 0.3); padding-top: 12px; margin-top: 5px; flex-wrap: wrap; gap: 10px;">
+                <span id="editDossierFeedback" style="font-size: 0.78rem; font-family: var(--font-mono); color: var(--accent-green-bright);"></span>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <button type="button" class="btn-cancel-dossier" onclick="cancelDossierEdit()">✕ CANCELAR</button>
+                    <button type="button" class="btn-save-dossier" onclick="saveDossierEdit('{{ character.id }}')">💾 GUARDAR CAMBIOS</button>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+</div><!-- /tabPane_dossier -->
+
+<!-- ==============================================================
+     PANEL 2: FICHA TÁCTICA ALIEN RPG / COMBATE
+     ============================================================== -->
+{% if can_view_tactical %}
+<div id="tabPane_tactical" style="display: {% if is_pc %}block{% else %}none{% endif %}; margin-bottom: 30px;">
+    {% if is_creature %}
+        <!-- PERFIL TÁCTICO EXTENDIDO DE CRIATURA -->
+        <div class="card" style="border-color: rgba(255, 51, 102, 0.5); background: #07090c; padding: 20px;">
+            <h3 style="color: #ff3366; font-family: var(--font-mono); margin-top: 0; display: flex; align-items: center; gap: 8px;">
+                <span>☣️</span> DIRECTIVAS TÁCTICAS DE COMBATE // ALIEN RPG XENOMORPH
+            </h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.5;">
+                <div style="background: rgba(255, 51, 102, 0.06); border-left: 3px solid #ff3366; padding: 12px;">
+                    <strong style="color: #ff3366; display: block; margin-bottom: 6px;">🩸 SANGRE ÁCIDA (ACID SPLASH)</strong>
+                    <span>Al sufrir daño perforante o por explosivos, la sangre ácida salpica a todos los combatientes en rango CERCANO (Engaged). Realiza tirada de daño ácido igual a la herida recibida.</span>
+                </div>
+                <div style="background: rgba(255, 51, 102, 0.06); border-left: 3px solid #ff3366; padding: 12px;">
+                    <strong style="color: #ff3366; display: block; margin-bottom: 6px;">😱 TERROR PSICOLÓGICO Y PÁNICO</strong>
+                    <span>La presencia directa o un ataque repentino de esta entidad obliga a todos los testigos a realizar un <strong>Chequeo de Pánico</strong> inmediato (1D6 + Estrés actual).</span>
+                </div>
+                <div style="background: rgba(255, 51, 102, 0.06); border-left: 3px solid #ff3366; padding: 12px;">
+                    <strong style="color: #ff3366; display: block; margin-bottom: 6px;">⚡ ACCIONES MÚLTIPLES POR ASALTO</strong>
+                    <span>Por su velocidad ({{ character.speed|default('2') }}), este xenomorfo roba {{ character.speed|default('2') }} cartas de iniciativa por asalto y actúa en cada una de ellas.</span>
+                </div>
+                <div style="background: rgba(255, 51, 102, 0.06); border-left: 3px solid #ff3366; padding: 12px;">
+                    <strong style="color: #ff3366; display: block; margin-bottom: 6px;">🛡️ BLINDAJE EXORREQUELÉTICO</strong>
+                    <span>Armadura natural: <strong>{{ character.armor|default('0') }}</strong> dados de protección contra daño físico no penetrante.</span>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <!-- FICHA TÁCTICA ALIEN RPG (HABILIDADES, TALENTOS, CONSUMIBLES, ARMAS) -->
+        {% include 'partials/character_sheet_pc.html' %}
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- ==============================================================
+     MODALES Y UTILIDADES
+     ============================================================== -->
+<!-- Modal for Equipment Card -->
+<div id="equipModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center; backdrop-filter: blur(4px);">
+    <div style="position: relative; max-width: 90%;">
+        <button onclick="document.getElementById('equipModal').style.display='none'" style="position: absolute; top: -12px; right: -12px; z-index: 1001; background: #d32f2f; color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-weight: bold;">✕</button>
+        
+        <div class="equip-card" style="width: 400px; max-width: 100%; background: #080a08; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; position: relative; font-family: var(--font-mono); color: var(--text-primary); box-shadow: 0 10px 30px rgba(0,0,0,0.8); padding: 20px 25px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border-color); padding-bottom: 5px; margin-bottom: 15px;">
+                <div style="font-weight: 900; font-size: 1.4rem; letter-spacing: -1px; color: var(--accent-green-bright);">W-Y</div>
+                <div style="font-size: 0.65rem; font-weight: bold; color: var(--text-secondary); letter-spacing: 1px;">EQUIPMENT DOSSIER CARD</div>
+            </div>
+
+            <div style="background: #000; border: 1px solid var(--border-color); height: 170px; margin-bottom: 15px; display: flex; justify-content: center; align-items: center; position: relative; cursor: pointer; border-radius: 4px;">
+                <img id="modalImg" src="" onclick="showFullImg(this.getAttribute('data-full'))" style="max-width: 90%; max-height: 90%; object-fit: contain; position: relative; z-index: 1;">
+                <span id="modalNoImg" style="display: none; color: var(--text-secondary); font-weight: bold; font-size: 0.8rem;">[ NO IMAGE AVAILABLE ]</span>
+            </div>
+
+            <div style="text-align: center; margin-bottom: 15px;">
+                <h3 id="modalName" style="margin: 0; font-size: 1.25rem; font-weight: 900; color: var(--accent-green-bright);">NAME</h3>
+                <div id="modalDesc" style="font-size: 0.75rem; margin-top: 5px; line-height: 1.3; text-align: justify; text-align-last: center; color: var(--text-secondary);"></div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; text-align: center; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                <div style="flex: 1;">
+                    <div style="font-size: 0.7rem; font-weight: bold; margin-bottom: 3px; color: var(--text-secondary);">BONUS</div>
+                    <div id="modalBonus" style="background: rgba(45, 115, 67, 0.1); border: 1px solid var(--border-color); display: inline-block; padding: 4px 12px; font-weight: bold; font-size: 1.1rem; color: var(--accent-green-bright); border-radius: 3px; min-width: 36px;">-</div>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 0.7rem; font-weight: bold; margin-bottom: 3px; color: var(--text-secondary);">DAÑO</div>
+                    <div id="modalDamage" style="background: rgba(45, 115, 67, 0.1); border: 1px solid var(--border-color); display: inline-block; padding: 4px 12px; font-weight: bold; font-size: 1.1rem; color: var(--accent-green-bright); border-radius: 3px; min-width: 36px;">-</div>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 0.7rem; font-weight: bold; margin-bottom: 3px; color: var(--text-secondary);">ALCANCE</div>
+                    <div id="modalRange" style="background: rgba(45, 115, 67, 0.1); border: 1px solid var(--border-color); display: inline-block; padding: 4px 12px; font-weight: bold; font-size: 1.1rem; color: var(--accent-green-bright); border-radius: 3px; min-width: 36px;">-</div>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                <div style="display: flex; gap: 12px; text-align: center;">
+                    <div>
+                        <div style="font-size: 0.65rem; font-weight: bold; margin-bottom: 2px; color: var(--text-secondary);">PESO</div>
+                        <div id="modalWeight" style="background: rgba(0,0,0,0.5); border: 1px solid var(--border-color); font-weight: bold; font-size: 0.85rem; color: var(--accent-green-bright); padding: 2px 10px; border-radius: 2px;">-</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.65rem; font-weight: bold; margin-bottom: 2px; color: var(--text-secondary);">COSTE</div>
+                        <div id="modalCost" style="background: rgba(0,0,0,0.5); border: 1px solid var(--border-color); font-weight: bold; font-size: 0.85rem; color: var(--accent-green-bright); padding: 2px 10px; border-radius: 2px;">-</div>
+                    </div>
+                </div>
+                
+                <div id="modalTags" style="display: flex; flex-direction: column; gap: 3px; align-items: flex-end;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Full Image -->
+<div id="fullImgModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 10000; justify-content: center; align-items: center; cursor: pointer;" onclick="document.getElementById('fullImgModal').style.display='none'">
+    <button onclick="document.getElementById('fullImgModal').style.display='none'" style="position: absolute; top: 20px; right: 20px; background: transparent; color: white; border: 2px solid white; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; font-weight: bold; font-size: 1.2rem;">✕</button>
+    <img id="fullImg" src="" style="max-width: 90%; max-height: 90%; object-fit: contain; border: 2px solid var(--border-color); border-radius: 4px;">
+</div>
+
+<script>
+window.currentCharId = '{{ character.id }}';
+window.characterData = {{ character|tojson }};
+window.allObjects = {{ objects_json|safe if objects_json else '[]' }};
+var allObjects = window.allObjects;
+
+/* NAVEGACIÓN POR PESTAÑAS W-Y (DOSSIER VS FICHA TÁCTICA) */
+window.switchSheetTab = function(tabName) {
+    const paneDossier = document.getElementById('tabPane_dossier');
+    const paneTactical = document.getElementById('tabPane_tactical');
+    const btnDossier = document.getElementById('tabBtn_dossier');
+    const btnTactical = document.getElementById('tabBtn_tactical');
+    const ind = document.getElementById('activeTabIndicator');
+    const dot = document.getElementById('activeTabDot');
+
+    if (!paneDossier || !paneTactical) return;
+
+    if (tabName === 'tactical') {
+        paneDossier.style.display = 'none';
+        paneTactical.style.display = 'block';
+        if (btnDossier) btnDossier.classList.remove('active-tab');
+        if (btnTactical) btnTactical.classList.add('active-tab');
+        if (ind) {
+            ind.textContent = 'FICHA TÁCTICA ALIEN RPG';
+            ind.style.color = '#00e5ff';
+        }
+        if (dot) {
+            dot.style.background = '#00e5ff';
+            dot.style.boxShadow = '0 0 6px #00e5ff';
+        }
+        if (window.initPcSheet) {
+            window.initPcSheet();
+        }
+    } else {
+        paneDossier.style.display = 'block';
+        paneTactical.style.display = 'none';
+        if (btnDossier) btnDossier.classList.add('active-tab');
+        if (btnTactical) btnTactical.classList.remove('active-tab');
+        if (ind) {
+            ind.textContent = 'DOSSIER CORPORATIVO';
+            ind.style.color = 'var(--accent-green-bright)';
+        }
+        if (dot) {
+            dot.style.background = 'var(--accent-green-bright)';
+            dot.style.boxShadow = '0 0 6px var(--accent-green-bright)';
+        }
+    }
+
+    if (window.SFX && typeof window.SFX.playTab === 'function') {
+        window.SFX.playTab();
+    }
+
+    try {
+        sessionStorage.setItem('char_sheet_tab_' + window.currentCharId, tabName);
+    } catch(e) {}
+};
+
+// Compatibilidad hacia atrás si algún script invoca toggleTacticalAccordion
+window.toggleTacticalAccordion = function() {
+    const paneTactical = document.getElementById('tabPane_tactical');
+    const isTacticalActive = paneTactical && paneTactical.style.display !== 'none';
+    window.switchSheetTab(isTacticalActive ? 'dossier' : 'tactical');
+};
+
+/* FUNCIONES DE LA CARTA MTG RÁPIDA */
+function updateCardLocation(charId, newLoc) {
+    if (window.SFX) SFX.playClick();
+    const locSelect = document.getElementById(`mtg-loc-${charId}`);
+    
+    fetch(`/api/character/${charId}/update_pc_sheet`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ location: newLoc })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            if (locSelect) {
+                locSelect.style.borderColor = 'var(--accent-green-bright)';
+                setTimeout(() => { locSelect.style.borderColor = 'var(--border-color)'; }, 1000);
+            }
+        }
+    })
+    .catch(err => console.error('[MTG Cards] Error updating location:', err));
+}
+
+function updateCardStatus(charId, newStatus) {
+    if (window.SFX) SFX.playClick();
+    const cardEl = document.getElementById(`mtg-card-${charId}`);
+    const statusSelect = document.getElementById(`mtg-status-${charId}`);
+    const badgeStatus = document.getElementById(`mtg-badge-status-${charId}`);
+
+    fetch(`/api/character/${charId}/status`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            if (cardEl) cardEl.setAttribute('data-status', newStatus.toUpperCase());
+            if (statusSelect) statusSelect.value = newStatus;
+            if (badgeStatus) {
+                badgeStatus.textContent = `● ${newStatus.toUpperCase()}`;
+                if (newStatus === 'ACTIVO') badgeStatus.style.color = 'var(--accent-green-bright)';
+                else if (newStatus === 'HERIDO') badgeStatus.style.color = 'var(--accent-amber)';
+                else badgeStatus.style.color = 'var(--accent-red)';
+            }
+        }
+    })
+    .catch(err => console.error('[MTG Cards] Error updating status:', err));
+}
+
+function updateCardHp(charId, delta, maxHp) {
+    if (window.SFX) SFX.playClick();
+    const hpValEl = document.getElementById(`mtg-hp-val-${charId}`);
+    const hpBarEl = document.getElementById(`mtg-hp-bar-${charId}`);
+
+    fetch(`/api/character/${charId}/hp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ delta: delta })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            const newHp = data.current_hp;
+            if (hpValEl) hpValEl.textContent = newHp;
+            if (hpBarEl && maxHp > 0) {
+                const pct = Math.max(0, Math.min(100, (newHp / maxHp) * 100));
+                hpBarEl.style.width = `${pct}%`;
+                hpBarEl.className = 'mtg-hp-bar-fill';
+                if (newHp <= 0) {
+                    hpBarEl.classList.add('danger');
+                } else if (newHp < maxHp) {
+                    hpBarEl.classList.add('warning');
+                }
+            }
+            if (newHp <= 0) {
+                updateCardStatus(charId, 'HERIDO');
+            }
+        }
+    })
+    .catch(err => console.error('[MTG Cards] Error updating HP:', err));
+}
+
+function updateCardStress(charId, delta) {
+    if (window.SFX) SFX.playClick();
+    const stressEl = document.getElementById(`mtg-stress-val-${charId}`);
+    let currentStress = parseInt(stressEl ? stressEl.textContent : '0') || 0;
+    let newStress = Math.max(0, Math.min(10, currentStress + delta));
+
+    fetch(`/api/character/${charId}/update_pc_sheet`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ stress: newStress })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            if (stressEl) stressEl.textContent = newStress;
+        }
+    })
+    .catch(err => console.error('[MTG Cards] Error updating stress:', err));
+}
+
+/* IMAGEN MODAL & SPOILERS */
+function showFullImg(src) {
+    if(src) {
+        document.getElementById('fullImg').src = src;
+        document.getElementById('fullImgModal').style.display = 'flex';
+    }
+}
+
+function toggleSpoiler(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (el.style.filter === 'blur(5px)' || el.style.filter === '') {
+        el.style.filter = 'none';
+        el.style.userSelect = 'auto';
+    } else {
+        el.style.filter = 'blur(5px)';
+        el.style.userSelect = 'none';
+    }
+}
+
+function openEquipModal(itemName) {
+    var obj = allObjects.find(o => o.name.toLowerCase() === itemName.toLowerCase());
+    if (obj) {
+        document.getElementById('modalName').innerText = obj.name.toUpperCase();
+        document.getElementById('modalDesc').innerText = obj.description || '';
+        document.getElementById('modalBonus').innerText = obj.bonus || '-';
+        document.getElementById('modalDamage').innerText = obj.damage || '-';
+        document.getElementById('modalRange').innerText = (obj.range || '-').toUpperCase();
+        document.getElementById('modalWeight').innerText = obj.weight || '-';
+        document.getElementById('modalCost').innerText = obj.cost || '-';
+        
+        if (obj.image) {
+            document.getElementById('modalImg').src = obj.image;
+            document.getElementById('modalImg').setAttribute('data-full', obj.image_full ? obj.image_full : obj.image);
+            document.getElementById('modalImg').style.display = 'block';
+            document.getElementById('modalNoImg').style.display = 'none';
+        } else {
+            document.getElementById('modalImg').style.display = 'none';
+            document.getElementById('modalNoImg').style.display = 'block';
+        }
+        
+        var tagsContainer = document.getElementById('modalTags');
+        tagsContainer.innerHTML = '';
+        if (obj.tags) {
+            var tags = obj.tags.split(',');
+            tags.forEach(t => {
+                var cleanTag = t.trim();
+                if (cleanTag) {
+                    var tagDiv = document.createElement('div');
+                    tagDiv.style.background = 'rgba(214, 154, 46, 0.2)';
+                    tagDiv.style.border = '1px solid var(--accent-amber)';
+                    tagDiv.style.fontWeight = 'bold';
+                    tagDiv.style.fontSize = '0.65rem';
+                    tagDiv.style.color = 'var(--accent-amber)';
+                    tagDiv.style.padding = '2px 8px';
+                    tagDiv.style.borderRadius = '3px';
+                    tagDiv.style.textTransform = 'uppercase';
+                    tagDiv.innerText = cleanTag;
+                    tagsContainer.appendChild(tagDiv);
+                }
+            });
+        }
+        
+        document.getElementById('equipModal').style.display = 'flex';
+    } else {
+        alert("Object '" + itemName + "' not found in the Database.");
+    }
+}
+
+/* TIRADA DE ACCIÓN ALEATORIA PARA CRIATURAS (D6) */
+function rollAction() {
+    if (window.SFX) SFX.playCreature();
+
+    document.querySelectorAll('.action-row').forEach(row => {
+        row.style.background = 'transparent';
+    });
+    
+    var result = Math.floor(Math.random() * 6) + 1;
+    var rows = Array.from(document.querySelectorAll('.action-row'));
+    var matchedRow = rows.find(r => r.getAttribute('data-roll') == result);
+    
+    if (matchedRow) {
+        matchedRow.style.background = 'rgba(255, 51, 102, 0.35)';
+        matchedRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    
+    setTimeout(() => {
+        alert('TIRADA DE ACCIÓN XENO: DADO [ ' + result + ' ]' + (matchedRow ? '\n\n' + matchedRow.cells[1].innerText : '\n\nSin acción definida para este valor.'));
+    }, 120);
+}
+
+/* ==============================================================
+   FUNCIONES DE EDICIÓN EN CONTEXTO DEL DOSSIER (OPCIÓN A)
+   ============================================================== */
+function toggleDossierEdit() {
+    if (window.SFX) SFX.playClick();
+    const viewEl = document.getElementById('dossierViewMode');
+    const editEl = document.getElementById('dossierEditMode');
+    const btn = document.getElementById('btnToggleDossierEdit');
+    if (!viewEl || !editEl) return;
+    
+    viewEl.style.display = 'none';
+    editEl.style.display = 'flex';
+    if (btn) btn.style.display = 'none';
+    editEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    setupPortraitPasteListener();
+}
+
+function cancelDossierEdit() {
+    if (window.SFX) SFX.playClick();
+    const viewEl = document.getElementById('dossierViewMode');
+    const editEl = document.getElementById('dossierEditMode');
+    const btn = document.getElementById('btnToggleDossierEdit');
+    if (!viewEl || !editEl) return;
+    
+    editEl.style.display = 'none';
+    viewEl.style.display = 'flex';
+    if (btn) btn.style.display = 'inline-flex';
+}
+
+function handlePortraitFileSelect(input) {
+    if (input.files && input.files[0]) {
+        const file = input.files[0];
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const b64 = e.target.result;
+            const pInput = document.getElementById('edit_portrait');
+            const pPrev = document.getElementById('edit_portrait_preview');
+            if (pInput) pInput.value = b64;
+            if (pPrev) {
+                pPrev.src = b64;
+                pPrev.style.display = 'block';
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function setupPortraitPasteListener() {
+    const pasteZone = document.getElementById('edit_paste_zone');
+    if (pasteZone && !pasteZone._hasListener) {
+        pasteZone._hasListener = true;
+        pasteZone.addEventListener('paste', function(e) {
+            const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type.indexOf('image') !== -1) {
+                    const blob = items[i].getAsFile();
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        const b64 = event.target.result;
+                        const pInput = document.getElementById('edit_portrait');
+                        const pPrev = document.getElementById('edit_portrait_preview');
+                        if (pInput) pInput.value = b64;
+                        if (pPrev) {
+                            pPrev.src = b64;
+                            pPrev.style.display = 'block';
+                        }
+                        pasteZone.style.borderColor = 'var(--accent-green-bright)';
+                        pasteZone.style.color = 'var(--accent-green-bright)';
+                        pasteZone.textContent = '✓ IMAGEN CARGADA DESDE EL PORTAPAPELES';
+                    };
+                    reader.readAsDataURL(blob);
+                    e.preventDefault();
+                    break;
+                }
+            }
+        });
+    }
+}
+
+function saveDossierEdit(charId) {
+    if (window.SFX) SFX.playClick();
+    const fb = document.getElementById('editDossierFeedback');
+    const fbTop = document.getElementById('dossierEditStatusTop');
+    const saveBtns = document.querySelectorAll('.btn-save-dossier');
+    saveBtns.forEach(b => { b.disabled = true; b.textContent = '⌛ GUARDANDO...'; });
+    const msg = '>>> REGISTRANDO EN SERVIDOR CORPORATIVO...';
+    if (fb) { fb.style.color = '#00e5ff'; fb.textContent = msg; }
+    if (fbTop) { fbTop.style.color = '#00e5ff'; fbTop.textContent = msg; }
+
+    const payload = {};
+    const getVal = (id) => { const el = document.getElementById(id); return el ? el.value : undefined; };
+
+    const name = getVal('edit_name');
+    if (name) payload.name = name;
+    
+    payload.role = getVal('edit_role');
+    payload.faction = getVal('edit_faction');
+    payload.location = getVal('edit_location');
+    payload.status = getVal('edit_status');
+    payload.personality = getVal('edit_personality');
+    payload.reaction = getVal('edit_reaction');
+    payload.buddy = getVal('edit_buddy');
+    payload.rival = getVal('edit_rival');
+    payload.public_info = getVal('edit_public_info');
+    payload.gm_info = getVal('edit_gm_info');
+    payload.secrets = getVal('edit_secrets');
+    payload.vitality = getVal('edit_vitality');
+    payload.speed = getVal('edit_speed');
+    payload.armor = getVal('edit_armor');
+    payload.creature_skills = getVal('edit_creature_skills');
+    payload.creature_attacks = getVal('edit_creature_attacks');
+    payload.portrait = getVal('edit_portrait');
+
+    fetch(`/api/character/${charId}/update_dossier`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(data => {
+        saveBtns.forEach(b => { b.disabled = false; b.textContent = '💾 GUARDAR CAMBIOS'; });
+        if (data.success && data.character) {
+            const c = data.character;
+            if (window.SFX) SFX.playSuccess();
+            
+            // 1. Actualizar textos en el Dossier View Mode
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.textContent = val; };
+            setTxt('dossierDisplay_name', (c.name || '').toUpperCase());
+            setTxt('dossierDisplay_role', (c.role || 'COLONO').toUpperCase());
+            setTxt('dossierDisplay_faction', (c.faction || 'DESCONOCIDA').toUpperCase());
+            setTxt('dossierDisplay_location', (c.location || 'SIN ASIGNAR').toUpperCase());
+            setTxt('dossierDisplay_personality', c.personality || '');
+            setTxt('dossierDisplay_reaction', c.reaction || '');
+            setTxt('dossierDisplay_buddy', c.buddy || 'Ninguno asignado');
+            setTxt('dossierDisplay_rival', c.rival || 'Ninguno conocido');
+            setTxt('dossierDisplay_public_info', c.public_info || '');
+            setTxt('gm_notes_content', c.gm_info || 'Sin notas privadas registradas.');
+            setTxt('gm_secrets_content', c.secrets || 'Sin secretos confidenciales clasificados.');
+            
+            // Creature fields
+            setTxt('dossierDisplay_vitality', c.vitality || '-');
+            setTxt('dossierDisplay_speed', c.speed || '-');
+            setTxt('dossierDisplay_armor', c.armor || '-');
+            setTxt('dossierDisplay_creature_skills', c.creature_skills || '');
+            setTxt('dossierDisplay_creature_attacks', c.creature_attacks || '');
+
+            const boxSkills = document.getElementById('dossierBox_creature_skills');
+            if (boxSkills) boxSkills.style.display = c.creature_skills ? 'flex' : 'none';
+            const boxAttacks = document.getElementById('dossierBox_creature_attacks');
+            if (boxAttacks) boxAttacks.style.display = c.creature_attacks ? 'flex' : 'none';
+
+            // 2. Sincronizar Carta MTG Izquierda
+            setTxt(`mtg-card-title-${charId}`, (c.name || '').toUpperCase());
+            setTxt(`mtg-type-role-${charId}`, (c.role || 'COLONO').toUpperCase());
+            setTxt(`mtg-badge-faction-${charId}`, (c.faction || '').toUpperCase());
+            
+            const locSel = document.getElementById(`mtg-loc-${charId}`);
+            if (locSel && c.location) locSel.value = c.location;
+            
+            const stSel = document.getElementById(`mtg-status-${charId}`);
+            if (stSel && c.status) {
+                stSel.value = c.status;
+                const badgeSt = document.getElementById(`mtg-badge-status-${charId}`);
+                if (badgeSt) {
+                    badgeSt.textContent = `● ${c.status.toUpperCase()}`;
+                    badgeSt.style.color = c.status === 'ACTIVO' ? 'var(--accent-green-bright)' : (c.status === 'HERIDO' ? 'var(--accent-amber)' : 'var(--accent-red)');
+                }
+            }
+
+            if (c.portrait) {
+                const artImg = document.getElementById(`mtg-art-img-${charId}`);
+                if (artImg) {
+                    artImg.src = c.portrait;
+                } else {
+                    const placeholder = document.getElementById(`mtg-art-placeholder-${charId}`);
+                    if (placeholder && placeholder.parentNode) {
+                        placeholder.parentNode.innerHTML = `<img src="${c.portrait}" class="mtg-art-img" id="mtg-art-img-${charId}" alt="${c.name}">`;
+                    }
+                }
+            }
+
+            // 3. Sincronizar item de lista en modo Studio si existe
+            const masterItem = document.querySelector(`.master-item[data-id="${charId}"]`);
+            if (masterItem) {
+                const mName = masterItem.querySelector('.master-name');
+                const mRole = masterItem.querySelector('.master-role');
+                if (mName) mName.textContent = c.name;
+                if (mRole) mRole.textContent = c.role;
+            }
+
+            // Cerrar modo edición y volver a vista
+            cancelDossierEdit();
+        } else {
+            const errTxt = `[ ERROR: ${data.error || 'Fallo de actualización'} ]`;
+            if (fb) { fb.style.color = 'var(--accent-red)'; fb.textContent = errTxt; }
+            if (fbTop) { fbTop.style.color = 'var(--accent-red)'; fbTop.textContent = errTxt; }
+        }
+    })
+    .catch(err => {
+        saveBtns.forEach(b => { b.disabled = false; b.textContent = '💾 GUARDAR CAMBIOS'; });
+        const errTxt = `[ ERROR DE CONEXIÓN: ${err.message} ]`;
+        if (fb) { fb.style.color = 'var(--accent-red)'; fb.textContent = errTxt; }
+        if (fbTop) { fbTop.style.color = 'var(--accent-red)'; fbTop.textContent = errTxt; }
+    });
+}
+
+window.handleKnownAllToggle = function(charId, isAll) {
+    const checkboxes = document.querySelectorAll(`.player-known-checkbox-${charId}`);
+    const playerIds = [];
+    checkboxes.forEach(cb => {
+        cb.checked = isAll;
+        const lbl = document.getElementById(`label_player_${charId}_${cb.value}`);
+        if (lbl) {
+            lbl.style.color = isAll ? '#00e5ff' : 'var(--text-secondary)';
+        }
+        if (isAll) playerIds.push(cb.value);
+    });
+
+    submitKnownPlayersUpdate(charId, isAll, playerIds);
+};
+
+window.handlePlayerKnownChange = function(charId) {
+    const checkboxes = document.querySelectorAll(`.player-known-checkbox-${charId}`);
+    const playerIds = [];
+    let allChecked = (checkboxes.length > 0);
+    checkboxes.forEach(cb => {
+        const lbl = document.getElementById(`label_player_${charId}_${cb.value}`);
+        if (cb.checked) {
+            playerIds.push(cb.value);
+            if (lbl) lbl.style.color = '#00e5ff';
+        } else {
+            allChecked = false;
+            if (lbl) lbl.style.color = 'var(--text-secondary)';
+        }
+    });
+
+    const allCb = document.getElementById(`check_known_all_${charId}`);
+    if (allCb) allCb.checked = allChecked;
+
+    submitKnownPlayersUpdate(charId, allChecked, playerIds);
+};
+
+window.submitKnownPlayersUpdate = function(charId, knownToAll, playerIds) {
+    const fb = document.getElementById(`knownFeedback_${charId}`);
+    if (fb) {
+        fb.style.color = 'var(--accent-amber)';
+        fb.textContent = 'ACTUALIZANDO...';
+    }
+
+    fetch(`/api/character/${charId}/known_players`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            known_to_all: knownToAll,
+            known_by: playerIds
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            if (fb) {
+                fb.style.color = 'var(--accent-green-bright)';
+                fb.textContent = '✓ GUARDADO';
+                setTimeout(() => { if (fb && fb.textContent === '✓ GUARDADO') fb.textContent = ''; }, 2500);
+            }
+            if (window.SFX && typeof window.SFX.playSuccess === 'function') {
+                window.SFX.playSuccess();
+            }
+            // Actualizar botón rápido en tarjeta grid si está presente
+            const cardBtn = document.getElementById(`mtg-known-btn-${charId}`);
+            if (cardBtn) {
+                if (knownToAll) {
+                    cardBtn.innerHTML = '● TODA LA TRIPULACIÓN';
+                    cardBtn.style.color = 'var(--accent-green-bright)';
+                } else if (playerIds.length > 0) {
+                    cardBtn.innerHTML = `● ${playerIds.length} PJ(s)`;
+                    cardBtn.style.color = '#00e5ff';
+                } else {
+                    cardBtn.innerHTML = '● OCULTO (0 PJs)';
+                    cardBtn.style.color = 'var(--accent-red)';
+                }
+            }
+        } else {
+            if (fb) {
+                fb.style.color = 'var(--accent-red)';
+                fb.textContent = `[ ERROR: ${data.error || 'Fallo'} ]`;
+            }
+        }
+    })
+    .catch(err => {
+        if (fb) {
+            fb.style.color = 'var(--accent-red)';
+            fb.textContent = `[ ERROR: ${err.message} ]`;
+        }
+    });
+};
+
+window.submitAssignUser = function(charId, userId) {
+    const badge = document.getElementById('assignStatusBadge');
+    const select = document.getElementById('charAssignUserSelect');
+    if (badge) {
+        badge.style.display = 'inline';
+        badge.style.color = 'var(--accent-amber)';
+        badge.textContent = 'ACTUALIZANDO...';
+    }
+    if (select) select.disabled = true;
+
+    fetch(`/api/character/${charId}/assign_user`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: userId })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (select) select.disabled = false;
+        if (data.success) {
+            if (badge) {
+                badge.style.color = 'var(--accent-green-bright)';
+                badge.textContent = userId ? `✓ ASIGNADO: ${data.assigned_user_name.toUpperCase()}` : '✓ LIBRE / SIN ASIGNAR';
+                setTimeout(() => {
+                    if (badge && badge.textContent.startsWith('✓')) {
+                        badge.style.display = 'none';
+                    }
+                }, 3000);
+            }
+            if (window.SFX && typeof window.SFX.playSuccess === 'function') {
+                window.SFX.playSuccess();
+            }
+        } else {
+            if (badge) {
+                badge.style.color = 'var(--accent-red)';
+                badge.textContent = `[ ERROR: ${data.error || 'Fallo'} ]`;
+            }
+        }
+    })
+    .catch(err => {
+        if (select) select.disabled = false;
+        if (badge) {
+            badge.style.color = 'var(--accent-red)';
+            badge.textContent = `[ ERROR: ${err.message} ]`;
+        }
+    });
+};
+
+window.submitPlayerNotes = function(charId) {
+    const txtArea = document.getElementById(`player_notes_input_${charId}`);
+    const fb = document.getElementById(`playerNotesFeedback_${charId}`);
+    if (!txtArea) return;
+
+    if (fb) {
+        fb.style.color = 'var(--accent-amber)';
+        fb.textContent = 'GUARDANDO NOTAS...';
+    }
+
+    fetch(`/api/character/${charId}/player_notes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notes: txtArea.value })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            if (fb) {
+                fb.style.color = 'var(--accent-green-bright)';
+                fb.textContent = '✓ GUARDADO';
+                setTimeout(() => { if (fb && fb.textContent === '✓ GUARDADO') fb.textContent = ''; }, 2500);
+            }
+            if (window.SFX && typeof window.SFX.playSuccess === 'function') {
+                window.SFX.playSuccess();
+            }
+        } else {
+            if (fb) {
+                fb.style.color = 'var(--accent-red)';
+                fb.textContent = `[ ERROR: ${data.error || 'Fallo'} ]`;
+            }
+        }
+    })
+    .catch(err => {
+        if (fb) {
+            fb.style.color = 'var(--accent-red)';
+            fb.textContent = `[ ERROR: ${err.message} ]`;
+        }
+    });
+};
+</script>
+
+<script src="{{ url_for('static', filename='js/pc-sheet.js') }}"></script>
+<script>
+    if (window.initPcSheet && document.getElementById('tabPane_tactical')) {
+        window.initPcSheet();
+    }
+</script>

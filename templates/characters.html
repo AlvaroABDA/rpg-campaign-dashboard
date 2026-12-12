@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mtg-cards.css') }}">
 <style>
     .char-tab { cursor: pointer; color: var(--text-secondary); padding-bottom: 5px; }
     .char-tab.active-tab { color: var(--text-primary); border-bottom: 2px solid var(--accent-green-bright); }
@@ -31,116 +32,240 @@
      MODO 1: CLASSIC GRID VIEW (Menú lateral + Tarjetas)
      ============================================================== -->
 <div class="classic-grid-view">
-    <div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 20px;">
-        <div class="flex gap-4">
-            <h2 style="margin: 0;" id="tab-pc" class="char-tab" onclick="switchCharTab('pc')">PLAYERS (PJ)</h2>
-            <h2 style="margin: 0;" id="tab-character" class="char-tab active-tab" onclick="switchCharTab('character')">PERSONNEL</h2>
-            <h2 style="margin: 0;" id="tab-creature" class="char-tab" onclick="switchCharTab('creature')">CREATURES</h2>
+    <div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+        <div class="flex gap-3" style="align-items: center; flex-wrap: wrap;">
+            <h2 style="margin: 0; font-size: 1.05rem;" id="tab-all" class="char-tab" onclick="switchCharTab('ALL')">[ TODOS ({{ characters|length }}) ]</h2>
+            <h2 style="margin: 0; font-size: 1.05rem;" id="tab-pc" class="char-tab" onclick="switchCharTab('pc')">[ ★ PLAYERS (PJ) ]</h2>
+            <h2 style="margin: 0; font-size: 1.05rem;" id="tab-character" class="char-tab active-tab" onclick="switchCharTab('character')">[ 👥 PERSONNEL ]</h2>
+            <h2 style="margin: 0; font-size: 1.05rem;" id="tab-creature" class="char-tab" onclick="switchCharTab('creature')">[ ☣️ CREATURES ]</h2>
         </div>
         
-        <div class="filters flex gap-2">
-            <select id="factionFilter" style="width: 150px; padding: 5px; background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary); font-family: var(--font-mono);">
+        <div class="filters flex gap-2" style="align-items: center; flex-wrap: wrap;">
+            <select id="factionFilter" style="width: 140px; padding: 4px 6px; font-size: 0.75rem; background: #000; border: 1px solid var(--border-color); color: var(--text-primary); font-family: var(--font-mono);">
                 <option value="ALL">FACTION: ALL</option>
                 <option value="TALASSA">TALASSA</option>
                 <option value="COLONIA-WY">COLONIA-WY</option>
                 <option value="EREBUS">EREBUS</option>
                 <option value="CRIATURA">CRIATURA</option>
             </select>
-            <select id="statusFilter" style="width: 150px; padding: 5px; background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary); font-family: var(--font-mono);">
+            <select id="statusFilter" style="width: 130px; padding: 4px 6px; font-size: 0.75rem; background: #000; border: 1px solid var(--border-color); color: var(--text-primary); font-family: var(--font-mono);">
                 <option value="ALL">STATUS: ALL</option>
                 <option value="ACTIVO">ACTIVO</option>
+                <option value="INACTIVO">INACTIVO</option>
                 <option value="HERIDO">HERIDO</option>
+                <option value="INCAPACITADO">INCAPACITADO</option>
                 <option value="DESAPARECIDO">DESAPARECIDO</option>
                 <option value="MUERTO">MUERTO</option>
             </select>
-            <input type="text" id="charSearch" placeholder="SEARCH NAME..." style="background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary); padding: 5px; font-family: var(--font-mono); width: 150px;">
+            <input type="text" id="charSearch" placeholder="BUSCAR NOMBRE..." style="width: 140px; padding: 4px 6px; font-size: 0.75rem; background: #000; border: 1px solid var(--border-color); color: var(--accent-green-bright); font-family: var(--font-mono); text-transform: uppercase;">
+            <a href="{{ url_for('character.character_create') }}" class="action-btn" style="text-decoration: none; padding: 4px 10px; font-size: 0.75rem; border-color: #00f0ff; color: #00f0ff; font-weight: bold; background: rgba(0, 240, 255, 0.12); white-space: nowrap;">
+                ➕ NUEVO PERSONAJE
+            </a>
         </div>
     </div>
 
-    <div class="roster-grid mt-4" id="charsGrid">
+    <!-- GRID DE CARTAS TIPO MAGIC THE GATHERING -->
+    <div class="mtg-roster-grid mt-4" id="charsGrid">
         {% for c in characters %}
-        {% set is_creature = (c.type == 'creature' or c.faction|upper == 'CRIATURA' or c.role|upper == 'CRIATURA') %}
+        {% set is_creature = (c.type == 'creature' or c.faction|upper == 'CRIATURA' or c.role|upper == 'CRIATURA' or c.faction|upper == 'ALIEN' or 'XENOMORPH' in c.role|upper) %}
         {% set is_pc = (c.is_pc or c.type == 'pc' or '(PJ)' in c.role) %}
         {% set c_type = 'creature' if is_creature else ('pc' if is_pc else 'character') %}
-        <a href="{{ url_for('character', char_id=c.id) }}" style="text-decoration: none; color: inherit;" class="char-card-link" data-type="{{ c_type }}" data-faction="{{ c.faction|upper }}" data-status="{{ c.status|upper }}">
-            <div class="roster-card" style="position: relative;">
-                <div class="roster-img" style="position: relative;">
-                    {% if c.portrait %}
-                        <img src="{{ c.portrait }}" style="width:100%; height:100%; object-fit:cover; filter: grayscale(50%) contrast(1.2);">
-                    {% else %}
-                        <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#333;">NO IMAGE</div>
-                    {% endif %}
-                    {% if is_pc %}
-                    <span style="position: absolute; bottom: 10px; left: 10px; background: rgba(0, 229, 255, 0.25); color: #00e5ff; padding: 2px 8px; font-size: 0.68rem; font-family: var(--font-mono); font-weight: bold; border-radius: 3px; border: 1px solid #00e5ff; text-shadow: 0 0 5px #00e5ff; letter-spacing: 1px;">
-                        ★ PJ / PLAYER
-                    </span>
-                    {% endif %}
-                    <!-- Status Badge -->
-                    {% set status_bg = '#333' %}
-                    {% set status_color = '#fff' %}
-                    {% if c.status == 'ACTIVO' %}
-                        {% set status_bg = 'rgba(69, 162, 158, 0.8)' %}
-                    {% elif c.status == 'HERIDO' %}
-                        {% set status_bg = 'rgba(214, 154, 46, 0.8)' %}
-                    {% elif c.status == 'MUERTO' %}
-                        {% set status_bg = 'rgba(214, 46, 46, 0.8)' %}
-                    {% endif %}
-                    <span style="position: absolute; top: 10px; right: 10px; background: {{ status_bg }}; color: {{ status_color }}; padding: 3px 8px; font-size: 0.7rem; font-family: var(--font-mono); border-radius: 3px; border: 1px solid rgba(255,255,255,0.2);">
-                        {{ c.status|upper }}
-                    </span>
-                    
-                    <!-- Attributes Column -->
-                    {% if is_creature %}
-                    <div style="position: absolute; top: 40px; right: 10px; display: flex; flex-direction: column; gap: 6px;">
-                        <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(164, 107, 179, 0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Vitality">
-                            <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">VTL</span>
-                            <span style="font-size: 1rem; font-weight: bold; line-height: 1; color:#a46bb3;">{{ c.vitality|default('-') }}</span>
-                        </div>
-                        <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(164, 107, 179, 0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Speed">
-                            <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">SPD</span>
-                            <span style="font-size: 1rem; font-weight: bold; line-height: 1; color:#a46bb3;">{{ c.speed|default('-') }}</span>
-                        </div>
-                        <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(164, 107, 179, 0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Armor">
-                            <span style="font-size: 0.55rem; color: #aaa; line-height: 1; margin-bottom: 2px;">ARM</span>
-                            <span style="font-size: 1rem; font-weight: bold; line-height: 1; color:#a46bb3;">{{ c.armor|default('-') }}</span>
-                        </div>
-                    </div>
-                    {% elif c.attributes %}
-                    <div style="position: absolute; top: 40px; right: 10px; display: flex; flex-direction: column; gap: 6px;">
-                        <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Strength">
-                            <span style="font-size: 0.6rem; color: #aaa; line-height: 1; margin-bottom: 2px;">STR</span>
-                            <span style="font-size: 1.1rem; font-weight: bold; line-height: 1;">{{ c.attributes.strength|default(2) }}</span>
-                        </div>
-                        <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Agility">
-                            <span style="font-size: 0.6rem; color: #aaa; line-height: 1; margin-bottom: 2px;">AGI</span>
-                            <span style="font-size: 1.1rem; font-weight: bold; line-height: 1;">{{ c.attributes.agility|default(2) }}</span>
-                        </div>
-                        <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Knowledge">
-                            <span style="font-size: 0.6rem; color: #aaa; line-height: 1; margin-bottom: 2px;">KNO</span>
-                            <span style="font-size: 1.1rem; font-weight: bold; line-height: 1;">{{ c.attributes.knowledge|default(2) }}</span>
-                        </div>
-                        <div style="background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-family: var(--font-mono); width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px;" title="Empathy">
-                            <span style="font-size: 0.6rem; color: #aaa; line-height: 1; margin-bottom: 2px;">EMP</span>
-                            <span style="font-size: 1.1rem; font-weight: bold; line-height: 1;">{{ c.attributes.empathy|default(2) }}</span>
-                        </div>
-                    </div>
-                    {% endif %}
-                    
-                    <!-- Faction Badge -->
-                    <span style="position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.7); color: #ccc; padding: 3px 8px; font-size: 0.7rem; font-family: var(--font-mono); border-radius: 3px; border: 1px solid rgba(255,255,255,0.2);">
-                        {{ c.faction|upper }}
-                    </span>
-                </div>
-                <div class="roster-info">
-                    <h3>{{ c.name|upper }}</h3>
-                    <div class="role">{{ c.role|upper }}</div>
-                    <ul>
-                        {% if c.personality %}<li>{{ c.personality }}</li>{% endif %}
-                        {% if c.reaction %}<li>{{ c.reaction }}</li>{% endif %}
-                    </ul>
-                </div>
+        {% set card_theme = 'card-pc' if is_pc else ('card-creature' if is_creature else 'card-npc') %}
+        {% set attrs = c.attributes or {} %}
+        {% set max_hp = attrs.get('strength', 2)|int %}
+        {% set cur_hp = c.current_hp if (c.current_hp is defined and c.current_hp is not none) else max_hp %}
+        {% set hp_pct = (cur_hp / max_hp * 100) if max_hp > 0 else 0 %}
+
+        <div class="mtg-card {{ card_theme }} char-card-item" 
+             id="mtg-card-{{ c.id }}"
+             data-id="{{ c.id }}"
+             data-type="{{ c_type }}" 
+             data-faction="{{ c.faction|default('')|upper }}" 
+             data-status="{{ c.status|default('ACTIVO')|upper }}" 
+             data-name="{{ c.name|upper }}">
+            
+            <!-- 1. ENCABEZADO: NOMBRE Y BADGE DE TIPO -->
+            <div class="mtg-card-header">
+                <span class="mtg-card-title" title="{{ c.name }}">{{ c.name|upper }}</span>
+                <span class="mtg-type-badge {{ 'pc' if is_pc else ('creature' if is_creature else 'npc') }}">
+                    {% if is_pc %}★ PJ{% elif is_creature %}☣️ XENO{% else %}👥 PNJ{% endif %}
+                </span>
             </div>
-        </a>
+
+            <!-- 2. RETRATO / ARTE DE LA CARTA -->
+            <div class="mtg-art-box">
+                {% if c.portrait %}
+                    <img src="{{ c.portrait }}" class="mtg-art-img" alt="{{ c.name }}">
+                {% else %}
+                    <div class="mtg-art-placeholder">
+                        <span>[ NO ID IMAGE ]</span>
+                    </div>
+                {% endif %}
+
+                {% if c.faction %}
+                <span class="mtg-badge-faction">
+                    {{ c.faction|upper }}
+                </span>
+                {% endif %}
+            </div>
+
+            <!-- 3. LÍNEA DE TIPO (ROL) Y BADGE DE ESTADO -->
+            <div class="mtg-type-line">
+                <span title="{{ c.role }}">{{ c.role|default('COLONO')|upper }}</span>
+                <span id="mtg-badge-status-{{ c.id }}" style="font-size: 0.65rem; color: {% if c.status == 'ACTIVO' %}var(--accent-green-bright){% elif c.status == 'HERIDO' %}var(--accent-amber){% else %}var(--accent-red){% endif %}; font-weight: bold;">
+                    ● {{ c.status|default('ACTIVO')|upper }}
+                </span>
+            </div>
+
+            <!-- 4. CAJA DE CONTROL TÁCTICO INTERACTIVA (UBICACIÓN, ESTADO, SALUD, ESTRÉS, ATRIBUTOS) -->
+            <div class="mtg-text-box">
+                {% if can_edit_character(c.id) %}
+                <!-- ACCESO RÁPIDO: UBICACIÓN DEL PERSONAJE -->
+                <div class="mtg-location-row" title="Ubicación / Sector actual del sujeto">
+                    <span class="mtg-loc-label">📍 ZONA:</span>
+                    <select class="mtg-loc-select" id="mtg-loc-{{ c.id }}" onchange="updateCardLocation('{{ c.id }}', this.value)">
+                        <option value="">-- SIN ASIGNAR --</option>
+                        {% set current_loc = c.location|default('')|trim|upper %}
+                        {% set ns = namespace(found=false) %}
+                        {% for loc in locations %}
+                            {% set loc_name = loc.name|trim|upper %}
+                            <option value="{{ loc.name }}" {% if current_loc == loc_name %}{% set ns.found = true %}selected{% endif %}>
+                                {{ loc.name|upper }}
+                            </option>
+                        {% endfor %}
+                        {% if current_loc and not ns.found %}
+                            <option value="{{ c.location }}" selected>{{ current_loc }}</option>
+                        {% endif %}
+                    </select>
+                </div>
+
+                <!-- ACCESO RÁPIDO: SELECTOR DE ESTADO / ACTIVIDAD -->
+                <div class="mtg-status-row" title="Estado operativo del sujeto">
+                    <select class="mtg-status-select" id="mtg-status-{{ c.id }}" onchange="updateCardStatus('{{ c.id }}', this.value)">
+                        <option value="ACTIVO" {% if c.status == 'ACTIVO' %}selected{% endif %}>🟢 ACTIVO</option>
+                        <option value="HERIDO" {% if c.status == 'HERIDO' %}selected{% endif %}>🟠 HERIDO</option>
+                        <option value="INCAPACITADO" {% if c.status == 'INCAPACITADO' %}selected{% endif %}>🟣 INCAPACITADO</option>
+                        <option value="DESAPARECIDO" {% if c.status == 'DESAPARECIDO' %}selected{% endif %}>🔵 DESAPARECIDO</option>
+                        <option value="MUERTO" {% if c.status == 'MUERTO' %}selected{% endif %}>🔴 MUERTO</option>
+                    </select>
+                </div>
+
+                <!-- ACCESO RÁPIDO: SALUD / HERIDAS (Power/Toughness) -->
+                <div class="mtg-hp-container">
+                    <div class="mtg-hp-header">
+                        <span class="mtg-hp-label">SALUD / HERIDAS:</span>
+                        <div class="mtg-hp-controls">
+                            <button type="button" class="mtg-btn-hp" onclick="updateCardHp('{{ c.id }}', -1, {{ max_hp }})" title="Reducir 1 HP">-</button>
+                            <span class="mtg-hp-display">
+                                <span id="mtg-hp-val-{{ c.id }}">{{ cur_hp }}</span> / {{ max_hp }}
+                            </span>
+                            <button type="button" class="mtg-btn-hp" onclick="updateCardHp('{{ c.id }}', 1, {{ max_hp }})" title="Aumentar 1 HP">+</button>
+                        </div>
+                    </div>
+                    <div class="mtg-hp-bar-bg">
+                        <div id="mtg-hp-bar-{{ c.id }}" 
+                             class="mtg-hp-bar-fill {% if cur_hp <= 0 %}danger{% elif cur_hp < max_hp %}warning{% endif %}" 
+                             style="width: {{ hp_pct }}%;"></div>
+                    </div>
+                </div>
+
+                <!-- ACCESO RÁPIDO: ESTRÉS (Alien RPG) -->
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.65rem; color: var(--text-secondary); background: rgba(0,0,0,0.3); padding: 3px 6px; border-radius: 2px;">
+                    <span>⚠️ ESTRÉS:</span>
+                    <div style="display: flex; align-items: center; gap: 4px;">
+                        <button type="button" class="mtg-btn-hp" style="width: 17px; height: 17px; font-size: 0.7rem;" onclick="updateCardStress('{{ c.id }}', -1)">-</button>
+                        <span id="mtg-stress-val-{{ c.id }}" style="color: #ffaa00; font-weight: bold; min-width: 14px; text-align: center;">{{ c.stress|default(0) }}</span>
+                        <button type="button" class="mtg-btn-hp" style="width: 17px; height: 17px; font-size: 0.7rem;" onclick="updateCardStress('{{ c.id }}', 1)">+</button>
+                    </div>
+                </div>
+                {% else %}
+                <!-- SUMARIO BÁSICO READ-ONLY (NO PUEDEN ALTERAR) -->
+                <div class="mtg-location-row" style="padding: 3px 6px;">
+                    <span class="mtg-loc-label">📍 ZONA:</span>
+                    <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-green-bright); font-weight: bold;">
+                        {{ c.location|default('SIN ASIGNAR')|upper }}
+                    </span>
+                </div>
+
+                <div class="mtg-status-row" style="padding: 3px 6px; display: flex; align-items: center; justify-content: space-between;">
+                    <span style="font-size: 0.68rem; color: var(--text-secondary);">ESTADO:</span>
+                    <span style="font-size: 0.72rem; font-family: var(--font-mono); color: {% if c.status == 'ACTIVO' %}var(--accent-green-bright){% elif c.status == 'HERIDO' %}var(--accent-amber){% else %}var(--accent-red){% endif %}; font-weight: bold;">
+                        ● {{ c.status|default('ACTIVO')|upper }}
+                    </span>
+                </div>
+
+                <div class="mtg-hp-container">
+                    <div class="mtg-hp-header">
+                        <span class="mtg-hp-label">ESTADO FÍSICO:</span>
+                        <span class="mtg-hp-display">{{ cur_hp }} / {{ max_hp }}</span>
+                    </div>
+                    <div class="mtg-hp-bar-bg">
+                        <div id="mtg-hp-bar-{{ c.id }}" 
+                             class="mtg-hp-bar-fill {% if cur_hp <= 0 %}danger{% elif cur_hp < max_hp %}warning{% endif %}" 
+                             style="width: {{ hp_pct }}%;"></div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- ATRIBUTOS BÁSICOS -->
+                {% if is_creature %}
+                <div class="mtg-attr-row">
+                    <div class="mtg-attr-pill" title="Vitalidad">VTL: <strong>{{ c.vitality|default('-') }}</strong></div>
+                    <div class="mtg-attr-pill" title="Velocidad">SPD: <strong>{{ c.speed|default('-') }}</strong></div>
+                    <div class="mtg-attr-pill" title="Armadura">ARM: <strong>{{ c.armor|default('-') }}</strong></div>
+                </div>
+                {% else %}
+                <div class="mtg-attr-row">
+                    <div class="mtg-attr-pill" title="Fuerza (Strength)">FUE: <strong>{{ attrs.get('strength', 2) }}</strong></div>
+                    <div class="mtg-attr-pill" title="Agilidad (Agility)">AGI: <strong>{{ attrs.get('agility', 2) }}</strong></div>
+                    <div class="mtg-attr-pill" title="Ingenio / Conocimiento (Knowledge)">ING: <strong>{{ attrs.get('knowledge', 2) }}</strong></div>
+                    <div class="mtg-attr-pill" title="Empatía (Empathy)">EMP: <strong>{{ attrs.get('empathy', 2) }}</strong></div>
+                </div>
+                {% endif %}
+                {% if is_gm and not is_pc %}
+                <!-- ACCESO RÁPIDO: VISIBILIDAD PARA JUGADORES (SOLO DIRECTOR) -->
+                <div style="margin-top: 6px; padding: 4px 6px; background: rgba(0, 20, 30, 0.6); border: 1px solid rgba(0, 229, 255, 0.25); border-radius: 3px; font-size: 0.65rem; font-family: var(--font-mono); display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: #7991a4;">👁️ VISIBILIDAD:</span>
+                    <button type="button" class="btn-quick-known" 
+                            id="mtg-known-btn-{{ c.id }}"
+                            data-known-all="{{ '1' if c.known_to_all else '0' }}"
+                            data-known-by="{{ c.known_by|default([])|tojson|forceescape }}"
+                            onclick="openKnownModal('{{ c.id }}', '{{ c.name|escape }}', this)" 
+                            style="background: transparent; border: 1px solid rgba(0, 229, 255, 0.4); color: {% if c.known_to_all %}var(--accent-green-bright){% elif c.known_by and c.known_by|length > 0 %}#00e5ff{% else %}var(--accent-red){% endif %}; font-family: var(--font-mono); font-size: 0.65rem; padding: 2px 6px; border-radius: 2px; cursor: pointer;" 
+                            title="Gestionar qué Personajes Jugadores (PJs) conocen a este PNJ">
+                        {% if c.known_to_all %}
+                            ● TODA LA TRIPULACIÓN
+                        {% elif c.known_by and c.known_by|length > 0 %}
+                            ● {{ c.known_by|length }} PJ(s)
+                        {% else %}
+                            ● OCULTO (0 PJs)
+                        {% endif %}
+                    </button>
+                </div>
+                {% endif %}
+                {% if is_gm and is_pc %}
+                {% set assigned_p = namespace(user=none) %}
+                {% for p in registered_players %}
+                    {% if c.id|string in p.assigned_character_ids|map('string')|list or p.id == c.owner_user_id %}
+                        {% set assigned_p.user = p %}
+                    {% endif %}
+                {% endfor %}
+                <div style="margin-top: 6px; padding: 4px 6px; background: rgba(0, 30, 20, 0.6); border: 1px solid rgba(0, 255, 102, 0.25); border-radius: 3px; font-size: 0.65rem; font-family: var(--font-mono); display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: #7991a4;">🎮 JUGADOR:</span>
+                    <span style="color: var(--accent-green-bright); font-weight: bold;">
+                        {% if assigned_p.user %}{{ assigned_p.user.display_name or assigned_p.user.username }}{% else %}<span style="color: var(--accent-amber); font-weight: normal;">LIBRE</span>{% endif %}
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- 5. ENLACE A FICHA COMPLETA -->
+            <div class="mtg-card-footer">
+                <a href="{{ url_for('character', char_id=c.id) }}" class="mtg-btn-full-sheet">
+                    <span>📋 FICHA COMPLETA ↗</span>
+                </a>
+            </div>
+        </div>
         {% endfor %}
     </div>
 </div>
@@ -172,11 +297,15 @@
                 <select id="masterStatusFilter" style="flex: 1; padding: 4px; background: #000; border: 1px solid var(--border-color); color: var(--text-primary); font-family: var(--font-mono); font-size: 0.7rem;">
                     <option value="ALL">STATUS: ALL</option>
                     <option value="ACTIVO">ACTIVO</option>
+                    <option value="INACTIVO">INACTIVO</option>
                     <option value="HERIDO">HERIDO</option>
                     <option value="DESAPARECIDO">DESAPARECIDO</option>
                     <option value="MUERTO">MUERTO</option>
                 </select>
             </div>
+            <a href="{{ url_for('character.character_create') }}" class="action-btn" style="text-decoration: none; padding: 5px 8px; font-size: 0.72rem; border-color: #00f0ff; color: #00f0ff; font-weight: bold; background: rgba(0, 240, 255, 0.12); text-align: center; display: block;">
+                ➕ RECLUTAR NUEVO PERSONAJE (PJ)
+            </a>
         </div>
 
         <!-- LISTA CON SCROLL -->
@@ -196,7 +325,11 @@
                 <div class="master-item-info">
                     <div class="master-item-name">
                         {{ c.name|upper }}
-                        {% if is_pc %}<span style="color: #00e5ff; font-size: 0.65rem; border: 1px solid #00e5ff; padding: 1px 4px; border-radius: 2px; margin-left: 4px;">PJ</span>{% endif %}
+                        {% if is_pc %}
+                            <span style="color: #00e5ff; font-size: 0.65rem; border: 1px solid #00e5ff; padding: 1px 4px; border-radius: 2px; margin-left: 4px;">PJ</span>
+                        {% elif is_gm and not c.known_to_all and (not c.known_by or c.known_by|length == 0) %}
+                            <span style="color: var(--accent-red); font-size: 0.62rem; margin-left: 4px; font-weight: normal;" title="Oculto para todos los jugadores">🔒 OCULTO</span>
+                        {% endif %}
                     </div>
                     <div class="master-item-subtitle">{{ c.role|upper }} // {{ c.faction|upper }}</div>
                 </div>
@@ -236,14 +369,11 @@
 
     function switchCharTab(type) {
         currentType = type;
-        const tabPc = document.getElementById('tab-pc');
-        const tabChar = document.getElementById('tab-character');
-        const tabCreature = document.getElementById('tab-creature');
-        if (tabPc) tabPc.classList.remove('active-tab');
-        if (tabChar) tabChar.classList.remove('active-tab');
-        if (tabCreature) tabCreature.classList.remove('active-tab');
-        
-        const active = document.getElementById('tab-' + type);
+        ['all', 'pc', 'character', 'creature'].forEach(t => {
+            const el = document.getElementById('tab-' + t);
+            if (el) el.classList.remove('active-tab');
+        });
+        const active = document.getElementById('tab-' + type.toLowerCase());
         if (active) active.classList.add('active-tab');
         applyGridFilters();
     }
@@ -265,17 +395,18 @@
     function applyGridFilters() {
         var faction = document.getElementById('factionFilter').value;
         var status = document.getElementById('statusFilter').value;
-        var term = document.getElementById('charSearch').value.toLowerCase();
+        var term = (document.getElementById('charSearch').value || '').toUpperCase();
         
-        document.querySelectorAll('.char-card-link').forEach(link => {
-            var rowFaction = link.getAttribute('data-faction') || '';
-            var rowStatus = link.getAttribute('data-status') || '';
-            var rowType = link.getAttribute('data-type') || '';
-            var h3 = link.querySelector('h3');
-            var name = h3 ? h3.textContent.toLowerCase() : '';
+        document.querySelectorAll('.char-card-item').forEach(el => {
+            var rowFaction = (el.getAttribute('data-faction') || '').toUpperCase();
+            var rowStatus = (el.getAttribute('data-status') || '').toUpperCase();
+            var rowType = (el.getAttribute('data-type') || '').toLowerCase();
+            var rowName = (el.getAttribute('data-name') || '').toUpperCase();
             
             var show = true;
-            if (rowType !== currentType) show = false;
+            if (currentType !== 'ALL' && rowType !== currentType.toLowerCase()) {
+                show = false;
+            }
             
             if (faction !== 'ALL') {
                 if (faction === 'COLONIA-WY' && !(rowFaction.includes('COLONIA') || rowFaction.includes('WY') || rowFaction.includes('WEYLAND'))) {
@@ -288,10 +419,121 @@
             }
             
             if (status !== 'ALL' && rowStatus !== status) show = false;
-            if (term && !name.includes(term)) show = false;
+            if (term && !rowName.includes(term)) show = false;
             
-            link.style.display = show ? '' : 'none';
+            el.style.display = show ? '' : 'none';
         });
+    }
+
+    /* ==============================================================
+       ACCESO RÁPIDO: ACTUALIZACIÓN DINÁMICA DE CARDS (MTG STYLE)
+       ============================================================== */
+    function updateCardLocation(charId, newLoc) {
+        if (window.SFX) SFX.playClick();
+        const locSelect = document.getElementById(`mtg-loc-${charId}`);
+        
+        fetch(`/api/character/${charId}/update_pc_sheet`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ location: newLoc })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                if (locSelect) {
+                    locSelect.style.borderColor = 'var(--accent-green-bright)';
+                    setTimeout(() => { locSelect.style.borderColor = 'var(--border-color)'; }, 1000);
+                }
+            }
+        })
+        .catch(err => console.error('[MTG Cards] Error updating location:', err));
+    }
+
+    function updateCardStatus(charId, newStatus) {
+        if (window.SFX) SFX.playClick();
+        const cardEl = document.getElementById(`mtg-card-${charId}`);
+        const statusSelect = document.getElementById(`mtg-status-${charId}`);
+        const badgeStatus = document.getElementById(`mtg-badge-status-${charId}`);
+
+        fetch(`/api/character/${charId}/status`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                if (cardEl) cardEl.setAttribute('data-status', newStatus.toUpperCase());
+                if (statusSelect) statusSelect.value = newStatus;
+                if (badgeStatus) {
+                    badgeStatus.textContent = `● ${newStatus.toUpperCase()}`;
+                    if (newStatus === 'ACTIVO') badgeStatus.style.color = 'var(--accent-green-bright)';
+                    else if (newStatus === 'HERIDO') badgeStatus.style.color = 'var(--accent-amber)';
+                    else badgeStatus.style.color = 'var(--accent-red)';
+                }
+                // Actualizar ítem en la lista Studio si está activa
+                const masterItem = document.getElementById(`master-item-${charId}`);
+                if (masterItem) {
+                    masterItem.setAttribute('data-status', newStatus.toUpperCase());
+                    const mBadge = masterItem.querySelector('.master-item-badge');
+                    if (mBadge) mBadge.textContent = newStatus.toUpperCase();
+                }
+            }
+        })
+        .catch(err => console.error('[MTG Cards] Error updating status:', err));
+    }
+
+    function updateCardHp(charId, delta, maxHp) {
+        if (window.SFX) SFX.playClick();
+        const hpValEl = document.getElementById(`mtg-hp-val-${charId}`);
+        const hpBarEl = document.getElementById(`mtg-hp-bar-${charId}`);
+
+        fetch(`/api/character/${charId}/hp`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ delta: delta })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                const newHp = data.current_hp;
+                if (hpValEl) hpValEl.textContent = newHp;
+                if (hpBarEl && maxHp > 0) {
+                    const pct = Math.max(0, Math.min(100, (newHp / maxHp) * 100));
+                    hpBarEl.style.width = `${pct}%`;
+                    hpBarEl.className = 'mtg-hp-bar-fill';
+                    if (newHp <= 0) {
+                        hpBarEl.classList.add('danger');
+                    } else if (newHp < maxHp) {
+                        hpBarEl.classList.add('warning');
+                    }
+                }
+                if (newHp <= 0) {
+                    updateCardStatus(charId, 'HERIDO');
+                }
+            }
+        })
+        .catch(err => console.error('[MTG Cards] Error updating HP:', err));
+    }
+
+    function updateCardStress(charId, delta) {
+        if (window.SFX) SFX.playClick();
+        const stressEl = document.getElementById(`mtg-stress-val-${charId}`);
+        let currentStress = parseInt(stressEl ? stressEl.textContent : '0') || 0;
+        let newStress = Math.max(0, Math.min(10, currentStress + delta));
+
+        fetch(`/api/character/${charId}/update_pc_sheet`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ stress: newStress })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                if (stressEl) stressEl.textContent = newStress;
+            }
+        })
+        .catch(err => console.error('[MTG Cards] Error updating stress:', err));
     }
 
     function applyMasterFilters() {
@@ -428,4 +670,205 @@
         }
     });
 </script>
+
+<!-- MODAL DE ASIGNACIÓN RÁPIDA DE INTELIGENCIA DE PNJ (SOLO DIRECTOR) -->
+{% if is_gm %}
+<div id="knownModal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(8px);">
+    <div style="background: rgba(8, 18, 28, 0.96); border: 2px solid #00e5ff; border-radius: 4px; width: 90%; max-width: 480px; padding: 20px; box-shadow: 0 0 30px rgba(0, 229, 255, 0.3); font-family: var(--font-mono); box-sizing: border-box;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0, 229, 255, 0.3); padding-bottom: 10px; margin-bottom: 15px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 1.2rem; color: #00e5ff;">👁️</span>
+                <span style="font-size: 0.92rem; font-weight: bold; color: #00e5ff;" id="knownModalCharName">ASIGNAR INTELIGENCIA</span>
+            </div>
+            <button type="button" onclick="closeKnownModal()" style="background: transparent; border: none; color: var(--text-secondary); font-size: 1.1rem; cursor: pointer;">✕</button>
+        </div>
+
+        <p style="font-size: 0.74rem; color: var(--text-secondary); margin-bottom: 14px; line-height: 1.5;">
+            Selecciona qué Personajes Jugadores (PJs) de la tripulación conocen a este PNJ. Los personajes no marcados no tendrán constancia de su existencia.
+        </p>
+
+        <!-- TICK RÁPIDO: SELECCIONAR TODOS -->
+        <div style="background: rgba(0, 229, 255, 0.1); border: 1px solid rgba(0, 229, 255, 0.3); border-radius: 3px; padding: 10px 12px; margin-bottom: 15px;">
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--accent-green-bright); font-weight: bold; font-size: 0.8rem;">
+                <input type="checkbox" id="modalKnownAllCheck" onchange="toggleModalKnownAll(this.checked)" style="accent-color: var(--accent-green-bright); cursor: pointer;">
+                <span>★ SELECCIONAR TODOS (CONOCIDO POR TODA LA TRIPULACIÓN)</span>
+            </label>
+        </div>
+
+        <!-- LISTA DE TICKS POR PERSONAJE JUGADOR (PJ) -->
+        <div style="margin-bottom: 18px;">
+            <div style="font-size: 0.7rem; color: var(--text-secondary); margin-bottom: 8px; letter-spacing: 1px;">PERSONAJES JUGADORES (PJs):</div>
+            {% set pcs = player_characters|default(get_player_characters()) %}
+            {% if pcs and pcs|length > 0 %}
+            <div style="display: flex; flex-direction: column; gap: 8px;" id="modalPlayersList">
+                {% for pc in pcs %}
+                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; background: rgba(0,0,0,0.4); padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 3px; font-size: 0.8rem;" id="modal_lbl_player_{{ pc.id }}">
+                    <input type="checkbox" class="modal-player-check" value="{{ pc.id }}" onchange="handleModalPlayerCheckChange()" style="accent-color: #00e5ff; cursor: pointer;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <img src="{{ pc.portrait|default('/static/img/default_avatar.png') }}" style="width: 28px; height: 28px; border-radius: 3px; object-fit: cover; border: 1px solid var(--border-color);" alt="{{ pc.name }}">
+                        <div>
+                            <span style="font-weight: bold; color: #fff;">🪖 {{ pc.name }}</span>
+                            <span style="font-size: 0.68rem; color: var(--text-secondary); margin-left: 6px;">{{ pc.role or pc.career|default('Operativo') }}</span>
+                        </div>
+                    </div>
+                    <div style="margin-left: auto;">
+                        {% if pc.assigned_user %}
+                        <span style="font-size: 0.65rem; color: var(--accent-green-bright); background: rgba(0, 255, 102, 0.1); border: 1px solid rgba(0, 255, 102, 0.3); padding: 2px 6px; border-radius: 2px;">
+                            👤 {{ pc.assigned_user.display_name or pc.assigned_user.username }}
+                        </span>
+                        {% else %}
+                        <span style="font-size: 0.65rem; color: var(--accent-amber); background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); padding: 2px 6px; border-radius: 2px;">
+                            LIBRE
+                        </span>
+                        {% endif %}
+                    </div>
+                </label>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="font-size: 0.75rem; color: var(--text-secondary); padding: 10px; background: rgba(0,0,0,0.3); border-radius: 3px;">
+                No hay Personajes Jugadores (PJs) registrados en la tripulación colonial.
+            </div>
+            {% endif %}
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 14px;">
+            <span id="modalKnownFeedback" style="font-size: 0.72rem; color: var(--accent-green-bright); font-weight: bold;"></span>
+            <div style="display: flex; gap: 10px;">
+                <button type="button" onclick="closeKnownModal()" style="background: transparent; border: 1px solid var(--border-color); color: var(--text-secondary); padding: 6px 14px; font-family: var(--font-mono); font-size: 0.75rem; border-radius: 3px; cursor: pointer;">
+                    CANCELAR
+                </button>
+                <button type="button" id="btnSaveModalKnown" onclick="saveModalKnown()" style="background: rgba(0, 229, 255, 0.2); border: 1px solid #00e5ff; color: #00e5ff; padding: 6px 16px; font-family: var(--font-mono); font-size: 0.75rem; font-weight: bold; border-radius: 3px; cursor: pointer;">
+                    💾 GUARDAR CAMBIOS
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let activeModalCharId = null;
+    let activeModalTriggerBtn = null;
+
+    function openKnownModal(charId, charName, btn) {
+        activeModalCharId = charId;
+        activeModalTriggerBtn = btn || document.getElementById('mtg-known-btn-' + charId);
+        
+        document.getElementById('knownModalCharName').textContent = 'INTELIGENCIA // ' + charName.toUpperCase();
+        document.getElementById('modalKnownFeedback').textContent = '';
+
+        const isKnownAll = activeModalTriggerBtn ? (activeModalTriggerBtn.getAttribute('data-known-all') === '1') : false;
+        let knownBy = [];
+        try {
+            knownBy = JSON.parse(activeModalTriggerBtn.getAttribute('data-known-by') || '[]');
+        } catch(e) {}
+
+        const allCheck = document.getElementById('modalKnownAllCheck');
+        if (allCheck) allCheck.checked = isKnownAll;
+
+        const checks = document.querySelectorAll('.modal-player-check');
+        checks.forEach(cb => {
+            const isChecked = isKnownAll || (knownBy && knownBy.map(String).includes(String(cb.value)));
+            cb.checked = isChecked;
+            const lbl = document.getElementById('modal_lbl_player_' + cb.value);
+            if (lbl) lbl.style.color = isChecked ? '#00e5ff' : 'var(--text-secondary)';
+        });
+
+        const modal = document.getElementById('knownModal');
+        if (modal) modal.style.display = 'flex';
+    }
+
+    function closeKnownModal() {
+        const modal = document.getElementById('knownModal');
+        if (modal) modal.style.display = 'none';
+        activeModalCharId = null;
+        activeModalTriggerBtn = null;
+    }
+
+    function toggleModalKnownAll(isAll) {
+        const checks = document.querySelectorAll('.modal-player-check');
+        checks.forEach(cb => {
+            cb.checked = isAll;
+            const lbl = document.getElementById('modal_lbl_player_' + cb.value);
+            if (lbl) lbl.style.color = isAll ? '#00e5ff' : 'var(--text-secondary)';
+        });
+    }
+
+    function handleModalPlayerCheckChange() {
+        const checks = document.querySelectorAll('.modal-player-check');
+        let allChecked = (checks.length > 0);
+        checks.forEach(cb => {
+            const lbl = document.getElementById('modal_lbl_player_' + cb.value);
+            if (cb.checked) {
+                if (lbl) lbl.style.color = '#00e5ff';
+            } else {
+                allChecked = false;
+                if (lbl) lbl.style.color = 'var(--text-secondary)';
+            }
+        });
+        const allCheck = document.getElementById('modalKnownAllCheck');
+        if (allCheck) allCheck.checked = allChecked;
+    }
+
+    function saveModalKnown() {
+        if (!activeModalCharId) return;
+
+        const isKnownAll = document.getElementById('modalKnownAllCheck').checked;
+        const playerIds = [];
+        document.querySelectorAll('.modal-player-check').forEach(cb => {
+            if (cb.checked) playerIds.push(cb.value);
+        });
+
+        const fb = document.getElementById('modalKnownFeedback');
+        const btnSave = document.getElementById('btnSaveModalKnown');
+        if (fb) fb.textContent = 'GUARDANDO...';
+        if (btnSave) btnSave.disabled = true;
+
+        fetch('/api/character/' + activeModalCharId + '/known_players', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                known_to_all: isKnownAll,
+                known_by: playerIds
+            })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (btnSave) btnSave.disabled = false;
+            if (data.success) {
+                if (fb) fb.textContent = '✓ GUARDADO';
+                if (window.SFX && typeof window.SFX.playSuccess === 'function') {
+                    window.SFX.playSuccess();
+                }
+
+                // Actualizar botón disparador si existe
+                if (activeModalTriggerBtn) {
+                    activeModalTriggerBtn.setAttribute('data-known-all', isKnownAll ? '1' : '0');
+                    activeModalTriggerBtn.setAttribute('data-known-by', JSON.stringify(playerIds));
+                    if (isKnownAll) {
+                        activeModalTriggerBtn.innerHTML = '● TODA LA TRIPULACIÓN';
+                        activeModalTriggerBtn.style.color = 'var(--accent-green-bright)';
+                    } else if (playerIds.length > 0) {
+                        activeModalTriggerBtn.innerHTML = '● ' + playerIds.length + ' PJ(s)';
+                        activeModalTriggerBtn.style.color = '#00e5ff';
+                    } else {
+                        activeModalTriggerBtn.innerHTML = '● OCULTO (0 PJs)';
+                        activeModalTriggerBtn.style.color = 'var(--accent-red)';
+                    }
+                }
+
+                setTimeout(() => {
+                    closeKnownModal();
+                }, 600);
+            } else {
+                if (fb) fb.textContent = '[ ERROR: ' + (data.error || 'Fallo') + ' ]';
+            }
+        })
+        .catch(err => {
+            if (btnSave) btnSave.disabled = false;
+            if (fb) fb.textContent = '[ ERROR: ' + err.message + ' ]';
+        });
+    }
+</script>
+{% endif %}
 {% endblock %}

@@ -7,7 +7,14 @@
         <h2 style="margin: 0; color: var(--accent-green-bright);">SESSION {{ session.session_number }}: {{ session.title|upper }}</h2>
         <div class="text-secondary font-mono mt-1" style="font-size: 0.9rem;">{{ session.date }}</div>
     </div>
-    <a href="{{ url_for('session_edit', session_id=session.id) }}" class="action-btn" style="text-decoration: none;">EDIT SESSION</a>
+    <div class="flex gap-2">
+        {% if is_gm %}
+        <button type="button" class="action-btn" onclick="openDebriefingModal('{{ session.id }}')" style="border-color: #ffd700; color: #ffd700; font-weight: bold; background: rgba(255, 215, 0, 0.1);">
+            🎖️ DEBRIEFING SESIÓN {{ session.session_number }} // ASIGNAR PX
+        </button>
+        {% endif %}
+        <a href="{{ url_for('session_edit', session_id=session.id) }}" class="action-btn" style="text-decoration: none;">EDIT SESSION</a>
+    </div>
 </div>
 
 <div class="card" style="margin-bottom: 20px; border-left: 3px solid var(--accent-amber);">
@@ -19,4 +26,8 @@
     <h3 class="text-primary" style="margin-top: 0;">LOG</h3>
     <div style="white-space: pre-wrap; font-family: var(--font-mono); font-size: 0.95rem; line-height: 1.6;">{{ session.log }}</div>
 </div>
+
+{% if is_gm %}
+    {% include 'partials/debriefing_modal.html' %}
+{% endif %}
 {% endblock %}

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WEYLAND-YUTANI // TACTICAL SURVEILLANCE FEED</title>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme-cyber-glass.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/scenes.css') }}">
+</head>
+<body class="player-stage-body theme-cyber-glass">
+
+    <!-- CONTENEDOR DE ESCENARIO CINEMÁTICO -->
+    <div class="stage-container" id="stage-root">
+
+        <!-- CAPA 1: FONDO DE ESCENARIO -->
+        <div class="stage-backdrop" id="stage-backdrop"></div>
+
+        <!-- CAPA 2: EFECTOS DE ATMÓSFERA E ILUMINACIÓN -->
+        <div class="stage-atmosphere-overlay atmosphere-normal" id="stage-atmosphere"></div>
+
+        <!-- CAPA 3: SCANLINES CRT RETRO-FUTURISTA -->
+        <div class="stage-scanlines"></div>
+
+        <!-- CAPA 4: HUD SUPERIOR MILITAR / LOCALIZACIÓN -->
+        <div class="stage-header-hud" id="stage-header-hud" style="display: none;">
+            <div class="stage-location-label">
+                <span class="live-dot" style="background: var(--accent-green-bright);"></span>
+                <span id="hud-location-name">LOCALIDAD</span>
+                <span style="color: #555;">//</span>
+                <span id="hud-feed-code" style="color: #7991a4;">LIVE FEED</span>
+            </div>
+            <h1 class="stage-scene-title" id="hud-scene-title">TÍTULO DE LA ESCENA</h1>
+            <div class="stage-status-badge" id="hud-status-badge">SISTEMAS OPERACIONALES</div>
+        </div>
+
+        <!-- CAPA 5: HUD LATERAL DERECHO (ROSTER DE PERSONAJES) -->
+        <aside class="stage-lateral-hud" id="stage-lateral-hud" style="display: none;">
+            <div class="stage-lateral-header">
+                <h3>
+                    <span>👤</span> PRESENCIA EN ESCENA
+                </h3>
+                <span class="stage-char-count" id="hud-char-count">0</span>
+            </div>
+
+            <div class="stage-roster-list" id="hud-roster-list">
+                <!-- Se inyectan las tarjetas de personajes activos dinámicamente -->
+            </div>
+        </aside>
+
+        <!-- CAPA 6: BANNER DE ALERTA DE CONTACTO / REVELACIÓN -->
+        <div id="alert-reveal-container"></div>
+
+        <!-- CAPA 7: PANTALLA DE ESPERA / STANDBY (CUANDO NO HAY ESCENA EN EL AIRE) -->
+        <div class="stage-standby-view" id="stage-standby" style="display: none;">
+            <div class="standby-radar-ring"></div>
+            <div class="standby-title">W-Y CORP // MUTHUR 6000 CENTRAL MONITORING</div>
+            <div class="standby-sub">SIN TRANSMISIÓN DE VÍDEO ACTIVA // SENSORES EN ESPERA...</div>
+            <div style="font-size: 0.75rem; color: #555; margin-top: 15px;">PULSA [F] O DOBLE CLIC PARA PANTALLA COMPLETA</div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS DIEGÉTICOS Y DE SINCRONIZACIÓN -->
+    <script src="{{ url_for('static', filename='js/audio-sfx.js') }}"></script>
+    <script>
+        // ESTADO LOCAL DE LA PANTALLA DE JUGADORES
+        let currentScene = {{ active_scene|tojson if active_scene else 'null' }};
+
+        // CANAL BROADCAST ENTRE NAVEGADORES (0ms LATENCIA)
+        const sceneChannel = new BroadcastChannel('rpg_scenes_sync');
+
+        // Escuchar eventos en vivo desde la ventana del Director
+        sceneChannel.onmessage = (event) => {
+            const data = event.data || {};
+            if (data.type === 'SCENE_CHANGE' || data.type === 'SCENE_UPDATE') {
+                renderScene(data.scene);
+                if (data.alertReveal) {
+                    showContactAlert(data.alertReveal);
+                }
+            }
+        };
+
+        function renderScene(scene) {
+            currentScene = scene;
+            const root = document.getElementById('stage-root');
+            const backdropEl = document.getElementById('stage-backdrop');
+            const atmoEl = document.getElementById('stage-atmosphere');
+            const headerHud = document.getElementById('stage-header-hud');
+            const lateralHud = document.getElementById('stage-lateral-hud');
+            const standbyEl = document.getElementById('stage-standby');
+
+            if (!scene) {
+                // Modo Standby
+                backdropEl.style.backgroundImage = 'none';
+                atmoEl.className = 'stage-atmosphere-overlay atmosphere-normal';
+                headerHud.style.display = 'none';
+                lateralHud.style.display = 'none';
+                standbyEl.style.display = 'flex';
+                return;
+            }
+
+            // Ocultar standby y mostrar HUDs
+            standbyEl.style.display = 'none';
+            headerHud.style.display = 'flex';
+            lateralHud.style.display = 'flex';
+
+            // 1. FONDO DE LOCALIZACIÓN
+            const bgUrl = scene.backdrop || '';
+            if (bgUrl) {
+                backdropEl.style.backgroundImage = `url("${bgUrl}")`;
+                backdropEl.style.opacity = '1';
+            } else {
+                backdropEl.style.backgroundImage = 'none';
+            }
+
+            // 2. ATMÓSFERA E ILUMINACIÓN
+            const atmo = scene.atmosphere || 'normal';
+            atmoEl.className = `stage-atmosphere-overlay atmosphere-${atmo}`;
+
+            // 3. ENCABEZADO SUPERIOR
+            document.getElementById('hud-location-name').textContent = scene.location_name || 'LOCALIDAD DESCONOCIDA';
+            document.getElementById('hud-scene-title').textContent = scene.name || 'ESCENA ACTIVA';
+            document.getElementById('hud-status-badge').textContent = scene.status_badge || `ESTADO: ${atmo.toUpperCase()}`;
+
+            // 4. ROSTER LATERAL (FILTRAR SOLO LOS VISIBLES PARA JUGADORES)
+            const visibleChars = (scene.characters || []).filter(c => c.visible !== false);
+            document.getElementById('hud-char-count').textContent = visibleChars.length;
+
+            const rosterListEl = document.getElementById('hud-roster-list');
+            if (visibleChars.length === 0) {
+                rosterListEl.innerHTML = `
+                    <div style="font-family: 'Share Tech Mono', monospace; font-size: 0.8rem; color: #7991a4; text-align: center; padding: 25px 0;">
+                        SIN EFECTIVOS EN EL SECTOR
+                    </div>
+                `;
+            } else {
+                rosterListEl.innerHTML = visibleChars.map(char => {
+                    const isPc = char.is_pc;
+                    const portrait = char.portrait || '';
+                    return `
+                        <div class="stage-char-card ${isPc ? 'pc' : 'npc'}">
+                            <div class="stage-char-portrait" 
+                                 style="background-image: url('${portrait}');"></div>
+                            
+                            <div class="stage-char-details">
+                                <span class="stage-char-name">${char.name}</span>
+                                <span class="stage-char-role">${char.role || (isPc ? 'Tripulante' : 'Colono')}</span>
+                                
+                                <div class="stage-char-badge-row">
+                                    <span class="stage-pill ${isPc ? 'pc' : 'npc'}">
+                                        ${isPc ? 'PJ' : 'PNJ'}
+                                    </span>
+                                    ${char.status ? `
+                                        <span class="stage-pill status">
+                                            ${char.status}
+                                        </span>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function showContactAlert(name) {
+            if (window.SFX) SFX.playAlert();
+            const container = document.getElementById('alert-reveal-container');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'reveal-alert-toast';
+            alertDiv.innerHTML = `
+                <span style="font-size: 2rem;">⚠️</span>
+                <div>
+                    <div style="font-size: 0.8rem; color: #ffaaaa;">ADVERTENCIA: CONTACTO VISUAL DETECTADO</div>
+                    <div style="font-size: 1.3rem; font-weight: bold; color: #fff;">${name}</div>
+                </div>
+            `;
+            container.appendChild(alertDiv);
+
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3600);
+        }
+
+        // FALLBACK DE POLLING (CADA 3 SEGUNDOS POR SI SE VISUALIZA DESDE OTRO DISPOSITIVO O NAVEGADOR)
+        function pollActiveScene() {
+            fetch('/api/scenes/active')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        // Comparar si cambió de id o contenido
+                        const newScene = data.scene;
+                        const currentId = currentScene ? currentScene.id : null;
+                        const newId = newScene ? newScene.id : null;
+                        
+                        // Si difiere la escena o si la escena actual cambió su número de personajes o atmósfera
+                        if (currentId !== newId || 
+                            JSON.stringify(newScene) !== JSON.stringify(currentScene)) {
+                            renderScene(newScene);
+                        }
+                    }
+                })
+                .catch(() => {});
+        }
+
+        // CONTROL DE PANTALLA COMPLETA (F o DOBLE CLIC)
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            }
+        }
+
+        document.addEventListener('dblclick', toggleFullscreen);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            }
+        });
+
+        // INICIALIZACIÓN
+        document.addEventListener('DOMContentLoaded', () => {
+            renderScene(currentScene);
+            setInterval(pollActiveScene, 3000);
+        });
+    </script>
+</body>
+</html>
+

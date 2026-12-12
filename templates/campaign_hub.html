@@ -1,0 +1,1493 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto; padding-bottom: 50px;">
+
+    <!-- ==============================================================
+         CABECERA TÁCTICA: ESTADO DE LA COLONIA Y CONTROL TEMPORAL
+         ============================================================== -->
+    <div class="card" style="border-left: 4px solid var(--accent-green-bright); margin-bottom: 20px; padding: 18px 22px; background: rgba(4, 16, 9, 0.88);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+            <div>
+                <div style="font-size: 0.72rem; color: var(--text-secondary); font-family: var(--font-mono); letter-spacing: 2px;">
+                    WEYLAND-YUTANI // GESTIÓN DE CAMPAÑA & OPERACIONES COLONIALES
+                </div>
+                <h1 style="margin: 4px 0 6px 0; font-size: 1.6rem; letter-spacing: 1.5px; color: var(--accent-green-bright); display: flex; align-items: center; gap: 10px;">
+                    <span>🛰️</span> {{ campaign.name|default('TAU CETI')|upper }} // CAPÍTULO {{ campaign.chapter|default('02') }}
+                </h1>
+                <div style="font-size: 0.82rem; color: var(--text-secondary); font-family: var(--font-mono); display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+                    <span>ESTADO: <strong style="color: var(--accent-green-bright);">ONLINE</strong></span>
+                    <span>ESTABILIDAD: <strong id="headerStabilityBadge" style="color: {% if stability_val >= 7 %}var(--accent-green-bright){% elif stability_val >= 4 %}var(--accent-amber){% else %}var(--accent-red){% endif %};">[ {{ stability_val }}/10 — {{ stability_label }} ]</strong></span>
+                    <span>ESTACIÓN ORBITAL: <strong style="color: var(--accent-red);">TALOS I (PERDIDA)</strong></span>
+                </div>
+            </div>
+
+            <!-- Widget de Control Temporal Colonial -->
+            <div style="display: flex; align-items: center; gap: 12px; background: rgba(0, 0, 0, 0.65); padding: 8px 14px; border: 1px solid var(--border-color); border-radius: 4px;">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-size: 0.65rem; color: var(--text-secondary); font-family: var(--font-mono); letter-spacing: 1px;">CRONOGRAMA COLONIAL</span>
+                    <span id="displayCurrentDay" style="font-size: 1.15rem; font-weight: bold; color: var(--accent-green-bright); font-family: var(--font-mono);">
+                        DÍA {{ current_day }} // {{ current_month_name }} {{ current_year }}
+                    </span>
+                    <span id="displayCurrentCycle" style="font-size: 0.7rem; color: var(--accent-amber); font-family: var(--font-mono);">
+                        {{ campaign.current_cycle|default('CICLO 03 // TURNO ALFA') }}
+                    </span>
+                </div>
+                {% if is_gm %}
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <div style="display: flex; gap: 4px;">
+                        <button type="button" class="action-btn" onclick="stepColonyTime(-1)" style="font-size: 0.7rem; padding: 2px 6px;" title="Retroceder 1 Día Colonial">-1 DÍA</button>
+                        <button type="button" class="action-btn" onclick="stepColonyTime(1)" style="font-size: 0.7rem; padding: 2px 6px; color: var(--accent-green-bright); border-color: var(--accent-green-bright);" title="Avanzar 1 Día Colonial">+1 DÍA</button>
+                    </div>
+                    <button type="button" class="action-btn" onclick="openTimeModal()" style="font-size: 0.65rem; padding: 2px 6px; border-color: var(--accent-amber); color: var(--accent-amber);" title="Ajustar Mes, Día, Ciclo y Estabilidad">⚙️ FECHA / PARÁMETROS</button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ==============================================================
+         BARRA SUPERIOR DE PESTAÑAS (TABS)
+         ============================================================== -->
+    <div class="char-sheet-tab-bar" style="display: flex; gap: 10px; margin-bottom: 22px; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; flex-wrap: wrap;">
+        <button type="button" class="char-tab-btn {% if active_tab == 'context' %}active-tab{% endif %}" id="tabBtn_context" onclick="switchCampaignTab('context')">
+            <span style="font-size: 1rem;">📁</span> CONTEXTO & TRASFONDO PÚBLICO
+        </button>
+        {% if is_gm %}
+        <button type="button" class="char-tab-btn {% if active_tab == 'calendar' %}active-tab{% endif %}" id="tabBtn_calendar" onclick="switchCampaignTab('calendar')">
+            <span style="font-size: 1rem;">📱</span> AGENDA DE MESES & HITOS ({{ events|length }})
+        </button>
+        <button type="button" class="char-tab-btn {% if active_tab == 'gm' %}active-tab{% endif %}" id="tabBtn_gm" onclick="switchCampaignTab('gm')" style="border-color: rgba(255, 30, 66, 0.4); color: var(--accent-red);">
+            <span style="font-size: 1rem;">🔒</span> GUÍA DEL DIRECTOR & IA ASISTENTE
+        </button>
+        {% else %}
+        <button type="button" class="char-tab-btn {% if active_tab == 'calendar' %}active-tab{% endif %}" id="tabBtn_calendar" onclick="switchCampaignTab('calendar')">
+            <span style="font-size: 1rem;">📜</span> HECHOS YA OCURRIDOS ({{ events|length }})
+        </button>
+        {% endif %}
+
+        <div style="margin-left: auto; display: flex; align-items: center; gap: 10px;">
+            <a href="{{ url_for('sessions') }}" class="action-btn" style="text-decoration: none; font-size: 0.78rem; padding: 6px 12px;">
+                📜 DIARIO DE SESIONES &rarr;
+            </a>
+        </div>
+    </div>
+
+    <!-- ==============================================================
+         PESTAÑA 1: CONTEXTO & TRASFONDO PÚBLICO
+         ============================================================== -->
+    <div id="pane-context" style="display: {% if active_tab == 'context' %}block{% else %}none{% endif %};">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <h3 style="margin: 0; color: var(--accent-green-bright); display: flex; align-items: center; gap: 8px;">
+                <span>📖</span> SITUACIÓN PÚBLICA DEL SECTOR Y LA COLONIA
+            </h3>
+            {% if is_gm %}
+            <button type="button" class="action-btn" id="btnToggleContextEdit" onclick="toggleContextEdit()" style="padding: 5px 12px; font-size: 0.78rem;">
+                ✏️ EDITAR TRASFONDO
+            </button>
+            {% endif %}
+        </div>
+
+        <!-- MODO VISTA: TRASFONDO PÚBLICO -->
+        <div id="contextViewContainer" style="display: flex; flex-direction: column; gap: 18px;">
+            <!-- Fila 1: Premisa y Situación Actual -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 15px;">
+                <div class="card" style="border-left: 3px solid var(--accent-green-bright);">
+                    <div class="box-label" style="margin: -15px -15px 12px -15px;">PREMISA PÚBLICA DE LA EXPEDICIÓN</div>
+                    <p id="dispPublicSynopsis" class="font-mono" style="line-height: 1.6; font-size: 0.9rem; margin: 0; white-space: pre-wrap;">{{ campaign.public_synopsis|default('La expedición investiga el sector de Tau Ceti tras la pérdida de contacto con Talos I.') }}</p>
+                </div>
+
+                <div class="card" style="border-left: 3px solid var(--accent-amber);">
+                    <div class="box-label" style="margin: -15px -15px 12px -15px; color: var(--accent-amber);">SITUACIÓN ACTUAL EN LA COLONIA</div>
+                    <p id="dispPublicSituation" class="font-mono" style="line-height: 1.6; font-size: 0.9rem; margin: 0; white-space: pre-wrap;">{{ campaign.public_situation|default('Colonia en estado de tensión operacional y racionamiento de suministros.') }}</p>
+                </div>
+            </div>
+
+            <!-- Fila 2: Lore Oficial y Especificaciones de Tau Ceti -->
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 12px;">
+                    <span style="font-family: var(--font-mono); font-weight: bold; color: var(--accent-green-bright); font-size: 0.85rem;">
+                        🌐 ESPECIFICACIÓN DE LORE & AMBIENTACIÓN COLONIAL (OFICIAL W-Y)
+                    </span>
+                    <span style="font-size: 0.72rem; color: var(--text-secondary); font-family: var(--font-mono);">CLEARANCE: PÚBLICO</span>
+                </div>
+                <div id="dispLorePublic" style="font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.6; white-space: pre-wrap; color: var(--text-primary); max-height: 380px; overflow-y: auto; padding-right: 8px;">{{ campaign.lore_public }}</div>
+            </div>
+
+            <!-- Fila 3: Sesiones Relacionadas y Crónica Reciente -->
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 12px;">
+                    <span style="font-family: var(--font-mono); font-weight: bold; color: var(--accent-green-bright); font-size: 0.85rem;">
+                        📜 CRÓNICA DE SESIONES JUGADAS ({{ sessions|length }})
+                    </span>
+                    <a href="{{ url_for('sessions') }}" style="color: var(--accent-green-bright); font-size: 0.75rem; font-family: var(--font-mono); text-decoration: none;">VER DIARIO COMPLETO &rarr;</a>
+                </div>
+
+                {% if sessions and sessions|length > 0 %}
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    {% for s in sessions[:3] %}
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 14px; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); border-radius: 3px; gap: 15px;">
+                        <div style="flex: 1;">
+                            <a href="{{ url_for('session_view', session_id=s.id) }}" style="font-family: var(--font-mono); font-weight: bold; color: var(--accent-green-bright); font-size: 0.9rem; text-decoration: none;">
+                                SESIÓN {{ s.session_number }}: {{ s.title|upper }}
+                            </a>
+                            <div style="font-size: 0.8rem; color: var(--text-secondary); font-family: var(--font-mono); margin-top: 4px;">
+                                {{ s.summary|truncate(160) }}
+                            </div>
+                        </div>
+                        <div style="text-align: right; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary); white-space: nowrap;">
+                            {{ s.date }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div style="padding: 15px; text-align: center; color: var(--text-secondary); font-family: var(--font-mono); font-size: 0.85rem;">
+                    No hay sesiones registradas en el diario todavía. Puedes crear la primera desde el <a href="{{ url_for('sessions') }}" style="color: var(--accent-green-bright);">Diario de Sesiones</a>.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- MODO EDICIÓN: FORMULARIO IN-PLACE DEL TRASFONDO PÚBLICO (SOLO GM) -->
+        {% if is_gm %}
+        <div id="contextEditContainer" style="display: none; flex-direction: column; gap: 16px; background: rgba(3, 12, 6, 0.95); border: 1px solid var(--accent-green-bright); padding: 20px; border-radius: 4px; box-shadow: 0 0 20px rgba(0, 255, 102, 0.2);">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--accent-green-bright); padding-bottom: 10px;">
+                <span style="font-family: var(--font-mono); font-weight: bold; color: var(--accent-green-bright); font-size: 1rem;">
+                    ✏️ EDITOR DE CONTEXTO Y TRASFONDO PÚBLICO
+                </span>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn-cancel-dossier" onclick="cancelContextEdit()">✕ CANCELAR</button>
+                    <button type="button" class="btn-save-dossier" onclick="submitContextSave()">💾 GUARDAR TRASFONDO</button>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px;">
+                <div class="form-group">
+                    <label class="form-label">NOMBRE DE LA CAMPAÑA / ASENTAMIENTO</label>
+                    <input type="text" id="edit_campaign_name" value="{{ campaign.name|default('TAU CETI') }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">CAPÍTULO / ARCO ACTUAL</label>
+                    <input type="text" id="edit_campaign_chapter" value="{{ campaign.chapter|default('02') }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label text-warning">PREMISA PÚBLICA (DE QUÉ VA LA CAMPAÑA PARA LA TRIPULACIÓN)</label>
+                <textarea id="edit_public_synopsis" rows="3">{{ campaign.public_synopsis|default('') }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label text-warning">SITUACIÓN OPERACIONAL ACTUAL DE LA COLONIA</label>
+                <textarea id="edit_public_situation" rows="3">{{ campaign.public_situation|default('') }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">LORE OFICIAL COMPLETO (INFORMACIÓN PÚBLICA Y PLANETARIA)</label>
+                <textarea id="edit_lore_public" rows="12">{{ campaign.lore_public|default('') }}</textarea>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 10px;">
+                <span id="contextSaveFeedback" style="font-size: 0.8rem; font-family: var(--font-mono); color: var(--accent-green-bright);"></span>
+                <button type="button" class="btn-save-dossier" onclick="submitContextSave()">💾 GUARDAR TRASFONDO</button>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ==============================================================
+         PESTAÑA 2: CALENDARIO COLONIAL DE GESTIÓN & HITOS TEMPORALES
+         ============================================================== -->
+    <div id="pane-calendar" style="display: {% if active_tab == 'calendar' %}block{% else %}none{% endif %};">
+        
+        {% if not is_gm %}
+        <!-- ==============================================================
+             VISTA PARA JUGADORES: ÚNICA Y ESTRICTAMENTE HECHOS YA OCURRIDOS
+             ============================================================== -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+            <div>
+                <h3 style="margin: 0; color: var(--accent-green-bright); display: flex; align-items: center; gap: 8px;">
+                    <span>📜</span> REGISTRO DE HECHOS OCURRIDOS // HISTORIAL COLONIAL
+                </h3>
+                <div style="font-size: 0.78rem; color: var(--text-secondary); font-family: var(--font-mono); margin-top: 3px;">
+                    Registro oficial y desclasificado de sucesos acontecidos, crisis superadas y resoluciones de la tripulación hasta el Día {{ current_day }} de {{ current_month_name }} {{ current_year }}.
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtros Rápidos de Hechos Ocurridos -->
+        <div style="display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; background: rgba(0,0,0,0.5); padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 4px;">
+            <button type="button" class="action-btn filter-btn active" data-player-filter="all" onclick="filterPlayerEvents('all', this)" style="padding: 4px 10px; font-size: 0.75rem;">
+                TODOS LOS HECHOS ({{ events|length }})
+            </button>
+            <button type="button" class="action-btn filter-btn" data-player-filter="completed" onclick="filterPlayerEvents('completed', this)" style="padding: 4px 10px; font-size: 0.75rem; border-color: var(--accent-green-bright); color: var(--accent-green-bright);">
+                ✓ CUMPLIDOS / RESUELTOS
+            </button>
+            <button type="button" class="action-btn filter-btn" data-player-filter="averted" onclick="filterPlayerEvents('averted', this)" style="padding: 4px 10px; font-size: 0.75rem; border-color: #00f0ff; color: #00f0ff;">
+                🛡️ EVITADOS POR TRIPULACIÓN
+            </button>
+            <button type="button" class="action-btn filter-btn" data-player-filter="failed" onclick="filterPlayerEvents('failed', this)" style="padding: 4px 10px; font-size: 0.75rem; border-color: var(--accent-red); color: var(--accent-red);">
+                ✕ INCIDENTES / TRAGEDIAS
+            </button>
+        </div>
+
+        <!-- Lista Cronológica de Hechos Ocurridos -->
+        <div id="playerEventsContainer" style="display: flex; flex-direction: column; gap: 14px;">
+            {% for evt in events %}
+            <div class="card player-event-card"
+                 data-status="{{ evt.status }}"
+                 data-type="{{ evt.type }}"
+                 style="border-left: 4px solid {% if evt.status == 'failed' %}var(--accent-red){% elif evt.status == 'averted' %}#00f0ff{% else %}var(--accent-green-bright){% endif %}; padding: 14px 18px;">
+                
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;">
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <span style="font-family: var(--font-mono); font-weight: bold; font-size: 0.95rem; background: rgba(0,0,0,0.7); border: 1px solid var(--border-color); padding: 3px 8px; border-radius: 3px; color: var(--accent-green-bright);">
+                            DÍA {{ evt.day }}
+                        </span>
+                        {% if evt.cycle %}
+                        <span style="font-size: 0.72rem; color: var(--text-secondary); font-family: var(--font-mono);">{{ evt.cycle }}</span>
+                        {% endif %}
+                        <span style="font-size: 0.68rem; font-family: var(--font-mono); padding: 2px 6px; border-radius: 2px; text-transform: uppercase; background: rgba(0, 255, 102, 0.12); border: 1px solid var(--accent-green-bright); color: var(--accent-green-bright);">
+                            🏷️ {{ evt.type|upper }}
+                        </span>
+                        <span style="font-size: 0.68rem; font-family: var(--font-mono); padding: 2px 6px; background: rgba(0, 255, 102, 0.08); border: 1px solid rgba(0, 255, 102, 0.3); color: var(--accent-green-bright); border-radius: 2px;">
+                            PUBLIC RECORD
+                        </span>
+                    </div>
+
+                    <span style="font-size: 0.75rem; font-family: var(--font-mono); font-weight: bold; color: {% if evt.status == 'completed' %}var(--accent-green-bright){% elif evt.status == 'failed' %}var(--accent-red){% else %}#00f0ff{% endif %};">
+                        ● {{ evt.status|upper }}
+                    </span>
+                </div>
+
+                <h4 style="margin: 0 0 6px 0; font-family: var(--font-mono); font-size: 1.05rem; color: var(--accent-green-bright);">
+                    {{ evt.title|upper }}
+                </h4>
+                <div style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-primary); line-height: 1.5; white-space: pre-wrap;">{{ evt.description }}</div>
+
+                {% if evt.outcome_notes %}
+                <div style="margin-top: 8px; padding: 6px 10px; background: rgba(0, 0, 0, 0.4); border-left: 2px solid var(--accent-green-bright); font-size: 0.78rem; font-family: var(--font-mono); color: var(--text-secondary);">
+                    <strong>DESENLACE CONFIRMADO:</strong> {{ evt.outcome_notes }}
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="card" style="text-align: center; padding: 30px; color: var(--text-secondary); font-family: var(--font-mono);">
+                NO CONSTAN HECHOS REGISTRADOS EN EL ARCHIVO COLONIAL HASTA LA FECHA.
+            </div>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <!-- ==============================================================
+             VISTA PARA EL DIRECTOR DE JUEGO: AGENDA TIPO MÓVIL (MES & DÍAS)
+             ============================================================== -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+            <div>
+                <h3 style="margin: 0; color: var(--accent-green-bright); display: flex; align-items: center; gap: 8px;">
+                    <span>📱</span> AGENDA DE MESES & GESTIÓN TEMPORAL COLONIAL
+                </h3>
+                <div style="font-size: 0.78rem; color: var(--text-secondary); font-family: var(--font-mono); margin-top: 3px;">
+                    Agenda interactiva tipo móvil con meses y días para gestionar el paso del tiempo colonial, programar hitos y supervisar contingencias.
+                </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="action-btn" onclick="openPredictModal()" style="border-color: #00f0ff; color: #00f0ff; background: rgba(0, 240, 255, 0.1);">
+                    🤖 ASESORÍA MU/TH/UR: PROYECTAR IMPACTO
+                </button>
+                <button type="button" class="action-btn" onclick="openEventModal('new')" style="background: rgba(0, 255, 102, 0.15);">
+                    + PROGRAMAR NUEVO HITO
+                </button>
+            </div>
+        </div>
+
+        <!-- Selector de Modo de Visualización (Agenda vs Lista Completa) -->
+        <div style="display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+            <button type="button" class="action-btn active" id="btnViewAgenda" onclick="switchCalendarView('agenda')" style="font-size: 0.8rem; padding: 5px 14px;">
+                📱 VISTA AGENDA (MES & DÍAS)
+            </button>
+            <button type="button" class="action-btn" id="btnViewList" onclick="switchCalendarView('list')" style="font-size: 0.8rem; padding: 5px 14px;">
+                📋 LISTA CRONOLÓGICA ({{ events|length }})
+            </button>
+        </div>
+
+        <!-- MODO 1: AGENDA INTERACTIVA TIPO MÓVIL (MES & DÍAS) -->
+        <div id="viewAgendaContainer" style="display: grid; grid-template-columns: minmax(320px, 1.35fr) minmax(280px, 1fr); gap: 18px; align-items: start;">
+            <!-- COLUMNA IZQUIERDA: CALENDARIO MENSUAL -->
+            <div class="card" style="border: 1px solid var(--accent-green-bright); background: rgba(4, 14, 8, 0.9); padding: 16px;">
+                <!-- Navegación del Mes -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <button type="button" class="action-btn" onclick="navMonth(-1)" style="font-size: 0.72rem; padding: 4px 8px;" title="Mes anterior">◀ MES</button>
+                        <button type="button" class="action-btn" onclick="navMonth(1)" style="font-size: 0.72rem; padding: 4px 8px;" title="Mes siguiente">MES ▶</button>
+                    </div>
+                    <div style="text-align: center;">
+                        <span id="calMonthTitle" style="font-family: var(--font-mono); font-size: 1.15rem; font-weight: bold; color: var(--accent-green-bright); letter-spacing: 1.5px;">
+                            {{ current_month_name }} {{ current_year }}
+                        </span>
+                    </div>
+                    <button type="button" class="action-btn" onclick="jumpToCurrentDay()" style="font-size: 0.72rem; padding: 4px 10px; border-color: var(--accent-amber); color: var(--accent-amber);" title="Volver al día actual de la campaña">
+                        🎯 IR A HOY
+                    </button>
+                </div>
+
+                <!-- Barra de Paso del Tiempo -->
+                <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.55); padding: 6px 12px; border: 1px solid var(--border-color); border-radius: 3px; margin-bottom: 14px; font-family: var(--font-mono); font-size: 0.75rem; flex-wrap: wrap; gap: 6px;">
+                    <span style="color: var(--text-secondary); font-size: 0.72rem;">PASO DEL TIEMPO:</span>
+                    <div style="display: flex; gap: 6px;">
+                        <button type="button" class="action-btn" onclick="stepColonyTime(-1)" style="font-size: 0.7rem; padding: 2px 8px;" title="Retroceder 1 Día">-1 DÍA</button>
+                        <button type="button" class="action-btn" onclick="stepColonyTime(1)" style="font-size: 0.7rem; padding: 2px 8px; color: var(--accent-green-bright); border-color: var(--accent-green-bright);" title="Avanzar 1 Día">+1 DÍA</button>
+                        <button type="button" class="action-btn" onclick="stepColonyTime(7)" style="font-size: 0.7rem; padding: 2px 8px;" title="Avanzar 1 Semana">+7 DÍAS</button>
+                        <button type="button" class="action-btn" onclick="openTimeModal()" style="font-size: 0.7rem; padding: 2px 8px; border-color: var(--accent-amber); color: var(--accent-amber);" title="Configurar parámetros temporales">⚙️</button>
+                    </div>
+                </div>
+
+                <!-- Cabecera de Días de la Semana -->
+                <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; margin-bottom: 6px; font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-secondary); font-weight: bold;">
+                    <div>LUN</div><div>MAR</div><div>MIÉ</div><div>JUE</div><div>VIE</div><div>SÁB</div><div>DOM</div>
+                </div>
+
+                <!-- Cuadrícula de Días (Generada Dinámicamente) -->
+                <div id="calendarMonthGrid" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;">
+                    <!-- Inyectado por JS -->
+                </div>
+
+                <!-- Leyenda cromática táctica -->
+                <div style="display: flex; gap: 12px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border-color); font-size: 0.68rem; font-family: var(--font-mono); color: var(--text-secondary); flex-wrap: wrap;">
+                    <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent-green-bright); display: inline-block;"></span> Pasado / Resuelto</span>
+                    <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent-amber); display: inline-block;"></span> Día Actual</span>
+                    <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #00f0ff; display: inline-block;"></span> Futuro Público</span>
+                    <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent-red); display: inline-block;"></span> Secreto DJ</span>
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA: INSPECTOR DE AGENDA DEL DÍA SELECCIONADO -->
+            <div class="card" style="border: 1px solid var(--border-color); background: rgba(4, 10, 6, 0.95); padding: 16px; min-height: 420px; display: flex; flex-direction: column;">
+                <div style="border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+                        <span style="font-size: 0.68rem; font-family: var(--font-mono); color: var(--text-secondary); letter-spacing: 1px;">
+                            📱 AGENDA DEL DÍA SELECCIONADO
+                        </span>
+                        <div id="agendaDayStatusBadge"></div>
+                    </div>
+                    <h4 style="margin: 4px 0 0 0; color: var(--accent-green-bright); font-family: var(--font-mono); font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
+                        <span>📅</span> DÍA <span id="agendaSelectedDayText">{{ current_day }}</span> DE <span id="agendaSelectedMonthText">{{ current_month_name }}</span> <span id="agendaSelectedYearText">{{ current_year }}</span>
+                    </h4>
+                </div>
+
+                <!-- Botones de Acción para el Día Seleccionado -->
+                <div style="display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap;">
+                    <button type="button" class="action-btn" id="btnSetAsCurrentDay" onclick="setColonyToSelectedDay()" style="font-size: 0.72rem; padding: 5px 8px; border-color: var(--accent-amber); color: var(--accent-amber); flex: 1;">
+                        ⏱️ FIJAR COMO DÍA ACTUAL
+                    </button>
+                    <button type="button" class="action-btn" onclick="openEventModalForSelectedDay()" style="font-size: 0.72rem; padding: 5px 8px; background: rgba(0, 255, 102, 0.15); flex: 1;">
+                        + PROGRAMAR HITO
+                    </button>
+                </div>
+
+                <!-- Lista de Hitos en el Día Seleccionado -->
+                <div id="agendaDayEventsList" style="display: flex; flex-direction: column; gap: 10px; flex: 1; overflow-y: auto; max-height: 460px; padding-right: 4px;">
+                    <!-- Inyectado por JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- MODO 2: LISTA CRONOLÓGICA COMPLETA DE HITOS (OPCIONAL) -->
+        <div id="viewListContainer" style="display: none; flex-direction: column; gap: 14px;">
+            <!-- Barra de Filtros de Lista -->
+            <div style="display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; background: rgba(0,0,0,0.5); padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 4px;">
+                <button type="button" class="action-btn filter-btn active" data-filter="all" onclick="filterMilestones('all', this)" style="padding: 4px 10px; font-size: 0.75rem;">
+                    TODOS ({{ events|length }})
+                </button>
+                <button type="button" class="action-btn filter-btn" data-filter="past" onclick="filterMilestones('past', this)" style="padding: 4px 10px; font-size: 0.75rem;">
+                    ⏮️ HISTORIAL ({{ past_events|length }})
+                </button>
+                <button type="button" class="action-btn filter-btn" data-filter="active" onclick="filterMilestones('active', this)" style="padding: 4px 10px; font-size: 0.75rem; border-color: var(--accent-amber); color: var(--accent-amber);">
+                    🔴 HOY / EN CURSO ({{ active_events|length }})
+                </button>
+                <button type="button" class="action-btn filter-btn" data-filter="future" onclick="filterMilestones('future', this)" style="padding: 4px 10px; font-size: 0.75rem; border-color: #00f0ff; color: #00f0ff;">
+                    🔮 QUÉ PUEDE PASAR ({{ future_events|length }})
+                </button>
+                <button type="button" class="action-btn filter-btn" data-filter="secret" onclick="filterMilestones('secret', this)" style="padding: 4px 10px; font-size: 0.75rem; border-color: var(--accent-red); color: var(--accent-red);">
+                    🔒 SECRETOS DEL DJ
+                </button>
+            </div>
+
+            <!-- Contenedor de Tarjetas de Hito Temporal -->
+            <div id="milestonesContainer" style="display: flex; flex-direction: column; gap: 14px;">
+                {% for evt in events %}
+                {% set evt_day = evt.day|default(0)|int %}
+                {% set is_past = evt_day < current_day or evt.status in ['completed', 'failed', 'averted'] %}
+                {% set is_today = evt_day == current_day and evt.status == 'active' %}
+                {% set is_future = evt_day > current_day and evt.status == 'pending' %}
+                
+                <div class="card milestone-card" 
+                     id="event-card-{{ evt.id }}"
+                     data-day="{{ evt.day }}"
+                     data-status="{{ evt.status }}"
+                     data-secret="{{ '1' if evt.is_secret else '0' }}"
+                     data-is-past="{{ '1' if is_past else '0' }}"
+                     data-is-today="{{ '1' if is_today else '0' }}"
+                     data-is-future="{{ '1' if is_future else '0' }}"
+                     style="border-left: 4px solid {% if evt.is_secret %}var(--accent-red){% elif is_today %}var(--accent-amber){% elif is_future %}#00f0ff{% else %}var(--accent-green-bright){% endif %}; padding: 14px 18px; position: relative;">
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;">
+                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <span style="font-family: var(--font-mono); font-weight: bold; font-size: 0.95rem; background: rgba(0,0,0,0.7); border: 1px solid var(--border-color); padding: 3px 8px; border-radius: 3px; color: {% if evt.day == current_day %}var(--accent-amber){% elif evt.day > current_day %}#00f0ff{% else %}var(--accent-green-bright){% endif %};">
+                                DÍA {{ evt.day }}
+                            </span>
+                            {% if evt.cycle %}
+                            <span style="font-size: 0.72rem; color: var(--text-secondary); font-family: var(--font-mono);">{{ evt.cycle }}</span>
+                            {% endif %}
+
+                            <span style="font-size: 0.68rem; font-family: var(--font-mono); padding: 2px 6px; border-radius: 2px; text-transform: uppercase;
+                                {% if evt.type == 'xenomorph' %}background: rgba(255, 30, 66, 0.2); border: 1px solid var(--accent-red); color: var(--accent-red);
+                                {% elif evt.type == 'logistics' %}background: rgba(0, 240, 255, 0.15); border: 1px solid #00f0ff; color: #00f0ff;
+                                {% elif evt.type == 'corporate' %}background: rgba(245, 158, 11, 0.15); border: 1px solid var(--accent-amber); color: var(--accent-amber);
+                                {% else %}background: rgba(0, 255, 102, 0.12); border: 1px solid var(--accent-green-bright); color: var(--accent-green-bright);{% endif %}">
+                                🏷️ {{ evt.type|upper }}
+                            </span>
+
+                            {% if evt.is_secret %}
+                            <span style="font-size: 0.68rem; font-family: var(--font-mono); padding: 2px 6px; background: rgba(255, 0, 0, 0.2); border: 1px solid var(--accent-red); color: var(--accent-red); font-weight: bold; border-radius: 2px;">
+                                🔒 CLASIFICADO (SOLO DJ)
+                            </span>
+                            {% else %}
+                            <span style="font-size: 0.68rem; font-family: var(--font-mono); padding: 2px 6px; background: rgba(0, 255, 102, 0.08); border: 1px solid rgba(0, 255, 102, 0.3); color: var(--accent-green-bright); border-radius: 2px;">
+                                PUBLIC RECORD
+                            </span>
+                            {% endif %}
+
+                            {% if evt.stability_impact and evt.stability_impact != 0 %}
+                            <span style="font-size: 0.68rem; font-family: var(--font-mono); color: {% if evt.stability_impact > 0 %}var(--accent-green-bright){% else %}var(--accent-red){% endif %};">
+                                IMPACTO: {{ '+' if evt.stability_impact > 0 else '' }}{{ evt.stability_impact }} ESTABILIDAD
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <select onchange="quickUpdateEventStatus('{{ evt.id }}', this.value)" style="background: #000; border: 1px solid var(--border-color); color: var(--text-primary); font-size: 0.75rem; padding: 3px 6px; font-family: var(--font-mono); border-radius: 2px; cursor: pointer;">
+                                <option value="pending" {% if evt.status == 'pending' %}selected{% endif %}>⏳ PENDIENTE / PROGRAMADO</option>
+                                <option value="active" {% if evt.status == 'active' %}selected{% endif %}>🔴 EN CURSO (HOY)</option>
+                                <option value="completed" {% if evt.status == 'completed' %}selected{% endif %}>✓ CUMPLIDO / RESUELTO</option>
+                                <option value="averted" {% if evt.status == 'averted' %}selected{% endif %}>🛡️ EVITADO POR TRIPULACIÓN</option>
+                                <option value="failed" {% if evt.status == 'failed' %}selected{% endif %}>✕ FALLIDO / TRAGEDIA</option>
+                            </select>
+                            <button type="button" onclick="openEventModal('{{ evt.id }}')" style="background: transparent; border: 1px solid rgba(0, 240, 255, 0.4); color: #00f0ff; padding: 2px 6px; font-size: 0.72rem; cursor: pointer; border-radius: 2px;" title="Editar hito">✏️</button>
+                            <button type="button" onclick="deleteEvent('{{ evt.id }}')" style="background: transparent; border: 1px solid rgba(255, 30, 66, 0.4); color: var(--accent-red); padding: 2px 6px; font-size: 0.72rem; cursor: pointer; border-radius: 2px;" title="Eliminar hito">✕</button>
+                        </div>
+                    </div>
+
+                    <h4 style="margin: 0 0 6px 0; font-family: var(--font-mono); font-size: 1.05rem; color: var(--accent-green-bright);">
+                        {{ evt.title|upper }}
+                    </h4>
+                    <div style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-primary); line-height: 1.5; white-space: pre-wrap;">{{ evt.description }}</div>
+
+                    {% if evt.outcome_notes %}
+                    <div style="margin-top: 8px; padding: 6px 10px; background: rgba(0, 0, 0, 0.4); border-left: 2px solid var(--accent-green-bright); font-size: 0.78rem; font-family: var(--font-mono); color: var(--text-secondary);">
+                        <strong>DESENLACE / NOTAS:</strong> {{ evt.outcome_notes }}
+                    </div>
+                    {% endif %}
+                </div>
+                {% else %}
+                <div class="card" style="text-align: center; padding: 30px; color: var(--text-secondary); font-family: var(--font-mono);">
+                    NO HAY HITOS REGISTRADOS EN EL CRONOGRAMA COLONIAL.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ==============================================================
+         PESTAÑA 3: GUÍA CONFIDENCIAL DEL DIRECTOR & IA ASISTENTE
+         ============================================================== -->
+    {% if is_gm %}
+    <div id="pane-gm" style="display: {% if active_tab == 'gm' %}block{% else %}none{% endif %};">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <div>
+                <h3 style="margin: 0; color: var(--accent-red); display: flex; align-items: center; gap: 8px;">
+                    <span>🔒</span> GUÍA CONFIDENCIAL DEL DIRECTOR & VECTORES DE IA
+                </h3>
+                <div style="font-size: 0.78rem; color: var(--text-secondary); font-family: var(--font-mono); margin-top: 3px;">
+                    Configuración de secretos clasificados, hacia dónde quiere llevar las cosas el Director y directivas de asistencia para MU/TH/UR 6000.
+                </div>
+            </div>
+            <button type="button" class="btn-save-dossier" onclick="submitGmGuideSave()">
+                💾 GUARDAR GUÍA & DIRECTIVAS
+            </button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 18px;">
+            <!-- Caja 1: Intenciones del Director de Juego (Hacia Dónde Llevar las Cosas) -->
+            <div class="card" style="border-color: rgba(245, 158, 11, 0.4); border-left: 4px solid var(--accent-amber);">
+                <div class="box-label" style="background: rgba(245, 158, 11, 0.2); color: var(--accent-amber); margin: -15px -15px 12px -15px; display: flex; justify-content: space-between; align-items: center;">
+                    <span>🎯 INTENCIONES DEL DIRECTOR DE JUEGO // HACIA DÓNDE DIRIGIR LA TRAMA</span>
+                    <span style="font-size: 0.65rem;">SOLO DIRECTOR & ASISTENTE IA</span>
+                </div>
+                <div style="font-size: 0.78rem; color: var(--text-secondary); font-family: var(--font-mono); margin-bottom: 8px;">
+                    Define los objetivos de las próximas sesiones, puntos de tensión dramática, dilemas morales para los jugadores y hacia qué revelaciones quieres encaminar la partida:
+                </div>
+                <textarea id="edit_gm_intentions" rows="6" style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.7); border: 1px solid rgba(245, 158, 11, 0.4); color: #fff; font-family: var(--font-mono); font-size: 0.85rem; padding: 10px; line-height: 1.5;">{{ campaign.gm_intentions|default('') }}</textarea>
+            </div>
+
+            <!-- Caja 2: Directivas Secretas para MU/TH/UR 6000 -->
+            <div class="card" style="border-color: rgba(0, 240, 255, 0.4); border-left: 4px solid #00f0ff;">
+                <div class="box-label" style="background: rgba(0, 240, 255, 0.2); color: #00f0ff; margin: -15px -15px 12px -15px; display: flex; justify-content: space-between; align-items: center;">
+                    <span>🤖 DIRECTIVAS DE INTERVENCIÓN PARA LA IA ASISTENTE (MU/TH/UR 6000)</span>
+                    <span style="font-size: 0.65rem;">PROMPT INJECTION // CO-DIRECTOR IA</span>
+                </div>
+                <div style="font-size: 0.78rem; color: var(--text-secondary); font-family: var(--font-mono); margin-bottom: 8px;">
+                    Instrucciones específicas para que MU/TH/UR actúe como tu copiloto narrativo. Cuando le consultes sugerencias de escenas, análisis o tiradas de eventos, se basará en estas directivas:
+                </div>
+                <textarea id="edit_gm_ai_directives" rows="5" style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.7); border: 1px solid rgba(0, 240, 255, 0.4); color: #fff; font-family: var(--font-mono); font-size: 0.85rem; padding: 10px; line-height: 1.5;">{{ campaign.gm_ai_directives|default('') }}</textarea>
+            </div>
+
+            <!-- Caja 3: Secretos Clasificados y Verdades Ocultas de la Campaña -->
+            <div class="card" style="border-color: rgba(255, 30, 66, 0.4); border-left: 4px solid var(--accent-red);">
+                <div class="box-label" style="background: rgba(255, 30, 66, 0.25); color: var(--accent-red); margin: -15px -15px 12px -15px; display: flex; justify-content: space-between; align-items: center;">
+                    <span>☣️ CANON MAESTRO CLASIFICADO // SECRETOS DEL DIRECTOR</span>
+                    <span style="font-size: 0.65rem;">ORDEN ESPECIAL 937 // W-Y LEVEL 5</span>
+                </div>
+                <div style="font-size: 0.78rem; color: var(--text-secondary); font-family: var(--font-mono); margin-bottom: 8px;">
+                    La verdad absoluta oculta de la campaña (qué transportaba la nave, quién está infectado, qué androides ocultan directivas y qué descubrieron los mineros):
+                </div>
+                <textarea id="edit_lore_secret" rows="10" style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.7); border: 1px solid rgba(255, 30, 66, 0.4); color: #fff; font-family: var(--font-mono); font-size: 0.85rem; padding: 10px; line-height: 1.5;">{{ campaign.lore_secret|default('') }}</textarea>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 10px;">
+                <span id="gmGuideSaveFeedback" style="font-size: 0.82rem; font-family: var(--font-mono); color: var(--accent-green-bright);"></span>
+                <div style="display: flex; gap: 10px;">
+                    <a href="{{ url_for('muthur') }}" class="action-btn" style="text-decoration: none; border-color: #00f0ff; color: #00f0ff;">
+                        💬 ABRIR TERMINAL MU/TH/UR
+                    </a>
+                    <button type="button" class="btn-save-dossier" onclick="submitGmGuideSave()">
+                        💾 GUARDAR GUÍA & DIRECTIVAS
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- ==============================================================
+     MODAL 1: AJUSTE DE TIEMPO COLONIAL & ESTABILIDAD (SOLO GM)
+     ============================================================== -->
+{% if is_gm %}
+<div id="modalTimeSettings" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center; backdrop-filter: blur(4px);">
+    <div class="card" style="width: 480px; max-width: 95%; background: #070e09; border: 1px solid var(--accent-green-bright); padding: 22px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 16px;">
+            <h3 style="margin: 0; color: var(--accent-green-bright); font-size: 1.1rem;">⚙️ PARÁMETROS TEMPORALES & ESTABILIDAD</h3>
+            <button onclick="closeTimeModal()" style="background: transparent; color: var(--accent-red); border: none; font-size: 1.2rem; cursor: pointer;">✕</button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                    <label class="form-label">AÑO</label>
+                    <input type="number" id="input_modal_year" value="{{ current_year }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">MES</label>
+                    <select id="input_modal_month">
+                        {% for m_idx in range(1, 13) %}
+                        <option value="{{ m_idx }}" {% if m_idx == current_month %}selected{% endif %}>
+                            {{ m_idx }} - {{ month_names[m_idx] }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">DÍA</label>
+                    <input type="number" id="input_modal_day" value="{{ current_day }}" min="1" max="31">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">CICLO DE ROTACIÓN / TURNO</label>
+                <input type="text" id="input_modal_cycle" value="{{ campaign.current_cycle|default('CICLO 03 // TURNO ALFA') }}">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">ESTABILIDAD DE LA COLONIA (0-10)</label>
+                <input type="number" id="input_modal_stability" value="{{ stability_val }}" min="0" max="10">
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px;">
+                <button type="button" class="btn-cancel-dossier" onclick="closeTimeModal()">CANCELAR</button>
+                <button type="button" class="btn-save-dossier" onclick="submitTimeSave()">GUARDAR</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==============================================================
+     MODAL 2: CREACIÓN / EDICIÓN DE HITO DEL CALENDARIO (SOLO GM)
+     ============================================================== -->
+<div id="modalEventEditor" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center; backdrop-filter: blur(4px);">
+    <div class="card" style="width: 580px; max-width: 95%; background: #070e09; border: 1px solid var(--accent-green-bright); padding: 22px; max-height: 90vh; overflow-y: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 16px;">
+            <h3 id="modalEventTitleHeader" style="margin: 0; color: var(--accent-green-bright); font-size: 1.1rem;">+ PROGRAMAR HITO COLONIAL</h3>
+            <button onclick="closeEventModal()" style="background: transparent; color: var(--accent-red); border: none; font-size: 1.2rem; cursor: pointer;">✕</button>
+        </div>
+
+        <input type="hidden" id="evt_form_id" value="new">
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                    <label class="form-label">AÑO</label>
+                    <input type="number" id="evt_form_year" value="{{ current_year }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">MES</label>
+                    <select id="evt_form_month">
+                        {% for m_idx in range(1, 13) %}
+                        <option value="{{ m_idx }}" {% if m_idx == current_month %}selected{% endif %}>
+                            {{ month_names[m_idx] }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">DÍA</label>
+                    <input type="number" id="evt_form_day" value="{{ current_day }}" min="1" max="31" required>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px;">
+                <div class="form-group">
+                    <label class="form-label">CICLO / TURNO</label>
+                    <input type="text" id="evt_form_cycle" placeholder="Ciclo 03 // Turno Gamma">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">TÍTULO DEL HITO</label>
+                    <input type="text" id="evt_form_title" placeholder="p.ej. Fallo en filtros del sector minero" required>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                    <label class="form-label">CATEGORÍA DEL EVENTO</label>
+                    <select id="evt_form_type">
+                        <option value="operational">⚙️ OPERACIONAL</option>
+                        <option value="logistics">📦 LOGÍSTICA / SUMINISTROS</option>
+                        <option value="xenomorph">☣️ AMENAZA BIOLÓGICA (XENO)</option>
+                        <option value="corporate">🏢 DIRECTIVA WEYLAND-YUTANI</option>
+                        <option value="weather">🌪️ CLIMA / SÍSMICO</option>
+                        <option value="medical">🧬 MÉDICO / CUARENTENA</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">ESTADO INICIAL</label>
+                    <select id="evt_form_status">
+                        <option value="pending">⏳ PENDIENTE / PROGRAMADO</option>
+                        <option value="active">🔴 EN CURSO (HOY)</option>
+                        <option value="completed">✓ CUMPLIDO / RESUELTO</option>
+                        <option value="averted">🛡️ EVITADO POR TRIPULACIÓN</option>
+                        <option value="failed">✕ FALLIDO / TRAGEDIA</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                    <label class="form-label">IMPACTO EN ESTABILIDAD</label>
+                    <input type="number" id="evt_form_stability_impact" value="0" min="-5" max="5" placeholder="-2, 0, +1">
+                </div>
+                <div class="form-group" style="display: flex; flex-direction: column; justify-content: center;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--accent-red); font-family: var(--font-mono); font-size: 0.8rem; margin-top: 15px;">
+                        <input type="checkbox" id="evt_form_is_secret" style="accent-color: var(--accent-red);">
+                        <span>🔒 EVENTO CLASIFICADO (SOLO DJ)</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">DESCRIPCIÓN DEL EVENTO ("QUÉ PUEDE LLEGAR A PASAR")</label>
+                <textarea id="evt_form_desc" rows="3" placeholder="Detalla qué está programado o qué crisis puede desencadenarse si los jugadores no actúan..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label text-warning">DESENLACE / NOTAS POSTERIORES (OPCIONAL)</label>
+                <textarea id="evt_form_outcome" rows="2" placeholder="Notas de cómo se resolvió en la sesión..."></textarea>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px;">
+                <button type="button" class="btn-cancel-dossier" onclick="closeEventModal()">CANCELAR</button>
+                <button type="button" class="btn-save-dossier" onclick="submitEventSave()">GUARDAR HITO</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==============================================================
+     MODAL 3: PREDICCIÓN Y ASESORÍA DE ESCENARIO DE MU/TH/UR 6000
+     ============================================================== -->
+<div id="modalPredict" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.88); z-index: 10000; justify-content: center; align-items: center; backdrop-filter: blur(5px);">
+    <div class="card" style="width: 700px; max-width: 95%; background: #040c06; border: 1px solid #00f0ff; padding: 22px; max-height: 90vh; overflow-y: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #00f0ff; padding-bottom: 10px; margin-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 1.2rem; color: #00f0ff;">🤖</span>
+                <span style="font-family: var(--font-mono); font-weight: bold; color: #00f0ff; letter-spacing: 1px;">MU/TH/UR 6000 // PROYECCIÓN OPERACIONAL DE HITOS</span>
+            </div>
+            <button onclick="closePredictModal()" style="background: transparent; color: var(--accent-red); border: none; font-size: 1.2rem; cursor: pointer;">✕</button>
+        </div>
+
+        <div id="predictLoading" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; gap: 15px;">
+            <div class="status-indicator active" style="width: 16px; height: 16px;"></div>
+            <span style="font-family: var(--font-mono); font-size: 0.9rem; color: #00f0ff; letter-spacing: 1.5px; animation: pulse 1.5s infinite;">
+                PROCESANDO VECTORES NARRATIVOS Y CRONOGRAMA...
+            </span>
+        </div>
+
+        <div id="predictResultContainer" style="display: none; flex-direction: column; gap: 14px;">
+            <div style="background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.3); padding: 15px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.88rem; line-height: 1.6; white-space: pre-wrap; color: var(--text-primary);" id="predictResultText"></div>
+            
+            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                <button type="button" class="action-btn" onclick="requestAiPredict()" style="border-color: #00f0ff; color: #00f0ff;">
+                    🔄 REGENERAR PROYECCIÓN
+                </button>
+                <button type="button" class="btn-cancel-dossier" onclick="closePredictModal()">
+                    CERRAR
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<style>
+/* ESTILOS DE LA AGENDA Y CALENDARIO INTERACTIVO TIPO MÓVIL */
+.cal-day-cell {
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid var(--border-color);
+    border-radius: 3px;
+    padding: 6px 4px;
+    min-height: 52px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.15s ease;
+    user-select: none;
+    position: relative;
+}
+.cal-day-cell:hover {
+    border-color: var(--accent-green-bright);
+    background: rgba(0, 255, 102, 0.09);
+}
+.cal-day-cell.selected-day {
+    border-color: var(--accent-green-bright) !important;
+    background: rgba(0, 255, 102, 0.22) !important;
+    box-shadow: 0 0 10px rgba(0, 255, 102, 0.35);
+}
+.cal-day-cell.today-day {
+    border: 2px solid var(--accent-amber) !important;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.35);
+}
+.cal-day-cell.empty-pad {
+    opacity: 0.15;
+    cursor: default;
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.05);
+}
+.cal-day-num {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: bold;
+    color: var(--text-primary);
+}
+.cal-today-badge {
+    font-size: 0.58rem;
+    font-family: var(--font-mono);
+    color: var(--accent-amber);
+    font-weight: bold;
+    line-height: 1;
+}
+.cal-dots-container {
+    display: flex;
+    gap: 3px;
+    justify-content: center;
+    align-items: center;
+    min-height: 8px;
+    margin-top: 3px;
+    flex-wrap: wrap;
+}
+.cal-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+.cal-dot-completed { background: var(--accent-green-bright); box-shadow: 0 0 4px var(--accent-green-bright); }
+.cal-dot-active { background: var(--accent-amber); box-shadow: 0 0 4px var(--accent-amber); }
+.cal-dot-future { background: #00f0ff; box-shadow: 0 0 4px #00f0ff; }
+.cal-dot-secret { background: var(--accent-red); box-shadow: 0 0 4px var(--accent-red); }
+</style>
+
+<script>
+window.allEvents = {{ events|tojson|safe if events else '[]' }};
+
+/* CAMBIO DE PESTAÑAS (TABS) */
+window.switchCampaignTab = function(tabName) {
+    const paneCtx = document.getElementById('pane-context');
+    const paneCal = document.getElementById('pane-calendar');
+    const paneGm = document.getElementById('pane-gm');
+
+    const btnCtx = document.getElementById('tabBtn_context');
+    const btnCal = document.getElementById('tabBtn_calendar');
+    const btnGm = document.getElementById('tabBtn_gm');
+
+    if (paneCtx) paneCtx.style.display = (tabName === 'context') ? 'block' : 'none';
+    if (paneCal) paneCal.style.display = (tabName === 'calendar') ? 'block' : 'none';
+    if (paneGm) paneGm.style.display = (tabName === 'gm') ? 'block' : 'none';
+
+    if (btnCtx) btnCtx.classList.toggle('active-tab', tabName === 'context');
+    if (btnCal) btnCal.classList.toggle('active-tab', tabName === 'calendar');
+    if (btnGm) btnGm.classList.toggle('active-tab', tabName === 'gm');
+
+    if (window.SFX && typeof window.SFX.playTab === 'function') {
+        window.SFX.playTab();
+    }
+};
+
+/* FILTRADO DE HECHOS OCURRIDOS (JUGADORES) */
+window.filterPlayerEvents = function(filterType, btn) {
+    document.querySelectorAll('[data-player-filter]').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+
+    const cards = document.querySelectorAll('.player-event-card');
+    cards.forEach(card => {
+        const status = card.getAttribute('data-status');
+        let show = false;
+        if (filterType === 'all') show = true;
+        else if (filterType === 'completed') show = (status === 'completed');
+        else if (filterType === 'averted') show = (status === 'averted');
+        else if (filterType === 'failed') show = (status === 'failed');
+
+        card.style.display = show ? 'block' : 'none';
+    });
+
+    if (window.SFX && typeof window.SFX.playClick === 'function') {
+        window.SFX.playClick();
+    }
+};
+
+/* FILTRADO EN LISTA CRONOLÓGICA (DIRECTOR) */
+window.filterMilestones = function(filterType, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+
+    const cards = document.querySelectorAll('.milestone-card');
+    cards.forEach(card => {
+        const isPast = card.getAttribute('data-is-past') === '1';
+        const isToday = card.getAttribute('data-is-today') === '1';
+        const isFuture = card.getAttribute('data-is-future') === '1';
+        const isSecret = card.getAttribute('data-secret') === '1';
+
+        let show = false;
+        if (filterType === 'all') show = true;
+        else if (filterType === 'past') show = isPast;
+        else if (filterType === 'active') show = isToday;
+        else if (filterType === 'future') show = isFuture;
+        else if (filterType === 'secret') show = isSecret;
+
+        card.style.display = show ? 'block' : 'none';
+    });
+
+    if (window.SFX && typeof window.SFX.playClick === 'function') {
+        window.SFX.playClick();
+    }
+};
+
+{% if is_gm %}
+/* ESTADO DEL CALENDARIO Y AGENDA DE MESES DEL DIRECTOR */
+const campaignYear = {{ current_year }};
+const campaignMonth = {{ current_month }};
+const campaignDay = {{ current_day }};
+
+let currentViewYear = campaignYear;
+let currentViewMonth = campaignMonth;
+let selectedYear = campaignYear;
+let selectedMonth = campaignMonth;
+let selectedDay = campaignDay;
+
+const monthNames = {{ month_names|tojson|safe }};
+
+/* RENDERIZADO DEL MES INTERACTIVO */
+window.renderMonthCalendar = function(year, month) {
+    const grid = document.getElementById('calendarMonthGrid');
+    const title = document.getElementById('calMonthTitle');
+    if (!grid || !title) return;
+
+    title.textContent = `${monthNames[month] || 'MES ' + month} ${year}`;
+    grid.innerHTML = '';
+
+    // Días del mes y offset de primer día (Lunes = 0, Domingo = 6)
+    const daysInMonth = new Date(year, month, 0).getDate();
+    let firstWeekday = new Date(year, month - 1, 1).getDay();
+    firstWeekday = (firstWeekday === 0) ? 6 : firstWeekday - 1;
+
+    // Celdas vacías de alineación
+    for (let p = 0; p < firstWeekday; p++) {
+        const padCell = document.createElement('div');
+        padCell.className = 'cal-day-cell empty-pad';
+        grid.appendChild(padCell);
+    }
+
+    // Celdas para cada día del mes
+    for (let d = 1; d <= daysInMonth; d++) {
+        const cell = document.createElement('div');
+        cell.className = 'cal-day-cell';
+
+        const isToday = (d === campaignDay && month === campaignMonth && year === campaignYear);
+        const isSelected = (d === selectedDay && month === selectedMonth && year === selectedYear);
+
+        if (isToday) cell.classList.add('today-day');
+        if (isSelected) cell.classList.add('selected-day');
+
+        // Número del día y badge hoy
+        let dayHtml = `<div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+            <span class="cal-day-num" style="${isToday ? 'color: var(--accent-amber);' : ''}">${d}</span>
+            ${isToday ? '<span class="cal-today-badge">HOY</span>' : ''}
+        </div>`;
+
+        // Eventos en este día
+        const evts = window.allEvents.filter(e => {
+            const ey = parseInt(e.year || campaignYear);
+            const em = parseInt(e.month || campaignMonth);
+            const ed = parseInt(e.day || 0);
+            return (ey === year && em === month && ed === d);
+        });
+
+        let dotsHtml = '<div class="cal-dots-container">';
+        if (evts.length > 0) {
+            evts.slice(0, 4).forEach(evt => {
+                let dotClass = 'cal-dot-future';
+                if (evt.is_secret) {
+                    dotClass = 'cal-dot-secret';
+                } else if (evt.status === 'completed' || evt.status === 'averted') {
+                    dotClass = 'cal-dot-completed';
+                } else if (evt.status === 'active' || isToday) {
+                    dotClass = 'cal-dot-active';
+                }
+                dotsHtml += `<span class="cal-dot ${dotClass}" title="${escapeHtml(evt.title)}"></span>`;
+            });
+            if (evts.length > 4) {
+                dotsHtml += `<span style="font-size: 0.6rem; color: var(--text-secondary); line-height: 1;">+${evts.length - 4}</span>`;
+            }
+        }
+        dotsHtml += '</div>';
+
+        cell.innerHTML = dayHtml + dotsHtml;
+
+        cell.addEventListener('click', () => {
+            selectDay(d, month, year);
+        });
+
+        grid.appendChild(cell);
+    }
+
+    renderDayAgenda(selectedDay, selectedMonth, selectedYear);
+};
+
+/* SELECCIÓN DE DÍA EN EL CALENDARIO */
+window.selectDay = function(day, month, year) {
+    selectedDay = day;
+    selectedMonth = month;
+    selectedYear = year;
+
+    document.querySelectorAll('.cal-day-cell').forEach(c => c.classList.remove('selected-day'));
+    renderMonthCalendar(currentViewYear, currentViewMonth);
+
+    if (window.SFX && typeof window.SFX.playClick === 'function') {
+        window.SFX.playClick();
+    }
+};
+
+/* RENDERIZADO DEL INSPECTOR DE AGENDA PARA EL DÍA SELECCIONADO */
+window.renderDayAgenda = function(day, month, year) {
+    const dayText = document.getElementById('agendaSelectedDayText');
+    const monthText = document.getElementById('agendaSelectedMonthText');
+    const yearText = document.getElementById('agendaSelectedYearText');
+    const badge = document.getElementById('agendaDayStatusBadge');
+    const btnSetToday = document.getElementById('btnSetAsCurrentDay');
+    const eventsList = document.getElementById('agendaDayEventsList');
+
+    if (dayText) dayText.textContent = day;
+    if (monthText) monthText.textContent = monthNames[month] || ('MES ' + month);
+    if (yearText) yearText.textContent = year;
+
+    const isToday = (day === campaignDay && month === campaignMonth && year === campaignYear);
+    const isPast = (year < campaignYear) || (year === campaignYear && (month < campaignMonth || (month === campaignMonth && day < campaignDay)));
+
+    if (badge) {
+        if (isToday) {
+            badge.innerHTML = '<span style="color: var(--accent-amber); font-weight: bold; border: 1px solid var(--accent-amber); padding: 2px 6px; border-radius: 3px; font-size: 0.72rem; background: rgba(245, 158, 11, 0.15);">📍 DÍA COLONIAL ACTUAL</span>';
+        } else if (isPast) {
+            badge.innerHTML = '<span style="color: var(--text-secondary); font-size: 0.72rem; font-family: var(--font-mono);">⏮️ HISTORIAL PASADO</span>';
+        } else {
+            badge.innerHTML = '<span style="color: #00f0ff; font-size: 0.72rem; font-family: var(--font-mono);">🔮 FECHA FUTURA</span>';
+        }
+    }
+
+    if (btnSetToday) {
+        btnSetToday.style.display = isToday ? 'none' : 'inline-block';
+    }
+
+    if (!eventsList) return;
+
+    const dayEvts = window.allEvents.filter(e => {
+        const ey = parseInt(e.year || campaignYear);
+        const em = parseInt(e.month || campaignMonth);
+        const ed = parseInt(e.day || 0);
+        return (ey === year && em === month && ed === day);
+    });
+
+    if (dayEvts.length === 0) {
+        eventsList.innerHTML = `
+            <div style="padding: 30px 15px; text-align: center; color: var(--text-secondary); font-family: var(--font-mono); font-size: 0.82rem; border: 1px dashed var(--border-color); border-radius: 4px; background: rgba(0,0,0,0.3);">
+                NO HAY HITOS PROGRAMADOS PARA EL DÍA ${day} DE ${monthNames[month]} ${year}.<br><br>
+                <span style="font-size: 0.75rem; color: var(--text-secondary);">Pulsa el botón '+ PROGRAMAR HITO' para añadir una contingencia o suceso.</span>
+            </div>
+        `;
+        return;
+    }
+
+    let html = '';
+    dayEvts.forEach(evt => {
+        const isSecret = !!evt.is_secret;
+        let borderColor = 'var(--accent-green-bright)';
+        if (isSecret) borderColor = 'var(--accent-red)';
+        else if (evt.status === 'active' || isToday) borderColor = 'var(--accent-amber)';
+        else if (evt.status === 'pending') borderColor = '#00f0ff';
+
+        html += `
+            <div class="card" style="border-left: 4px solid ${borderColor}; padding: 12px 14px; background: rgba(0,0,0,0.6); position: relative;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                        <span style="font-size: 0.65rem; font-family: var(--font-mono); padding: 2px 6px; border-radius: 2px; text-transform: uppercase; border: 1px solid var(--border-color); color: var(--text-secondary);">
+                            🏷️ ${(evt.type || 'OPERACIONAL').toUpperCase()}
+                        </span>
+                        ${isSecret ? '<span style="font-size: 0.65rem; font-family: var(--font-mono); padding: 2px 5px; background: rgba(255, 0, 0, 0.2); border: 1px solid var(--accent-red); color: var(--accent-red); font-weight: bold; border-radius: 2px;">🔒 CLASIFICADO</span>' : '<span style="font-size: 0.65rem; font-family: var(--font-mono); padding: 2px 5px; background: rgba(0, 255, 102, 0.08); border: 1px solid rgba(0, 255, 102, 0.3); color: var(--accent-green-bright); border-radius: 2px;">PUBLIC</span>'}
+                        ${evt.cycle ? `<span style="font-size: 0.68rem; color: var(--text-secondary); font-family: var(--font-mono);">${escapeHtml(evt.cycle)}</span>` : ''}
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 5px;">
+                        <select onchange="quickUpdateEventStatus('${evt.id}', this.value)" style="background: #000; border: 1px solid var(--border-color); color: var(--text-primary); font-size: 0.72rem; padding: 2px 4px; font-family: var(--font-mono); border-radius: 2px; cursor: pointer;">
+                            <option value="pending" ${evt.status === 'pending' ? 'selected' : ''}>⏳ PENDIENTE</option>
+                            <option value="active" ${evt.status === 'active' ? 'selected' : ''}>🔴 EN CURSO</option>
+                            <option value="completed" ${evt.status === 'completed' ? 'selected' : ''}>✓ CUMPLIDO</option>
+                            <option value="averted" ${evt.status === 'averted' ? 'selected' : ''}>🛡️ EVITADO</option>
+                            <option value="failed" ${evt.status === 'failed' ? 'selected' : ''}>✕ FALLIDO</option>
+                        </select>
+                        <button type="button" onclick="openEventModal('${evt.id}')" style="background: transparent; border: 1px solid rgba(0, 240, 255, 0.4); color: #00f0ff; padding: 2px 5px; font-size: 0.7rem; cursor: pointer; border-radius: 2px;" title="Editar">✏️</button>
+                        <button type="button" onclick="deleteEvent('${evt.id}')" style="background: transparent; border: 1px solid rgba(255, 30, 66, 0.4); color: var(--accent-red); padding: 2px 5px; font-size: 0.7rem; cursor: pointer; border-radius: 2px;" title="Eliminar">✕</button>
+                    </div>
+                </div>
+
+                <h5 style="margin: 0 0 4px 0; font-family: var(--font-mono); font-size: 0.95rem; color: var(--accent-green-bright);">
+                    ${escapeHtml(evt.title.toUpperCase())}
+                </h5>
+                <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-primary); line-height: 1.4; white-space: pre-wrap;">
+                    ${escapeHtml(evt.description || '')}
+                </div>
+                ${evt.outcome_notes ? `<div style="margin-top: 6px; padding: 4px 8px; background: rgba(0,0,0,0.4); border-left: 2px solid var(--accent-green-bright); font-size: 0.74rem; font-family: var(--font-mono); color: var(--text-secondary);"><strong>DESENLACE:</strong> ${escapeHtml(evt.outcome_notes)}</div>` : ''}
+            </div>
+        `;
+    });
+
+    eventsList.innerHTML = html;
+};
+
+/* NAVEGACIÓN DE MESES */
+window.navMonth = function(delta) {
+    currentViewMonth += delta;
+    if (currentViewMonth > 12) {
+        currentViewMonth = 1;
+        currentViewYear++;
+    } else if (currentViewMonth < 1) {
+        currentViewMonth = 12;
+        currentViewYear--;
+    }
+    renderMonthCalendar(currentViewYear, currentViewMonth);
+    if (window.SFX) SFX.playClick();
+};
+
+/* VOLVER AL DÍA ACTUAL */
+window.jumpToCurrentDay = function() {
+    currentViewYear = campaignYear;
+    currentViewMonth = campaignMonth;
+    selectedYear = campaignYear;
+    selectedMonth = campaignMonth;
+    selectedDay = campaignDay;
+    renderMonthCalendar(currentViewYear, currentViewMonth);
+    if (window.SFX) SFX.playClick();
+};
+
+/* FIJAR EL DÍA SELECCIONADO COMO EL DÍA COLONIAL ACTUAL */
+window.setColonyToSelectedDay = function() {
+    if (!confirm(`¿Confirmas fijar el DÍA ${selectedDay} DE ${monthNames[selectedMonth]} ${selectedYear} como el DÍA ACTUAL de la colonia?`)) return;
+
+    fetch('/api/campaign/update_time', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            current_year: selectedYear,
+            current_month: selectedMonth,
+            current_day: selectedDay
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            if (window.SFX) SFX.playSuccess();
+            location.reload();
+        }
+    });
+};
+
+/* PASO DEL TIEMPO COLONIAL (+1, -1, +7 DÍAS) */
+window.stepColonyTime = function(delta) {
+    const sign = delta > 0 ? `+${delta}` : `${delta}`;
+    if (!confirm(`¿Confirmas desplazar el cronómetro colonial en ${sign} Día(s)?`)) return;
+
+    fetch('/api/campaign/update_time', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ delta_day: delta })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            if (window.SFX) SFX.playSuccess();
+            location.reload();
+        }
+    });
+};
+
+/* CONMUTADOR DE VISTAS (AGENDA VS LISTA CRONOLÓGICA) */
+window.switchCalendarView = function(mode) {
+    const vAgenda = document.getElementById('viewAgendaContainer');
+    const vList = document.getElementById('viewListContainer');
+    const btnAgenda = document.getElementById('btnViewAgenda');
+    const btnList = document.getElementById('btnViewList');
+
+    if (mode === 'agenda') {
+        if (vAgenda) vAgenda.style.display = 'grid';
+        if (vList) vList.style.display = 'none';
+        if (btnAgenda) btnAgenda.classList.add('active');
+        if (btnList) btnList.classList.remove('active');
+    } else {
+        if (vAgenda) vAgenda.style.display = 'none';
+        if (vList) vList.style.display = 'flex';
+        if (btnAgenda) btnAgenda.classList.remove('active');
+        if (btnList) btnList.classList.add('active');
+    }
+    if (window.SFX) SFX.playClick();
+};
+
+/* PROGRAMAR HITO EN EL DÍA SELECCIONADO */
+window.openEventModalForSelectedDay = function() {
+    openEventModal('new', selectedDay, selectedMonth, selectedYear);
+};
+
+/* MODAL DE EDICIÓN / CREACIÓN DE HITO */
+window.openEventModal = function(evtId, dayPrefill, monthPrefill, yearPrefill) {
+    const modal = document.getElementById('modalEventEditor');
+    const titleHeader = document.getElementById('modalEventTitleHeader');
+    if (!modal) return;
+
+    if (evtId === 'new') {
+        titleHeader.textContent = '+ PROGRAMAR HITO COLONIAL';
+        document.getElementById('evt_form_id').value = 'new';
+        document.getElementById('evt_form_year').value = yearPrefill || selectedYear || campaignYear;
+        document.getElementById('evt_form_month').value = monthPrefill || selectedMonth || campaignMonth;
+        document.getElementById('evt_form_day').value = dayPrefill || selectedDay || campaignDay;
+        document.getElementById('evt_form_title').value = '';
+        document.getElementById('evt_form_desc').value = '';
+        document.getElementById('evt_form_cycle').value = '';
+        document.getElementById('evt_form_type').value = 'operational';
+        document.getElementById('evt_form_status').value = 'pending';
+        document.getElementById('evt_form_stability_impact').value = '0';
+        document.getElementById('evt_form_is_secret').checked = false;
+        document.getElementById('evt_form_outcome').value = '';
+    } else {
+        const ev = window.allEvents.find(e => e.id === evtId);
+        if (ev) {
+            titleHeader.textContent = '✏️ EDITAR HITO #' + ev.id;
+            document.getElementById('evt_form_id').value = ev.id;
+            document.getElementById('evt_form_year').value = ev.year || campaignYear;
+            document.getElementById('evt_form_month').value = ev.month || campaignMonth;
+            document.getElementById('evt_form_day').value = ev.day || campaignDay;
+            document.getElementById('evt_form_cycle').value = ev.cycle || '';
+            document.getElementById('evt_form_title').value = ev.title || '';
+            document.getElementById('evt_form_desc').value = ev.description || '';
+            document.getElementById('evt_form_type').value = ev.type || 'operational';
+            document.getElementById('evt_form_status').value = ev.status || 'pending';
+            document.getElementById('evt_form_stability_impact').value = ev.stability_impact || 0;
+            document.getElementById('evt_form_is_secret').checked = !!ev.is_secret;
+            document.getElementById('evt_form_outcome').value = ev.outcome_notes || '';
+        }
+    }
+    modal.style.display = 'flex';
+};
+
+window.closeEventModal = function() {
+    document.getElementById('modalEventEditor').style.display = 'none';
+};
+
+window.submitEventSave = function() {
+    const payload = {
+        id: document.getElementById('evt_form_id').value,
+        year: document.getElementById('evt_form_year').value,
+        month: document.getElementById('evt_form_month').value,
+        day: document.getElementById('evt_form_day').value,
+        cycle: document.getElementById('evt_form_cycle').value,
+        title: document.getElementById('evt_form_title').value,
+        description: document.getElementById('evt_form_desc').value,
+        type: document.getElementById('evt_form_type').value,
+        status: document.getElementById('evt_form_status').value,
+        stability_impact: document.getElementById('evt_form_stability_impact').value,
+        is_secret: document.getElementById('evt_form_is_secret').checked,
+        outcome_notes: document.getElementById('evt_form_outcome').value
+    };
+
+    if (!payload.title.trim()) {
+        alert('Por favor introduce un título para el hito.');
+        return;
+    }
+
+    fetch('/api/campaign/calendar/event/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            if (window.SFX) SFX.playSuccess();
+            location.reload();
+        } else {
+            alert('Error al guardar: ' + (data.error || 'Fallo'));
+        }
+    });
+};
+
+/* MODAL DE PARÁMETROS TEMPORALES */
+window.openTimeModal = function() {
+    document.getElementById('modalTimeSettings').style.display = 'flex';
+};
+window.closeTimeModal = function() {
+    document.getElementById('modalTimeSettings').style.display = 'none';
+};
+window.submitTimeSave = function() {
+    const payload = {
+        current_year: document.getElementById('input_modal_year').value,
+        current_month: document.getElementById('input_modal_month').value,
+        current_day: document.getElementById('input_modal_day').value,
+        current_cycle: document.getElementById('input_modal_cycle').value,
+        colony_stability: document.getElementById('input_modal_stability').value
+    };
+
+    fetch('/api/campaign/update_time', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            if (window.SFX) SFX.playSuccess();
+            location.reload();
+        }
+    });
+};
+
+/* RÁPIDA ACTUALIZACIÓN DE ESTADO DE HITO */
+window.quickUpdateEventStatus = function(evtId, newStatus) {
+    let applyStab = false;
+    if (newStatus === 'completed' || newStatus === 'failed') {
+        applyStab = confirm('¿Deseas aplicar el impacto de estabilidad configurado para este evento a la colonia?');
+    }
+
+    fetch(`/api/campaign/calendar/event/${evtId}/status`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus, apply_stability: applyStab })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            if (window.SFX) SFX.playSuccess();
+            location.reload();
+        }
+    });
+};
+
+/* ELIMINACIÓN DE HITO */
+window.deleteEvent = function(evtId) {
+    if (!confirm('¿Seguro que deseas eliminar este hito del cronograma colonial?')) return;
+    fetch(`/api/campaign/calendar/event/${evtId}/delete`, {
+        method: 'POST'
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            if (window.SFX) SFX.playSuccess();
+            location.reload();
+        }
+    });
+};
+
+/* MODO EDICIÓN DE TRASFONDO */
+window.toggleContextEdit = function() {
+    const v = document.getElementById('contextViewContainer');
+    const e = document.getElementById('contextEditContainer');
+    const b = document.getElementById('btnToggleContextEdit');
+    if (!v || !e) return;
+    v.style.display = 'none';
+    e.style.display = 'flex';
+    if (b) b.style.display = 'none';
+    if (window.SFX) SFX.playClick();
+};
+
+window.cancelContextEdit = function() {
+    const v = document.getElementById('contextViewContainer');
+    const e = document.getElementById('contextEditContainer');
+    const b = document.getElementById('btnToggleContextEdit');
+    if (!v || !e) return;
+    e.style.display = 'none';
+    v.style.display = 'flex';
+    if (b) b.style.display = 'inline-flex';
+    if (window.SFX) SFX.playClick();
+};
+
+window.submitContextSave = function() {
+    const fb = document.getElementById('contextSaveFeedback');
+    if (fb) { fb.style.color = '#00f0ff'; fb.textContent = 'GUARDANDO EN SERVIDOR...'; }
+
+    const payload = {
+        name: document.getElementById('edit_campaign_name').value,
+        chapter: document.getElementById('edit_campaign_chapter').value,
+        public_synopsis: document.getElementById('edit_public_synopsis').value,
+        public_situation: document.getElementById('edit_public_situation').value,
+        lore_public: document.getElementById('edit_lore_public').value
+    };
+
+    fetch('/api/campaign/update_context', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            if (fb) { fb.style.color = 'var(--accent-green-bright)'; fb.textContent = '✓ GUARDADO'; }
+            if (window.SFX) SFX.playSuccess();
+            setTimeout(() => { location.reload(); }, 800);
+        } else {
+            if (fb) { fb.style.color = 'var(--accent-red)'; fb.textContent = `[ ERROR: ${data.error || 'Fallo'} ]`; }
+        }
+    })
+    .catch(err => {
+        if (fb) { fb.style.color = 'var(--accent-red)'; fb.textContent = `[ ERROR: ${err.message} ]`; }
+    });
+};
+
+/* GUARDAR GUÍA CONFIDENCIAL DEL GM & IA */
+window.submitGmGuideSave = function() {
+    const fb = document.getElementById('gmGuideSaveFeedback');
+    if (fb) { fb.style.color = '#00f0ff'; fb.textContent = 'TRANSMITIENDO A NÚCLEO MU/TH/UR...'; }
+
+    const payload = {
+        gm_intentions: document.getElementById('edit_gm_intentions').value,
+        gm_ai_directives: document.getElementById('edit_gm_ai_directives').value,
+        lore_secret: document.getElementById('edit_lore_secret').value
+    };
+
+    fetch('/api/campaign/update_gm_guide', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            if (fb) { fb.style.color = 'var(--accent-green-bright)'; fb.textContent = '✓ DIRECTIVAS ASIMILADAS POR MU/TH/UR'; }
+            if (window.SFX) SFX.playSuccess();
+            setTimeout(() => { if (fb) fb.textContent = ''; }, 3500);
+        } else {
+            if (fb) { fb.style.color = 'var(--accent-red)'; fb.textContent = `[ ERROR: ${data.error || 'Fallo'} ]`; }
+        }
+    })
+    .catch(err => {
+        if (fb) { fb.style.color = 'var(--accent-red)'; fb.textContent = `[ ERROR: ${err.message} ]`; }
+    });
+};
+
+/* ASESORÍA IA DE MU/TH/UR 6000 */
+window.openPredictModal = function() {
+    document.getElementById('modalPredict').style.display = 'flex';
+    requestAiPredict();
+};
+
+window.closePredictModal = function() {
+    document.getElementById('modalPredict').style.display = 'none';
+};
+
+window.requestAiPredict = function() {
+    const load = document.getElementById('predictLoading');
+    const res = document.getElementById('predictResultContainer');
+    const txt = document.getElementById('predictResultText');
+
+    if (load) load.style.display = 'flex';
+    if (res) res.style.display = 'none';
+
+    fetch('/api/campaign/ai/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (load) load.style.display = 'none';
+        if (res) res.style.display = 'flex';
+
+        if (data.success && data.prediction) {
+            if (txt) txt.textContent = data.prediction;
+            if (window.SFX && typeof window.SFX.playSuccess === 'function') {
+                window.SFX.playSuccess();
+            }
+        } else {
+            if (txt) txt.textContent = '[ ERROR DE COMUNICACIÓN CON MU/TH/UR ]\n' + (data.error || 'Enlace no disponible.');
+        }
+    })
+    .catch(err => {
+        if (load) load.style.display = 'none';
+        if (res) res.style.display = 'flex';
+        if (txt) txt.textContent = '[ ERROR DE RED ]\n' + err.message;
+    });
+};
+
+// Inicializar vista de mes al cargar la página
+document.addEventListener('DOMContentLoaded', () => {
+    renderMonthCalendar(currentViewYear, currentViewMonth);
+});
+{% endif %}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    return text.toString()
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+</script>
+{% endblock %}

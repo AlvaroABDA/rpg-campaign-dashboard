@@ -6,11 +6,15 @@
     <title>Alien Campaign Dossier</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/theme-cyber-glass.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme-alien-glass.css') }}">
     <script>
         (function() {
             try {
-                if (localStorage.getItem('rpg_dashboard_theme') === 'cyber-glass') {
+                const savedTheme = localStorage.getItem('rpg_dashboard_theme');
+                if (savedTheme === 'cyber-glass') {
                     document.documentElement.classList.add('theme-cyber-glass');
+                } else if (savedTheme === 'alien-glass') {
+                    document.documentElement.classList.add('theme-alien-glass');
                 }
                 if (localStorage.getItem('rpg_dashboard_layout') === 'master-detail') {
                     document.documentElement.classList.add('layout-master-detail');
@@ -23,8 +27,11 @@
     <script>
         (function() {
             try {
-                if (localStorage.getItem('rpg_dashboard_theme') === 'cyber-glass') {
+                const savedTheme = localStorage.getItem('rpg_dashboard_theme');
+                if (savedTheme === 'cyber-glass') {
                     document.body.classList.add('theme-cyber-glass');
+                } else if (savedTheme === 'alien-glass') {
+                    document.body.classList.add('theme-alien-glass');
                 }
                 if (localStorage.getItem('rpg_dashboard_layout') === 'master-detail') {
                     document.body.classList.add('layout-master-detail');
@@ -67,6 +74,9 @@
                     <button type="button" class="theme-opt-btn" id="btn-theme-cyber" onclick="setAppTheme('cyber-glass')" title="Estilo Cyber Glass: Tactical HUD Holográfico">
                         <span>💎</span> CYBER GLASS
                     </button>
+                    <button type="button" class="theme-opt-btn" id="btn-theme-alien" onclick="setAppTheme('alien-glass')" title="Estilo Alien Glass: Fósforo Verde & Tipografía Saga Alien">
+                        <span>☣️</span> ALIEN GLASS
+                    </button>
                 </div>
 
                 <!-- SELECTOR DE DISTRIBUCIÓN -->
@@ -85,25 +95,38 @@
                         <span>🔊</span> SFX ON
                     </button>
                 </div>
-
-                <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
-                    <span style="font-size: 0.7rem; color: var(--text-secondary);">ACCESS LEVEL:</span>
-                    <button onclick="toggleGMMode()" style="background: transparent; border: 1px solid var(--border-color); color: {% if is_gm %}var(--accent-red){% else %}var(--accent-green-bright){% endif %}; font-family: var(--font-mono); font-size: 0.7rem; cursor: pointer; padding: 2px 5px;">
-                        {% if is_gm %}GM OVERRIDE{% else %}STANDARD{% endif %}
-                    </button>
-                </div>
             </div>
             
             <nav class="main-nav">
                 <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">DASHBOARD</a>
-                <a href="{{ url_for('characters') }}" class="nav-link {% if request.endpoint == 'characters' or request.endpoint == 'character' %}active{% endif %}">CHARACTERS</a>
+                
+                {% if current_user and current_user.assigned_character_ids and current_user.assigned_character_ids|length > 0 %}
+                <a href="{{ url_for('character', char_id=current_user.assigned_character_ids[0]) }}" class="nav-link {% if request.endpoint == 'character' and request.view_args and request.view_args.get('char_id') == current_user.assigned_character_ids[0] %}active{% endif %}" style="border-left: 3px solid var(--accent-green-bright); color: var(--accent-green-bright);" title="Acceso directo a tu ficha de personaje">
+                    👤 MI PERSONAJE
+                </a>
+                {% elif current_user and current_user.role == 'player' %}
+                <a href="{{ url_for('character.character_create') }}" class="nav-link {% if request.endpoint == 'character.character_create' %}active{% endif %}" style="border-left: 3px solid #00f0ff; color: #00f0ff;" title="Crear tu primer personaje de ALIEN RPG">
+                    ➕ CREAR MI PERSONAJE
+                </a>
+                {% endif %}
+
+                <a href="{{ url_for('characters') }}" class="nav-link {% if request.endpoint == 'characters' or (request.endpoint == 'character' and not (current_user and current_user.assigned_character_ids and request.view_args and request.view_args.get('char_id') == current_user.assigned_character_ids[0])) %}active{% endif %}">CHARACTERS</a>
+                
+                <a href="{{ url_for('scene.scene_display') }}" target="_blank" rel="noopener" class="nav-link" style="border: 1px dashed rgba(0, 229, 255, 0.45); color: #00e5ff;" title="Abrir Pantalla de Escena en directo para jugadores">
+                    📡 ESCENA EN DIRECTO ↗
+                </a>
+
                 <a href="{{ url_for('locations') }}" class="nav-link {% if request.endpoint == 'locations' or request.endpoint == 'location' %}active{% endif %}">LOCATIONS</a>
+                {% if is_gm %}
+                <a href="{{ url_for('scenes') }}" class="nav-link {% if request.endpoint == 'scenes' %}active{% endif %}">ESCENAS / SCENES</a>
+                {% endif %}
                 <a href="{{ url_for('objects') }}" class="nav-link {% if request.endpoint == 'objects' or request.endpoint == 'object_view' %}active{% endif %}">OBJECTS</a>
                 <a href="{{ url_for('sessions') }}" class="nav-link {% if request.endpoint == 'sessions' or request.endpoint == 'session_view' or request.endpoint == 'session_edit' %}active{% endif %}">SESSIONS</a>
+                <a href="{{ url_for('campaign.campaign_hub') }}" class="nav-link {% if request.endpoint == 'campaign.campaign_hub' or request.endpoint == 'campaign_hub' %}active{% endif %}" title="Contexto, trasfondo y calendario colonial de operaciones">CAMPAÑA & CALENDARIO</a>
                 <a href="{{ url_for('muthur') }}" class="nav-link {% if request.endpoint == 'muthur' %}active{% endif %}">MU/TH/UR 6000</a>
-                <a href="{{ url_for('terminal') }}" target="_blank" rel="noopener" class="nav-link {% if request.endpoint == 'terminal' %}active{% endif %}">TERMINAL DEDICADA ↗</a>
                 
                 {% if is_gm %}
+                <a href="{{ url_for('user.users') }}" class="nav-link {% if request.endpoint == 'users' or request.endpoint == 'user.users' %}active{% endif %}" style="border-left: 2px solid #00e5ff;">USUARIOS / ACCESS</a>
                 <a href="{{ url_for('editor') }}" class="nav-link {% if request.endpoint == 'editor' %}active{% endif %}">EDITOR</a>
                 {% endif %}
                 
@@ -114,10 +137,41 @@
                 {% if is_gm %}
                 <a href="{{ url_for('export_campaign') }}" class="nav-link action-btn">EXPORT CAMPAIGN</a>
                 {% endif %}
+
+                <!-- MÓDULO TERMINAL DE USUARIO Y LOGIN/LOGOUT (AISLADO EN RECUADRO A LA DERECHA) -->
+                <div class="user-auth-box" id="navbarAuthBox">
+                    {% if current_user %}
+                    <div class="user-auth-info">
+                        <div class="user-auth-name" title="{{ current_user.display_name or current_user.username }}">
+                            {{ (current_user.display_name or current_user.username)|upper }}
+                        </div>
+                        <div class="user-auth-clearance">
+                            {% if is_gm %}DIRECTOR // NIVEL 5{% else %}OPERATIVO // JUGADOR{% endif %}
+                        </div>
+                    </div>
+                    <a href="{{ url_for('auth.logout') }}" class="user-auth-btn-power off" title="Desconectar / Cerrar Sesión del Terminal">
+                        <span class="power-icon">⏻</span>
+                        <span class="power-text">OFF</span>
+                    </a>
+                    {% else %}
+                    <div class="user-auth-info">
+                        <div class="user-auth-name">
+                            DESCONECTADO
+                        </div>
+                        <div class="user-auth-clearance">
+                            INVITADO // RESTRINGIDO
+                        </div>
+                    </div>
+                    <a href="{{ url_for('auth.login') }}" class="user-auth-btn-power on" title="Conectar / Iniciar Sesión">
+                        <span class="power-icon">⏻</span>
+                        <span class="power-text">ON</span>
+                    </a>
+                    {% endif %}
+                </div>
             </nav>
             
             <div class="sidebar-footer">
-                <p>AUTHORIZATION: {% if is_gm %}GM-LEVEL{% else %}PLAYER-LEVEL{% endif %}</p>
+                <p>AUTHORIZATION: {% if is_gm %}DIRECTOR-LEVEL{% elif current_user %}PLAYER: {{ current_user.username|upper }}{% else %}GUEST-LEVEL{% endif %}</p>
             </div>
         </aside>
 

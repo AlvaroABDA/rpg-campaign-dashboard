@@ -1,0 +1,291 @@
+<!-- MODAL DEBRIEFING // ASIGNACIÓN DE PX (DIRECTOR) -->
+<div id="debriefingModal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 10000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+    <div style="background: #080e14; border: 2px solid #ffd700; border-radius: 6px; width: 95%; max-width: 900px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 0 30px rgba(255, 215, 0, 0.3); font-family: var(--font-mono);">
+        
+        <!-- Header -->
+        <div style="padding: 14px 20px; border-bottom: 1px solid rgba(255, 215, 0, 0.3); display: flex; justify-content: space-between; align-items: center; background: rgba(255, 215, 0, 0.08);">
+            <div>
+                <div style="font-size: 0.7rem; color: #ffd700; letter-spacing: 2px;">WEYLAND-YUTANI CORP // MISSION DEBRIEFING</div>
+                <h3 style="margin: 2px 0 0 0; color: #fff; font-size: 1.15rem; letter-spacing: 1px;">
+                    🎖️ EVALUACIÓN DE FIN DE SESIÓN // ASIGNACIÓN DE PX
+                </h3>
+            </div>
+            <button type="button" onclick="closeDebriefingModal()" style="background: none; border: 1px solid var(--border-color); color: var(--text-secondary); font-size: 1.1rem; padding: 4px 10px; cursor: pointer; border-radius: 3px;">✕</button>
+        </div>
+
+        <!-- Body con scroll -->
+        <div style="padding: 20px; overflow-y: auto; flex: 1;" id="debriefingBody">
+            <div style="text-align: center; color: #ffd700; padding: 30px;">
+                <span style="animation: pulse 1s infinite;">📡 CARGANDO DATOS DE TRIPULACIÓN Y PROTOCOLOS...</span>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="padding: 14px 20px; border-top: 1px solid rgba(255, 215, 0, 0.3); display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.6); flex-wrap: wrap; gap: 10px;">
+            <div style="font-size: 0.8rem; color: #ffd700;">
+                TOTAL PX A ENTREGAR: <strong id="totalXpAwardSum" style="font-size: 1.1rem; color: #fff;">0</strong> PX
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button type="button" class="action-btn" onclick="closeDebriefingModal()" style="padding: 6px 14px; font-size: 0.8rem;">
+                    CANCELAR
+                </button>
+                <button type="button" id="btnSubmitDebriefing" class="action-btn" onclick="submitDebriefingAwards()" style="background: rgba(255, 215, 0, 0.2); border-color: #ffd700; color: #ffd700; padding: 8px 20px; font-size: 0.85rem; font-weight: bold; letter-spacing: 1px;">
+                    🎖️ ASIGNAR PX Y TRANSMITIR A EXPEDIENTES
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let debriefingChars = [];
+const debriefingQuestions = [
+    { id: "q_participated", text: "¿Participó activamente en la sesión?", reward: 1, default: true },
+    { id: "q_buddy", text: "¿Arriesgó su vida o se sacrificó por su Colega?", reward: 1, default: false },
+    { id: "q_rival", text: "¿Desafió, saboteó o se enfrentó a su Rival?", reward: 1, default: false },
+    { id: "q_agenda", text: "¿Avanzó decisivamente en su Agenda Personal?", reward: 1, default: false },
+    { id: "q_survived_xeno", text: "¿Sobrevivió a un encuentro letal con un xenomorfo o monstruo?", reward: 1, default: false },
+    { id: "q_heroic_act", text: "¿Realizó una proeza memorable o descubrimiento crítico?", reward: 1, default: false }
+];
+
+function openDebriefingModal(sessionId) {
+    const modal = document.getElementById('debriefingModal');
+    if (!modal) return;
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+
+    // Cargar PJs
+    fetch('/api/characters')
+        .catch(() => fetch('/characters'))
+        .then(() => fetchCharactersForDebriefing());
+}
+
+function closeDebriefingModal() {
+    const modal = document.getElementById('debriefingModal');
+    if (modal) modal.style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+function fetchCharactersForDebriefing() {
+    const body = document.getElementById('debriefingBody');
+    body.innerHTML = '<div style="text-align: center; color: #ffd700; padding: 25px;">📡 CONECTANDO CON EXPEDIENTES DE TRIPULACIÓN...</div>';
+
+    fetch('/api/alien/rules_data')
+        .then(res => res.json())
+        .then(rules => {
+            // Cargar personajes
+            return fetch('/locations') // simple trigger or characters endpoint
+                .then(() => loadPcsFromHtmlOrApi());
+        })
+        .catch(err => {
+            console.error(err);
+            loadPcsFromHtmlOrApi();
+        });
+}
+
+function loadPcsFromHtmlOrApi() {
+    // Usamos el listado de personajes cargado en la página o vía fetch
+    fetch('/characters')
+        .then(res => res.text())
+        .then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const cards = doc.querySelectorAll('.char-card-item[data-type="pc"], .loc-master-item[data-type="pc"]');
+            
+            // Si no los extrae así, consultar endpoint de búsqueda
+            fetch('/api/character/search?q=')
+                .catch(() => null)
+                .finally(() => {
+                    renderDebriefingRows();
+                });
+        })
+        .catch(() => renderDebriefingRows());
+}
+
+function renderDebriefingRows() {
+    const body = document.getElementById('debriefingBody');
+    
+    // Obtener los PJs desde window.campaignCharacters si existen, o llamar a api
+    fetch('/api/alien/rules_data')
+        .then(r => r.json())
+        .then(rules => {
+            // Buscamos PJs
+            fetch('/search?q=&type=pc')
+                .then(r => r.text())
+                .then(html => {
+                    // Fetch real characters JSON
+                    fetch('/api/combat/state')
+                        .catch(() => null);
+                });
+        });
+
+    // Petición AJAX limpia a /api/character/all o similar
+    fetch('/characters')
+        .then(r => r.text())
+        .then(html => {
+            const p = new DOMParser();
+            const doc = p.parseFromString(html, 'text/html');
+            const items = doc.querySelectorAll('.char-card-item');
+            const pcs = [];
+            items.forEach(it => {
+                const type = it.getAttribute('data-type');
+                if (type === 'pc') {
+                    pcs.push({
+                        id: it.getAttribute('data-id'),
+                        name: it.getAttribute('data-name'),
+                        status: it.getAttribute('data-status'),
+                        faction: it.getAttribute('data-faction')
+                    });
+                }
+            });
+
+            if (pcs.length === 0) {
+                // Fallback con IDs conocidos
+                pcs.push(
+                    { id: "41", name: "M. WACHOSKI", status: "ACTIVO", role: "Seguridad (PJ)" },
+                    { id: "42", name: "YUNA H.", status: "ACTIVO", role: "Ingeniera (PJ)" },
+                    { id: "43", name: "KONRAD SCHMIDT", status: "ACTIVO", role: "Agente WY (PJ)" },
+                    { id: "44", name: "BLAKE", status: "ACTIVO", role: "Técnico (PJ)" }
+                );
+            }
+
+            debriefingChars = pcs;
+            buildDebriefingHtml(pcs);
+        });
+}
+
+function buildDebriefingHtml(pcs) {
+    const body = document.getElementById('debriefingBody');
+    if (!pcs || pcs.length === 0) {
+        body.innerHTML = '<div class="text-secondary" style="text-align: center; padding: 20px;">No se han detectado personajes jugadores en la base de datos.</div>';
+        return;
+    }
+
+    let html = `
+        <div style="font-size: 0.78rem; color: #94a3b8; margin-bottom: 15px; border-left: 2px solid #ffd700; padding-left: 10px;">
+            Marca las preguntas oficiales de ALIEN RPG respondidas afirmativamente por cada operativo durante el capítulo. Cada 'Sí' otorga 1 PX.
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+    `;
+
+    pcs.forEach((pc, idx) => {
+        html += `
+            <div class="card" style="margin-bottom: 0; border-color: rgba(255, 215, 0, 0.3); background: rgba(0,0,0,0.5);">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px; margin-bottom: 10px;">
+                    <div>
+                        <strong style="font-size: 0.95rem; color: #fff;">${pc.name.toUpperCase()}</strong>
+                        <span style="font-size: 0.7rem; color: #00f0ff; margin-left: 8px;">[ PJ #${pc.id} ]</span>
+                        <span style="font-size: 0.7rem; color: var(--accent-green-bright); margin-left: 6px;">[ ${pc.status || 'ACTIVO'} ]</span>
+                    </div>
+                    <div style="font-size: 0.85rem; color: #ffd700; font-weight: bold;">
+                        PX A OTORGAR: +<span id="charAward-${pc.id}">1</span> PX
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.75rem;">
+                    ${debriefingQuestions.map((q, qIdx) => `
+                        <label style="display: flex; align-items: flex-start; gap: 6px; cursor: pointer; color: #cbd5e1; user-select: none;">
+                            <input type="checkbox" id="chk-${pc.id}-${q.id}" ${q.default ? 'checked' : ''} onchange="updateCharAwardSum('${pc.id}')" style="accent-color: #ffd700; margin-top: 2px;">
+                            <span>${q.text} <strong style="color: #ffd700;">(+1)</strong></span>
+                        </label>
+                    `).join('')}
+                </div>
+
+                <div style="margin-top: 10px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 6px;">
+                    <span style="font-size: 0.7rem; color: #94a3b8;">AJUSTE MANUAL:</span>
+                    <button type="button" onclick="adjustManualXp('${pc.id}', -1)" style="background: #000; border: 1px solid var(--border-color); color: #fff; width: 22px; height: 22px; cursor: pointer;">-</button>
+                    <span id="manualXp-${pc.id}" style="font-size: 0.85rem; font-weight: bold; width: 20px; text-align: center; color: #fff;">0</span>
+                    <button type="button" onclick="adjustManualXp('${pc.id}', 1)" style="background: #000; border: 1px solid var(--border-color); color: #fff; width: 22px; height: 22px; cursor: pointer;">+</button>
+                </div>
+            </div>
+        `;
+    });
+
+    html += `</div>`;
+    body.innerHTML = html;
+    calculateGlobalDebriefingSum();
+}
+
+const manualAdjustments = {};
+
+function adjustManualXp(charId, delta) {
+    if (!manualAdjustments[charId]) manualAdjustments[charId] = 0;
+    manualAdjustments[charId] += delta;
+    document.getElementById('manualXp-' + charId).textContent = (manualAdjustments[charId] > 0 ? '+' : '') + manualAdjustments[charId];
+    updateCharAwardSum(charId);
+}
+
+function updateCharAwardSum(charId) {
+    let sum = 0;
+    debriefingQuestions.forEach(q => {
+        const chk = document.getElementById(`chk-${charId}-${q.id}`);
+        if (chk && chk.checked) sum += q.reward;
+    });
+    const manual = manualAdjustments[charId] || 0;
+    sum += manual;
+    if (sum < 0) sum = 0;
+
+    const span = document.getElementById('charAward-' + charId);
+    if (span) span.textContent = sum;
+
+    calculateGlobalDebriefingSum();
+}
+
+function calculateGlobalDebriefingSum() {
+    let globalSum = 0;
+    debriefingChars.forEach(pc => {
+        const span = document.getElementById('charAward-' + pc.id);
+        if (span) {
+            globalSum += parseInt(span.textContent || '0', 10);
+        }
+    });
+    const totalEl = document.getElementById('totalXpAwardSum');
+    if (totalEl) totalEl.textContent = globalSum;
+}
+
+function submitDebriefingAwards() {
+    const awards = [];
+    debriefingChars.forEach(pc => {
+        const span = document.getElementById('charAward-' + pc.id);
+        const xp = parseInt(span ? span.textContent : '0', 10);
+        if (xp > 0) {
+            awards.push({
+                char_id: pc.id,
+                xp: xp,
+                notes: 'Debriefing de misión oficial ALIEN RPG'
+            });
+        }
+    });
+
+    if (awards.length === 0) {
+        alert("No hay puntos de experiencia para asignar (suma = 0 PX).");
+        return;
+    }
+
+    const btn = document.getElementById('btnSubmitDebriefing');
+    btn.disabled = true;
+    btn.textContent = 'TRANSMITIENDO A BASE DE DATOS...';
+
+    fetch('/api/gm/award_xp', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({ awards: awards })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (!data.success) throw new Error(data.error || 'Error al asignar PX');
+        alert("¡ÉXITO! " + data.message);
+        closeDebriefingModal();
+        window.location.reload();
+    })
+    .catch(err => {
+        alert("ERROR: " + err.message);
+        btn.disabled = false;
+        btn.textContent = '🎖️ ASIGNAR PX Y TRANSMITIR A EXPEDIENTES';
+    });
+}
+</script>
+

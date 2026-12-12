@@ -1,0 +1,657 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/scenes.css') }}">
+
+<div class="scene-director-container">
+    <!-- BARRA SUPERIOR DE CONTROL -->
+    <div class="scene-director-header">
+        <h2>
+            <span>🎬</span> CONTROL DE ESCENAS & TEATRO CINEMÁTICO
+        </h2>
+        <div class="scene-director-actions">
+            <span id="sync-status-indicator" style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-green-bright); display: flex; align-items: center; gap: 6px;">
+                <span class="live-dot"></span> ENLACE EN VIVO ACTIVO
+            </span>
+            <button type="button" class="btn-open-player-view" onclick="openPlayerWindow()" title="Abre una ventana emergente limpia para colocar en el segundo monitor o proyector">
+                <span>📺</span> ABRIR PANTALLA DE JUGADORES ↗
+            </button>
+        </div>
+    </div>
+
+    <!-- PESTAÑAS DE ESCENAS (SOPORTE DE ESCENAS PARALELAS / PARTY SPLIT) -->
+    <div class="scene-tabs-bar">
+        {% for s in scenes %}
+        <button type="button" 
+                class="scene-tab-btn {% if s.id == active_scene_id %}on-air{% endif %} {% if loop.first %}active{% endif %}" 
+                id="tab-btn-{{ s.id }}" 
+                onclick="selectSceneTab('{{ s.id }}')">
+            <span>{{ s.name }}</span>
+            <span class="live-indicator-pill {% if s.id == active_scene_id %}active{% endif %}" id="pill-live-{{ s.id }}" style="{% if s.id != active_scene_id %}display: none;{% endif %}">
+                <span class="live-dot"></span> EN VIVO
+            </span>
+        </button>
+        {% endfor %}
+        <button type="button" class="btn-new-scene" onclick="createNewScene()" title="Crear un nuevo escenario independiente">
+            + NUEVA ESCENA
+        </button>
+    </div>
+
+    <!-- ÁREA DE TRABAJO DE LA ESCENA SELECCIONADA -->
+    <div id="scene-editor-mount">
+        <!-- Renderizado dinámicamente con JavaScript -->
+    </div>
+</div>
+
+<script>
+    // ESTADO GLOBAL DE ESCENAS
+    let allScenes = {{ scenes|tojson }};
+    let allLocations = {{ locations|tojson }};
+    let allCharacters = {{ characters|tojson }};
+    let activeSceneId = {{ active_scene_id|tojson }};
+    let currentEditingId = (allScenes.length > 0) ? (activeSceneId || allScenes[0].id) : null;
+
+    // CANAL DE COMUNICACIÓN EN TIEMPO REAL ENTRE VENTANAS (BROADCAST CHANNEL API)
+    const sceneChannel = new BroadcastChannel('rpg_scenes_sync');
+
+    function openPlayerWindow() {
+        if (window.SFX) SFX.playClick();
+        const width = 1280;
+        const height = 720;
+        const left = (window.screen.width - width) / 2;
+        const top = (window.screen.height - height) / 2;
+        
+        window.open(
+            "{{ url_for('scenes/display') if 'scenes/display' in url_map else '/scenes/display' }}",
+            "RPG_Player_Stage",
+            `width=${width},height=${height},top=${top},left=${left},menubar=no,toolbar=no,location=no,status=no,resizable=yes`
+        );
+    }
+
+    function selectSceneTab(sceneId) {
+        if (window.SFX) SFX.playTab();
+        currentEditingId = sceneId;
+        document.querySelectorAll('.scene-tab-btn').forEach(btn => btn.classList.remove('active'));
+        const activeTab = document.getElementById(`tab-btn-${sceneId}`);
+        if (activeTab) activeTab.classList.add('active');
+        renderSceneEditor();
+    }
+
+    function getEditingScene() {
+        return allScenes.find(s => s.id === currentEditingId) || allScenes[0] || null;
+    }
+
+    function renderSceneEditor() {
+        const mount = document.getElementById('scene-editor-mount');
+        const scene = getEditingScene();
+        if (!scene) {
+            mount.innerHTML = `
+                <div style="padding: 40px; text-align: center; color: var(--text-secondary); font-family: var(--font-mono);">
+                    <p>NO HAY ESCENAS REGISTRADAS.</p>
+                    <button class="btn-new-scene" onclick="createNewScene()">+ CREAR PRIMERA ESCENA</button>
+                </div>
+            `;
+            return;
+        }
+
+        const isLive = (scene.id === activeSceneId);
+        const loc = allLocations.find(l => l.id === scene.location_id);
+        const currentBackdrop = scene.backdrop || (loc && loc.env_images && loc.env_images[0]) || (loc && loc.image) || '';
+
+        // Opciones de fondos disponibles
+        let thumbsHtml = '';
+        if (loc) {
+            if (loc.image) {
+                const isSel = (scene.backdrop === loc.image || (!scene.backdrop && !loc.env_images?.length));
+                thumbsHtml += `
+                    <div class="env-thumb-item ${isSel ? 'selected' : ''}" 
+                         style="background-image: url('${loc.image}');" 
+                         onclick="setBackdrop('${loc.image.replace(/'/g, "\\'")}')" 
+                         title="Imagen principal"></div>
+                `;
+            }
+            if (loc.env_images && loc.env_images.length) {
+                loc.env_images.forEach((img, idx) => {
+                    const isSel = (scene.backdrop === img || (!scene.backdrop && idx === 0));
+                    thumbsHtml += `
+                        <div class="env-thumb-item ${isSel ? 'selected' : ''}" 
+                             style="background-image: url('${img}');" 
+                             onclick="setBackdrop('${img.replace(/'/g, "\\'")}')" 
+                             title="Entorno ${idx + 1}"></div>
+                    `;
+                });
+            }
+        }
+
+        // Personajes en escena
+        const sceneCharIds = (scene.characters || []).map(c => String(c.id));
+        const sceneCharMap = {};
+        (scene.characters || []).forEach(c => { sceneCharMap[String(c.id)] = c; });
+
+        // Clasificar y ordenar personajes para el picker
+        const sortedChars = [...allCharacters].sort((a, b) => {
+            const inA = sceneCharIds.includes(String(a.id)) ? 0 : 1;
+            const inB = sceneCharIds.includes(String(b.id)) ? 0 : 1;
+            if (inA !== inB) return inA - inB;
+            const pcA = a.is_pc ? 0 : 1;
+            const pcB = b.is_pc ? 0 : 1;
+            if (pcA !== pcB) return pcA - pcB;
+            return a.name.localeCompare(b.name);
+        });
+
+        let rosterHtml = '';
+        sortedChars.forEach(char => {
+            const charId = String(char.id);
+            const inScene = sceneCharIds.includes(charId);
+            const conf = sceneCharMap[charId] || { visible: true };
+            const isVisible = conf.visible !== false;
+
+            rosterHtml += `
+                <div class="roster-char-item ${inScene ? 'in-scene' : ''} ${inScene && !isVisible ? 'is-hidden' : ''}" id="roster-char-${charId}">
+                    <div class="roster-char-info">
+                        <input type="checkbox" 
+                               id="chk-char-${charId}" 
+                               ${inScene ? 'checked' : ''} 
+                               onchange="toggleCharacterInScene('${charId}', this.checked)" 
+                               style="accent-color: var(--accent-green-bright); cursor: pointer; width: 16px; height: 16px;">
+                        
+                        <div class="roster-char-avatar ${char.is_pc ? 'pc' : 'npc'}" 
+                             style="background-image: url('${char.portrait || ''}');"></div>
+                        
+                        <div class="roster-char-text">
+                            <span class="roster-char-name">
+                                ${char.name} 
+                                <span style="font-size: 0.65rem; color: ${char.is_pc ? 'var(--accent-green-bright)' : 'var(--accent-amber)'};">
+                                    [${char.is_pc ? 'PJ' : 'PNJ'}]
+                                </span>
+                            </span>
+                            <span class="roster-char-role">${char.role || 'Sin rol'}</span>
+                        </div>
+                    </div>
+
+                    ${inScene ? `
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <button type="button" 
+                                    class="btn-toggle-visibility ${isVisible ? 'visible' : 'hidden'}" 
+                                    onclick="toggleVisibility('${charId}')" 
+                                    title="${isVisible ? 'Visible para los jugadores' : 'Oculto para los jugadores (en secreto)'}">
+                                ${isVisible ? '👁️ VISIBLE' : '🕶️ OCULTO'}
+                            </button>
+                            ${!isVisible ? `
+                                <button type="button" 
+                                        class="btn-reveal-now" 
+                                        onclick="revealCharacterWithAlert('${charId}')" 
+                                        title="¡Revelar ahora en la pantalla de jugadores con efecto de alerta!">
+                                    ⚡ REVELAR
+                                </button>
+                            ` : ''}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        });
+
+        mount.innerHTML = `
+            <div class="scene-workspace-grid">
+                <!-- COLUMNA PRINCIPAL DE CONFIGURACIÓN -->
+                <div class="scene-config-card">
+                    <!-- BANNER DE EMISIÓN (ON AIR) -->
+                    <div class="scene-broadcast-banner">
+                        <div>
+                            <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary);">ESTADO DE PROYECCIÓN:</div>
+                            <div style="font-family: var(--font-mono); font-size: 1.1rem; font-weight: bold; color: ${isLive ? 'var(--accent-green-bright)' : '#aaa'}; display: flex; align-items: center; gap: 8px;">
+                                ${isLive ? '<span class="live-dot" style="background:#55ff55;"></span> TRANSMITIENDO EN VIVO A JUGADORES' : '⚪ ESCENA EN ESPERA (STANDBY / PREPARACIÓN)'}
+                            </div>
+                        </div>
+                        <button type="button" 
+                                class="btn-go-live ${isLive ? 'active-on-air' : ''}" 
+                                onclick="setLiveScene('${scene.id}')">
+                            ${isLive ? '✓ EN PANTALLA' : '▶ EMITIR ESTA ESCENA'}
+                        </button>
+                    </div>
+
+                    <!-- TÍTULO Y LOCALIZACIÓN -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div>
+                            <label style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary); display: block; margin-bottom: 5px;">
+                                NOMBRE DE LA ESCENA
+                            </label>
+                            <input type="text" 
+                                   id="input-scene-name" 
+                                   value="${scene.name.replace(/"/g, '&quot;')}" 
+                                   onchange="updateSceneField('name', this.value)" 
+                                   style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid var(--border-color); color: #fff; padding: 8px 10px; font-family: var(--font-sans); font-size: 0.95rem; border-radius: 3px;">
+                        </div>
+
+                        <div>
+                            <label style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary); display: block; margin-bottom: 5px;">
+                                LOCALIZACIÓN ASOCIADA
+                            </label>
+                            <select id="select-location" 
+                                    onchange="changeLocation(this.value)" 
+                                    style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid var(--border-color); color: var(--accent-green-bright); padding: 8px 10px; font-family: var(--font-mono); font-size: 0.9rem; border-radius: 3px;">
+                                <option value="">-- SELECCIONAR LOCALIDAD --</option>
+                                ${allLocations.map(l => `
+                                    <option value="${l.id}" ${l.id === scene.location_id ? 'selected' : ''}>
+                                        ${l.name}
+                                    </option>
+                                `).join('')}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- PREVIEW Y SELECTOR DE FONDOS -->
+                    <div>
+                        <label style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary); display: block; margin-bottom: 5px;">
+                            FONDO DE ENTORNO EN PANTALLA
+                        </label>
+                        <div class="backdrop-preview-box" style="background-image: url('${currentBackdrop}');">
+                            <span class="backdrop-caption">
+                                📍 ${loc ? loc.name : 'FONDO SIN ASIGNAR'}
+                            </span>
+                        </div>
+                        
+                        ${thumbsHtml ? `
+                            <div style="margin-top: 8px;">
+                                <span style="font-size: 0.7rem; color: var(--text-secondary); font-family: var(--font-mono);">SELECCIONAR TOMA DE CÁMARA / ENTORNO:</span>
+                                <div class="env-thumbnails-strip">
+                                    ${thumbsHtml}
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        <div style="margin-top: 8px;">
+                            <input type="text" 
+                                   placeholder="O introduce una URL de imagen personalizada..." 
+                                   value="${scene.backdrop || ''}" 
+                                   onchange="setBackdrop(this.value)" 
+                                   style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid var(--border-color); color: var(--text-primary); padding: 6px 10px; font-family: var(--font-mono); font-size: 0.75rem; border-radius: 3px;">
+                        </div>
+                    </div>
+
+                    <!-- SELECTOR DE ATMÓSFERA / ILUMINACIÓN -->
+                    <div>
+                        <label style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary); display: block; margin-bottom: 8px;">
+                            ATMÓSFERA & ILUMINACIÓN CINEMÁTICA
+                        </label>
+                        <div class="atmosphere-selector">
+                            <button type="button" 
+                                    class="atmosphere-btn mode-normal ${scene.atmosphere === 'normal' ? 'active' : ''}" 
+                                    onclick="setAtmosphere('normal')">
+                                <span style="font-size: 1.1rem;">📟</span>
+                                <span>NORMAL / W-Y</span>
+                            </button>
+                            <button type="button" 
+                                    class="atmosphere-btn mode-red-alert ${scene.atmosphere === 'red-alert' ? 'active' : ''}" 
+                                    onclick="setAtmosphere('red-alert')">
+                                <span style="font-size: 1.1rem;">🚨</span>
+                                <span>ALERTA ROJA</span>
+                            </button>
+                            <button type="button" 
+                                    class="atmosphere-btn mode-emergency ${scene.atmosphere === 'emergency' ? 'active' : ''}" 
+                                    onclick="setAtmosphere('emergency')">
+                                <span style="font-size: 1.1rem;">⚠️</span>
+                                <span>BAJA ENERGÍA</span>
+                            </button>
+                            <button type="button" 
+                                    class="atmosphere-btn mode-darkness ${scene.atmosphere === 'darkness' ? 'active' : ''}" 
+                                    onclick="setAtmosphere('darkness')">
+                                <span style="font-size: 1.1rem;">🔦</span>
+                                <span>OSCURIDAD / LINTERNA</span>
+                            </button>
+                            <button type="button" 
+                                    class="atmosphere-btn mode-toxic ${scene.atmosphere === 'toxic' ? 'active' : ''}" 
+                                    onclick="setAtmosphere('toxic')">
+                                <span style="font-size: 1.1rem;">☣️</span>
+                                <span>BIOHAZARD / TÓXICO</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ETIQUETA DE ESTADO PERSONALIZADA -->
+                    <div>
+                        <label style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary); display: block; margin-bottom: 5px;">
+                            DISTINTIVO MILITAR / NIVEL DE ALERTA HUD
+                        </label>
+                        <input type="text" 
+                               value="${(scene.status_badge || '').replace(/"/g, '&quot;')}" 
+                               onchange="updateSceneField('status_badge', this.value)" 
+                               placeholder="Ej: SECTOR 4 // NÚCLEO PRIMARIO // NIVEL AMARILLO" 
+                               style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid var(--border-color); color: var(--accent-green-bright); padding: 8px 10px; font-family: var(--font-mono); font-size: 0.85rem; border-radius: 3px;">
+                    </div>
+
+                    <!-- NOTAS PRIVADAS DEL DIRECTOR DE JUEGO -->
+                    <div>
+                        <label style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-amber); display: block; margin-bottom: 5px;">
+                            🔒 NOTAS SECRETAS DEL DIRECTOR (SOLO VISIBLE PARA TI)
+                        </label>
+                        <textarea rows="4" 
+                                  placeholder="Pistas, dificultades de tiradas, eventos programados, secretos..." 
+                                  onchange="updateSceneField('gm_notes', this.value)" 
+                                  style="width: 100%; box-sizing: border-box; background: #050806; border: 1px solid rgba(242, 169, 0, 0.4); color: var(--text-primary); padding: 10px; font-family: var(--font-mono); font-size: 0.85rem; border-radius: 3px; resize: vertical;">${scene.gm_notes || ''}</textarea>
+                    </div>
+
+                    <!-- ACCIONES DE GESTIÓN DE ESCENA -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 15px; margin-top: 10px;">
+                        <button type="button" 
+                                onclick="deleteCurrentScene()" 
+                                style="background: transparent; border: 1px solid var(--accent-red); color: var(--accent-red); padding: 6px 14px; font-family: var(--font-mono); font-size: 0.8rem; cursor: pointer; border-radius: 3px;">
+                            🗑️ ELIMINAR ESTA ESCENA
+                        </button>
+
+                        <button type="button" 
+                                onclick="duplicateCurrentScene()" 
+                                style="background: transparent; border: 1px solid var(--border-color); color: var(--text-primary); padding: 6px 14px; font-family: var(--font-mono); font-size: 0.8rem; cursor: pointer; border-radius: 3px;">
+                            📋 DUPLICAR ESCENA
+                        </button>
+                    </div>
+                </div>
+
+                <!-- COLUMNA LATERAL: GESTOR DE PERSONAJES -->
+                <div class="scene-roster-manager">
+                    <div class="roster-header">
+                        <h3>👥 PERSONAJES EN ESCENA</h3>
+                        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-green-bright);">
+                            ${sceneCharIds.length} ASIGNADOS
+                        </span>
+                    </div>
+
+                    <!-- BOTONES DE ACCIÓN RÁPIDA -->
+                    <div style="display: flex; gap: 6px;">
+                        <button type="button" 
+                                onclick="addAllPCsToScene()" 
+                                style="flex: 1; background: rgba(85, 255, 85, 0.1); border: 1px solid var(--accent-green); color: var(--accent-green-bright); padding: 4px; font-family: var(--font-mono); font-size: 0.7rem; cursor: pointer; border-radius: 3px;">
+                            + TODOS LOS PJS
+                        </button>
+                        <button type="button" 
+                                onclick="clearRoster()" 
+                                style="background: transparent; border: 1px solid var(--border-color); color: var(--text-secondary); padding: 4px 8px; font-family: var(--font-mono); font-size: 0.7rem; cursor: pointer; border-radius: 3px;">
+                            LIMPIAR
+                        </button>
+                    </div>
+
+                    <!-- BUSCADOR RÁPIDO DE PERSONAJES -->
+                    <input type="text" 
+                           id="roster-search" 
+                           placeholder="FILTRAR PERSONAJE..." 
+                           oninput="filterRosterList(this.value)" 
+                           style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid var(--border-color); color: var(--accent-green-bright); padding: 6px 10px; font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase;">
+
+                    <!-- LISTA SCROLLABLE DE PERSONAJES -->
+                    <div style="display: flex; flex-direction: column; gap: 8px; max-height: 600px; overflow-y: auto; padding-right: 4px;">
+                        ${rosterHtml}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // ACCIONES DE EDICIÓN
+    function updateSceneField(field, value) {
+        const scene = getEditingScene();
+        if (!scene) return;
+        scene[field] = value;
+        persistScene(scene);
+    }
+
+    function changeLocation(locId) {
+        if (window.SFX) SFX.playClick();
+        const scene = getEditingScene();
+        if (!scene) return;
+        scene.location_id = locId;
+        scene.backdrop = ''; // Resetear al predeterminado de la nueva localidad
+        
+        const loc = allLocations.find(l => l.id === locId);
+        if (loc) {
+            scene.location_name = loc.name;
+        }
+        persistScene(scene);
+        renderSceneEditor();
+    }
+
+    function setBackdrop(url) {
+        if (window.SFX) SFX.playClick();
+        const scene = getEditingScene();
+        if (!scene) return;
+        scene.backdrop = url;
+        persistScene(scene);
+        renderSceneEditor();
+    }
+
+    function setAtmosphere(atmo) {
+        if (window.SFX) SFX.playClick();
+        const scene = getEditingScene();
+        if (!scene) return;
+        scene.atmosphere = atmo;
+        persistScene(scene);
+        renderSceneEditor();
+    }
+
+    function toggleCharacterInScene(charId, inScene) {
+        if (window.SFX) SFX.playClick();
+        const scene = getEditingScene();
+        if (!scene) return;
+
+        let charList = scene.characters || [];
+        if (inScene) {
+            if (!charList.some(c => String(c.id) === String(charId))) {
+                charList.push({ id: String(charId), visible: true });
+            }
+        } else {
+            charList = charList.filter(c => String(c.id) !== String(charId));
+        }
+        scene.characters = charList;
+        persistScene(scene);
+        renderSceneEditor();
+    }
+
+    function toggleVisibility(charId) {
+        if (window.SFX) SFX.playClick();
+        const scene = getEditingScene();
+        if (!scene) return;
+
+        const charConf = (scene.characters || []).find(c => String(c.id) === String(charId));
+        if (charConf) {
+            charConf.visible = !charConf.visible;
+            persistScene(scene);
+            renderSceneEditor();
+        }
+    }
+
+    function revealCharacterWithAlert(charId) {
+        if (window.SFX) SFX.playAlert();
+        const scene = getEditingScene();
+        if (!scene) return;
+
+        const charConf = (scene.characters || []).find(c => String(c.id) === String(charId));
+        const charObj = allCharacters.find(c => String(c.id) === String(charId));
+        if (charConf) {
+            charConf.visible = true;
+            persistScene(scene, { alertReveal: charObj ? charObj.name : 'CONTACTO DESCONOCIDO' });
+            renderSceneEditor();
+        }
+    }
+
+    function addAllPCsToScene() {
+        if (window.SFX) SFX.playClick();
+        const scene = getEditingScene();
+        if (!scene) return;
+
+        let charList = scene.characters || [];
+        allCharacters.filter(c => c.is_pc).forEach(pc => {
+            const pcId = String(pc.id);
+            if (!charList.some(c => String(c.id) === pcId)) {
+                charList.push({ id: pcId, visible: true });
+            }
+        });
+        scene.characters = charList;
+        persistScene(scene);
+        renderSceneEditor();
+    }
+
+    function clearRoster() {
+        if (window.SFX) SFX.playClick();
+        const scene = getEditingScene();
+        if (!scene) return;
+        scene.characters = [];
+        persistScene(scene);
+        renderSceneEditor();
+    }
+
+    function filterRosterList(query) {
+        const q = (query || '').toLowerCase().trim();
+        document.querySelectorAll('.roster-char-item').forEach(el => {
+            const nameEl = el.querySelector('.roster-char-name');
+            const roleEl = el.querySelector('.roster-char-role');
+            const txt = (nameEl ? nameEl.innerText : '') + ' ' + (roleEl ? roleEl.innerText : '');
+            if (!q || txt.toLowerCase().includes(q)) {
+                el.style.display = 'flex';
+            } else {
+                el.style.display = 'none';
+            }
+        });
+    }
+
+    function setLiveScene(sceneId) {
+        if (window.SFX) SFX.playTab();
+        fetch('/api/scenes/set_active', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ scene_id: sceneId })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                activeSceneId = sceneId;
+                // Emitir por canal broadcast a la ventana de jugadores
+                sceneChannel.postMessage({
+                    type: 'SCENE_CHANGE',
+                    scene: data.scene,
+                    active_scene_id: sceneId
+                });
+
+                // Actualizar interfaz GM
+                document.querySelectorAll('.live-indicator-pill').forEach(el => el.style.display = 'none');
+                document.querySelectorAll('.scene-tab-btn').forEach(el => el.classList.remove('on-air'));
+
+                const tab = document.getElementById(`tab-btn-${sceneId}`);
+                const pill = document.getElementById(`pill-live-${sceneId}`);
+                if (tab) tab.classList.add('on-air');
+                if (pill) {
+                    pill.style.display = 'inline-flex';
+                    pill.classList.add('active');
+                }
+                renderSceneEditor();
+            }
+        });
+    }
+
+    function persistScene(scene, extraBroadcastData = null) {
+        fetch('/api/scenes/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(scene)
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                // Actualizar copia local en el array
+                const idx = allScenes.findIndex(s => s.id === scene.id);
+                if (idx !== -1) {
+                    allScenes[idx] = data.scene;
+                }
+                // Si la escena modificada es la que está en el aire, emitir actualización instantánea
+                if (scene.id === activeSceneId) {
+                    const msg = {
+                        type: 'SCENE_UPDATE',
+                        scene: data.scene,
+                        active_scene_id: activeSceneId,
+                        ...(extraBroadcastData || {})
+                    };
+                    sceneChannel.postMessage(msg);
+                }
+            }
+        });
+    }
+
+    function createNewScene() {
+        if (window.SFX) SFX.playClick();
+        const defaultLoc = allLocations.length ? allLocations[0].id : '';
+        const defaultPCs = allCharacters.filter(c => c.is_pc).map(c => ({ id: String(c.id), visible: true }));
+        
+        const newScene = {
+            name: `Nueva Escena (${allScenes.length + 1})`,
+            location_id: defaultLoc,
+            backdrop: '',
+            atmosphere: 'normal',
+            status_badge: 'SECTOR // ESTADO NORMAL',
+            characters: defaultPCs,
+            gm_notes: ''
+        };
+
+        fetch('/api/scenes/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newScene)
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                allScenes.push(data.scene);
+                currentEditingId = data.scene.id;
+                window.location.reload();
+            }
+        });
+    }
+
+    function duplicateCurrentScene() {
+        if (window.SFX) SFX.playClick();
+        const scene = getEditingScene();
+        if (!scene) return;
+
+        const dup = {
+            name: `${scene.name} (Copia)`,
+            location_id: scene.location_id,
+            backdrop: scene.backdrop,
+            atmosphere: scene.atmosphere,
+            status_badge: scene.status_badge,
+            characters: [...(scene.characters || [])],
+            gm_notes: scene.gm_notes
+        };
+
+        fetch('/api/scenes/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(dup)
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                allScenes.push(data.scene);
+                currentEditingId = data.scene.id;
+                window.location.reload();
+            }
+        });
+    }
+
+    function deleteCurrentScene() {
+        const scene = getEditingScene();
+        if (!scene) return;
+        if (!confirm(`¿Eliminar la escena "${scene.name}"?`)) return;
+
+        fetch(`/api/scenes/delete/${scene.id}`, { method: 'POST' })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                window.location.reload();
+            }
+        });
+    }
+
+    // Inicializar visualización al cargar
+    document.addEventListener('DOMContentLoaded', () => {
+        renderSceneEditor();
+    });
+</script>
+{% endblock %}
+

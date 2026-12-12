@@ -1,0 +1,479 @@
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Orbitron:wght@500;600;700;900&family=Rajdhani:wght@600;700&family=Share+Tech+Mono&family=VT323&display=swap');
+
+/* ==========================================================================
+   W-Y ALIEN GLASS HUD - ALIEN SAGA GREEN THEME
+   Inspirado en la estética técnica, pantallas CRT de fósforo verde y HUD
+   de la saga ALIEN (Nostromo, Sevastopol, Hadley's Hope, Weyland-Yutani).
+   Activado mediante la clase .theme-alien-glass en <body>
+   ========================================================================== */
+
+/* ---------- VARIABLES ESPECÍFICAS DE ALIEN GLASS ---------- */
+body.theme-alien-glass {
+    --ag-bg-void: #030704;
+    --ag-glass-bg: rgba(4, 16, 9, 0.78);
+    --ag-glass-bg-hover: rgba(7, 26, 15, 0.88);
+    --ag-glass-header: rgba(3, 12, 7, 0.92);
+    --ag-glass-card: rgba(5, 20, 11, 0.68);
+    --ag-border-green: rgba(0, 255, 102, 0.28);
+    --ag-border-green-bright: #00ff66;
+    --ag-border-gold: rgba(245, 158, 11, 0.35);
+    --ag-border-red: rgba(255, 30, 66, 0.45);
+    --ag-neon-green: #00ff66;
+    --ag-neon-bright: #33ff77;
+    --ag-neon-gold: #f59e0b;
+    --ag-neon-red: #ff1e42;
+    --ag-text-main: #d8fcd8;
+    --ag-text-dim: #6d9675;
+    --ag-font-ui: 'Chakra Petch', 'Rajdhani', -apple-system, sans-serif;
+    --ag-font-mono: 'Share Tech Mono', 'VT323', monospace;
+
+    /* Overrides de variables base de rpg-campaign-dashboard */
+    --bg-color: #030704;
+    --panel-bg: rgba(4, 16, 9, 0.78);
+    --panel-bg-hover: rgba(7, 26, 15, 0.88);
+    --border-color: rgba(0, 255, 102, 0.28);
+    --text-primary: #d8fcd8;
+    --text-secondary: #6d9675;
+    --accent-green: #00ff66;
+    --accent-green-bright: #00ff66;
+    --accent-amber: #f59e0b;
+    --accent-red: #ff1e42;
+    --font-sans: 'Chakra Petch', 'Rajdhani', sans-serif;
+    --font-mono: 'Share Tech Mono', 'VT323', monospace;
+}
+
+/* ---------- FONDO TÁCTICO MATRIX VERDE ALIEN ---------- */
+body.theme-alien-glass {
+    background-color: var(--ag-bg-void) !important;
+    background-image: 
+        radial-gradient(circle at 50% 10%, rgba(0, 255, 102, 0.08) 0%, transparent 65%),
+        radial-gradient(circle at 85% 90%, rgba(245, 158, 11, 0.04) 0%, transparent 55%),
+        repeating-linear-gradient(135deg, rgba(0, 255, 102, 0.012) 0px, rgba(0, 255, 102, 0.012) 18px, transparent 18px, transparent 36px),
+        linear-gradient(rgba(0, 255, 102, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 102, 0.03) 1px, transparent 1px) !important;
+    background-size: auto, auto, auto, 36px 36px, 36px 36px !important;
+    color: var(--ag-text-main) !important;
+    font-family: var(--ag-font-ui) !important;
+    letter-spacing: 0.4px;
+    position: relative;
+}
+
+/* Retícula superior e inferior de radar de movimiento */
+body.theme-alien-glass::before {
+    content: "W-Y TACTICAL TERMINAL // TAU CETI SURVEY NODE // MUTHUR 6000 MON";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 18px;
+    background: rgba(3, 10, 6, 0.95);
+    border-bottom: 1px solid var(--ag-border-green);
+    color: var(--ag-neon-green);
+    font-family: var(--ag-font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    z-index: 9998;
+    pointer-events: none;
+    opacity: 0.85;
+}
+
+/* Marco inferior diegético */
+body.theme-alien-glass::after {
+    content: "SEC-LEVEL: WEYLAND-YUTANI CORP // 937 DIRECTIVE STANDBY // CERBERUS NODE ACTIVE";
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 18px;
+    background: rgba(3, 10, 6, 0.95);
+    border-top: 1px solid var(--ag-border-green);
+    color: var(--ag-text-dim);
+    font-family: var(--ag-font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 1.5px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 9998;
+    pointer-events: none;
+    opacity: 0.85;
+}
+
+/* Ajuste de espaciado general para los marcos fijos */
+body.theme-alien-glass .terminal-container {
+    padding-top: 20px;
+    padding-bottom: 22px;
+}
+
+/* ---------- TIPOGRAFÍA ALIEN SAGA EN ENCABEZADOS Y TITULARES ---------- */
+body.theme-alien-glass h1,
+body.theme-alien-glass h2,
+body.theme-alien-glass h3,
+body.theme-alien-glass h4 {
+    font-family: var(--ag-font-ui) !important;
+    font-weight: 700 !important;
+    letter-spacing: 1.2px !important;
+    text-transform: uppercase !important;
+    color: var(--ag-neon-green) !important;
+    text-shadow: 0 0 10px rgba(0, 255, 102, 0.35) !important;
+}
+
+/* ---------- GLASSMORPHISM EN PANELES Y TARJETAS ---------- */
+body.theme-alien-glass .card,
+body.theme-alien-glass .panel,
+body.theme-alien-glass .info-box,
+body.theme-alien-glass .master-sidebar,
+body.theme-alien-glass .detail-stage,
+body.theme-alien-glass .unified-dossier-grid > div {
+    background: var(--ag-glass-bg) !important;
+    border: 1px solid var(--ag-border-green) !important;
+    backdrop-filter: blur(12px) saturate(135%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(135%) !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7), inset 0 0 12px rgba(0, 255, 102, 0.04) !important;
+    border-radius: 4px !important;
+    position: relative;
+}
+
+/* Esquinas tácticas en tarjetas */
+body.theme-alien-glass .card::before,
+body.theme-alien-glass .info-box::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    width: 6px;
+    height: 6px;
+    border-top: 2px solid var(--ag-neon-green);
+    border-left: 2px solid var(--ag-neon-green);
+    pointer-events: none;
+}
+
+body.theme-alien-glass .card::after,
+body.theme-alien-glass .info-box::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    right: -1px;
+    width: 6px;
+    height: 6px;
+    border-bottom: 2px solid var(--ag-neon-green);
+    border-right: 2px solid var(--ag-neon-green);
+    pointer-events: none;
+}
+
+/* ---------- SIDEBAR / NAVEGACIÓN TÁCTICA ---------- */
+body.theme-alien-glass .sidebar {
+    background: rgba(3, 10, 6, 0.92) !important;
+    border-right: 1px solid var(--ag-border-green) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    box-shadow: 2px 0 24px rgba(0, 255, 102, 0.06) !important;
+}
+
+body.theme-alien-glass .sidebar-header {
+    border-bottom: 1px solid var(--ag-border-green) !important;
+    background: rgba(0, 255, 102, 0.03) !important;
+}
+
+body.theme-alien-glass .sidebar-header h1 {
+    font-family: 'Orbitron', var(--ag-font-ui) !important;
+    font-weight: 900 !important;
+    letter-spacing: 2px !important;
+    color: var(--ag-neon-green) !important;
+    text-shadow: 0 0 12px rgba(0, 255, 102, 0.5) !important;
+}
+
+/* Enlaces de Navegación */
+body.theme-alien-glass .nav-link {
+    font-family: var(--ag-font-ui) !important;
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 1px !important;
+    color: var(--ag-text-dim) !important;
+    border: 1px solid transparent !important;
+    border-radius: 3px !important;
+    transition: all 0.2s ease !important;
+}
+
+body.theme-alien-glass .nav-link:hover {
+    background: rgba(0, 255, 102, 0.12) !important;
+    border-color: rgba(0, 255, 102, 0.4) !important;
+    color: var(--ag-neon-green) !important;
+    text-shadow: 0 0 8px rgba(0, 255, 102, 0.5) !important;
+    transform: translateX(3px) !important;
+}
+
+body.theme-alien-glass .nav-link.active {
+    background: rgba(0, 255, 102, 0.18) !important;
+    border-color: var(--ag-neon-green) !important;
+    color: var(--ag-neon-green) !important;
+    font-weight: 700 !important;
+    box-shadow: 0 0 14px rgba(0, 255, 102, 0.25), inset 0 0 8px rgba(0, 255, 102, 0.1) !important;
+}
+
+/* ---------- SELECTORES DE TEMA Y LAYOUT ---------- */
+body.theme-alien-glass .dashboard-theme-switch,
+body.theme-alien-glass .dashboard-layout-switch,
+body.theme-alien-glass .dashboard-sfx-switch {
+    background: rgba(0, 0, 0, 0.6) !important;
+    border: 1px solid var(--ag-border-green) !important;
+    border-radius: 4px !important;
+}
+
+body.theme-alien-glass .theme-opt-btn,
+body.theme-alien-glass .layout-opt-btn,
+body.theme-alien-glass .sfx-toggle-btn {
+    font-family: var(--ag-font-mono) !important;
+    color: var(--ag-text-dim) !important;
+    border: none !important;
+    transition: all 0.2s !important;
+}
+
+body.theme-alien-glass .theme-opt-btn:hover,
+body.theme-alien-glass .layout-opt-btn:hover {
+    color: var(--ag-neon-green) !important;
+    background: rgba(0, 255, 102, 0.1) !important;
+}
+
+body.theme-alien-glass #btn-theme-alien.active,
+body.theme-alien-glass .layout-opt-btn.active,
+body.theme-alien-glass .sfx-toggle-btn.active {
+    background: rgba(0, 255, 102, 0.22) !important;
+    color: var(--ag-neon-green) !important;
+    font-weight: bold !important;
+    box-shadow: 0 0 10px rgba(0, 255, 102, 0.3) !important;
+}
+
+/* ---------- BOTONES TÁCTICOS Y ACCIONES ---------- */
+body.theme-alien-glass .action-btn,
+body.theme-alien-glass .btn,
+body.theme-alien-glass button.action-btn {
+    font-family: var(--ag-font-ui) !important;
+    font-weight: 700 !important;
+    letter-spacing: 1px !important;
+    background: rgba(0, 255, 102, 0.12) !important;
+    border: 1px solid var(--ag-neon-green) !important;
+    color: var(--ag-neon-green) !important;
+    border-radius: 3px !important;
+    transition: all 0.2s ease !important;
+    box-shadow: 0 0 8px rgba(0, 255, 102, 0.15) !important;
+}
+
+body.theme-alien-glass .action-btn:hover,
+body.theme-alien-glass .btn:hover {
+    background: rgba(0, 255, 102, 0.3) !important;
+    color: #fff !important;
+    box-shadow: 0 0 16px rgba(0, 255, 102, 0.5) !important;
+    transform: translateY(-1px) !important;
+}
+
+/* Botones de Alerta y Peligro */
+body.theme-alien-glass .text-danger,
+body.theme-alien-glass .btn-danger,
+body.theme-alien-glass .btn-cancel-dossier {
+    border-color: var(--ag-neon-red) !important;
+    color: var(--ag-neon-red) !important;
+}
+
+body.theme-alien-glass .btn-cancel-dossier:hover {
+    background: rgba(255, 30, 66, 0.25) !important;
+    box-shadow: 0 0 12px rgba(255, 30, 66, 0.5) !important;
+    color: #fff !important;
+}
+
+/* ---------- CAMPOS DE ENTRADA Y TEXTAREAS ---------- */
+body.theme-alien-glass input[type="text"],
+body.theme-alien-glass input[type="number"],
+body.theme-alien-glass input[type="date"],
+body.theme-alien-glass input[type="password"],
+body.theme-alien-glass select,
+body.theme-alien-glass textarea {
+    background: rgba(2, 8, 4, 0.85) !important;
+    border: 1px solid var(--ag-border-green) !important;
+    color: var(--ag-text-main) !important;
+    font-family: var(--ag-font-mono) !important;
+    border-radius: 3px !important;
+    transition: all 0.2s ease !important;
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.8) !important;
+}
+
+body.theme-alien-glass input:not([type="checkbox"]):not([type="radio"]):focus,
+body.theme-alien-glass select:focus,
+body.theme-alien-glass textarea:focus {
+    border-color: var(--ag-neon-green) !important;
+    outline: none !important;
+    box-shadow: 0 0 12px rgba(0, 255, 102, 0.4), inset 0 0 8px rgba(0, 255, 102, 0.1) !important;
+}
+
+/* ---------- CHECKBOXES & RADIOS ALIEN GLASS ---------- */
+body.theme-alien-glass input[type="checkbox"],
+body.theme-alien-glass input[type="radio"] {
+    background: rgba(2, 10, 4, 0.9) !important;
+    border: 1.5px solid var(--ag-border-green, rgba(0, 255, 102, 0.35)) !important;
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.8) !important;
+}
+
+body.theme-alien-glass input[type="checkbox"]:hover,
+body.theme-alien-glass input[type="radio"]:hover {
+    border-color: var(--ag-neon-green, #00ff66) !important;
+    box-shadow: 0 0 8px rgba(0, 255, 102, 0.4), inset 0 1px 3px rgba(0, 0, 0, 0.7) !important;
+}
+
+body.theme-alien-glass input[type="checkbox"]:focus,
+body.theme-alien-glass input[type="radio"]:focus {
+    border-color: var(--ag-neon-green, #00ff66) !important;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 255, 102, 0.6) !important;
+}
+
+body.theme-alien-glass input[type="checkbox"]:checked {
+    background-color: rgba(0, 255, 102, 0.22) !important;
+    border-color: var(--ag-neon-green, #00ff66) !important;
+    box-shadow: 0 0 12px rgba(0, 255, 102, 0.65), inset 0 0 4px rgba(0, 255, 102, 0.35) !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%2300ff66' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M3.2 8.5l3.2 3.2 6.4-6.4'/%3E%3C/svg%3E") !important;
+}
+
+body.theme-alien-glass input[type="radio"]:checked {
+    background-color: rgba(0, 255, 102, 0.25) !important;
+    border-color: var(--ag-neon-green, #00ff66) !important;
+    box-shadow: 0 0 10px rgba(0, 255, 102, 0.7) !important;
+}
+body.theme-alien-glass input[type="radio"]:checked::after {
+    background-color: var(--ag-neon-green, #00ff66) !important;
+    box-shadow: 0 0 5px var(--ag-neon-green, #00ff66) !important;
+}
+
+/* Excepciones de seguridad roja en Alien Glass */
+body.theme-alien-glass input[type="checkbox"][style*="accent-red"]:checked,
+body.theme-alien-glass input[type="checkbox"][style*="red"]:checked,
+body.theme-alien-glass input[type="checkbox"]#evt_form_is_secret:checked,
+body.theme-alien-glass input[type="checkbox"]#gmClearanceToggle:checked,
+body.theme-alien-glass input[type="checkbox"].checkbox-danger:checked {
+    background-color: rgba(255, 51, 51, 0.25) !important;
+    border-color: var(--accent-red, #ff3333) !important;
+    box-shadow: 0 0 10px rgba(255, 51, 51, 0.65), inset 0 0 4px rgba(255, 51, 51, 0.3) !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23ff3333' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M3.2 8.5l3.2 3.2 6.4-6.4'/%3E%3C/svg%3E") !important;
+}
+
+/* ---------- ETIQUETAS, BOX LABELS Y CHIPS ---------- */
+body.theme-alien-glass .box-label {
+    background: rgba(0, 255, 102, 0.18) !important;
+    color: var(--ag-neon-green) !important;
+    border-bottom: 1px solid var(--ag-border-green) !important;
+    font-family: var(--ag-font-ui) !important;
+    letter-spacing: 1px !important;
+    text-shadow: 0 0 4px rgba(0, 255, 102, 0.4) !important;
+}
+
+body.theme-alien-glass .equip-chip {
+    background: rgba(0, 255, 102, 0.12) !important;
+    border: 1px solid var(--ag-border-green) !important;
+    color: var(--ag-text-main) !important;
+    font-family: var(--ag-font-mono) !important;
+    border-radius: 3px !important;
+}
+
+body.theme-alien-glass .equip-chip:hover {
+    background: rgba(0, 255, 102, 0.25) !important;
+    border-color: var(--ag-neon-green) !important;
+    box-shadow: 0 0 10px rgba(0, 255, 102, 0.4) !important;
+    color: #fff !important;
+}
+
+/* ---------- CARTAS MTG TÁCTICAS ---------- */
+body.theme-alien-glass .mtg-card {
+    background: rgba(3, 12, 6, 0.95) !important;
+    border-color: var(--ag-border-green) !important;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.85), inset 0 0 15px rgba(0, 255, 102, 0.05) !important;
+}
+
+body.theme-alien-glass .mtg-card:hover {
+    border-color: var(--ag-neon-green) !important;
+    box-shadow: 0 0 25px rgba(0, 255, 102, 0.25) !important;
+}
+
+body.theme-alien-glass .mtg-card-title {
+    font-family: var(--ag-font-ui) !important;
+    font-weight: 700 !important;
+    letter-spacing: 1px !important;
+    color: var(--ag-neon-green) !important;
+    text-shadow: 0 0 6px rgba(0, 255, 102, 0.5) !important;
+}
+
+body.theme-alien-glass .mtg-type-line {
+    background: rgba(0, 255, 102, 0.08) !important;
+    border-top: 1px solid var(--ag-border-green) !important;
+    border-bottom: 1px solid var(--ag-border-green) !important;
+    font-family: var(--ag-font-ui) !important;
+}
+
+body.theme-alien-glass .mtg-text-box {
+    background: rgba(2, 8, 4, 0.9) !important;
+    border: 1px solid var(--ag-border-green) !important;
+}
+
+/* ---------- TAB BAR Y BOTONES DE FICHA ---------- */
+body.theme-alien-glass .char-tab-btn {
+    font-family: var(--ag-font-ui) !important;
+    font-weight: 700 !important;
+    letter-spacing: 1px !important;
+    background: rgba(0, 0, 0, 0.7) !important;
+    border: 1px solid var(--ag-border-green) !important;
+    color: var(--ag-text-dim) !important;
+}
+
+body.theme-alien-glass .char-tab-btn:hover {
+    background: rgba(0, 255, 102, 0.12) !important;
+    border-color: var(--ag-neon-green) !important;
+    color: var(--ag-neon-green) !important;
+}
+
+body.theme-alien-glass .char-tab-btn.active-tab {
+    background: rgba(0, 255, 102, 0.25) !important;
+    border-color: var(--ag-neon-green) !important;
+    color: var(--ag-neon-green) !important;
+    box-shadow: 0 0 16px rgba(0, 255, 102, 0.3) !important;
+}
+
+/* ---------- WIDGET AUTH USER EN NAVBAR ---------- */
+body.theme-alien-glass .user-auth-box {
+    background: rgba(3, 12, 6, 0.88) !important;
+    border: 1px solid var(--ag-border-green) !important;
+    box-shadow: 0 0 12px rgba(0, 255, 102, 0.12) !important;
+}
+
+body.theme-alien-glass .user-auth-name {
+    font-family: var(--ag-font-ui) !important;
+    font-weight: 700 !important;
+    color: var(--ag-neon-green) !important;
+    text-shadow: 0 0 6px rgba(0, 255, 102, 0.4) !important;
+}
+
+body.theme-alien-glass .user-auth-clearance {
+    font-family: var(--ag-font-mono) !important;
+    color: var(--ag-text-dim) !important;
+}
+
+/* ---------- SCROLLBARS VERDE ALIEN ---------- */
+body.theme-alien-glass ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+body.theme-alien-glass ::-webkit-scrollbar-track {
+    background: rgba(2, 6, 3, 0.95);
+}
+
+body.theme-alien-glass ::-webkit-scrollbar-thumb {
+    background: rgba(0, 255, 102, 0.35);
+    border-radius: 3px;
+}
+
+body.theme-alien-glass ::-webkit-scrollbar-thumb:hover {
+    background: var(--ag-neon-green);
+    box-shadow: 0 0 8px var(--ag-neon-green);
+}
+

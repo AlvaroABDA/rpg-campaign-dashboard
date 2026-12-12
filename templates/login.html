@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80vh; padding: 20px;">
+    <div class="card" style="width: 460px; max-width: 100%; border: 1px solid rgba(0, 240, 255, 0.4); box-shadow: 0 16px 50px rgba(0, 0, 0, 0.9), 0 0 25px rgba(0, 240, 255, 0.15); padding: 30px; font-family: var(--font-mono); position: relative; overflow: hidden;">
+        
+        <!-- Scanning line effect -->
+        <div style="position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, #00f0ff, transparent); animation: pulse 2s infinite;"></div>
+
+        <!-- Header Corporativo -->
+        <div style="text-align: center; border-bottom: 1px solid rgba(0, 240, 255, 0.25); padding-bottom: 20px; margin-bottom: 25px;">
+            <div style="font-size: 2.2rem; font-weight: 900; letter-spacing: -2px; color: var(--accent-green-bright); margin-bottom: 4px;">
+                W-Y
+            </div>
+            <div style="font-size: 0.85rem; font-weight: bold; letter-spacing: 2px; color: #00f0ff; text-transform: uppercase;">
+                WEYLAND-YUTANI CORP
+            </div>
+            <div style="font-size: 0.68rem; color: var(--text-secondary); letter-spacing: 1.5px; margin-top: 3px;">
+                SECURITY ACCESS GATEWAY // PROTOCOLO 937
+            </div>
+        </div>
+
+        {% if error %}
+        <div style="background: rgba(255, 51, 102, 0.15); border: 1px solid var(--accent-red); color: #ff3366; padding: 10px 14px; font-size: 0.78rem; border-radius: 3px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+            <span>⚠️</span>
+            <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <!-- Formulario de Inicio de Sesión -->
+        <form method="POST" action="{{ url_for('auth.login') }}" style="display: flex; flex-direction: column; gap: 18px;">
+            <input type="hidden" name="next" value="{{ next or '' }}">
+
+            <div>
+                <label style="display: block; font-size: 0.75rem; color: #00f0ff; font-weight: bold; margin-bottom: 6px; letter-spacing: 1px;">
+                    IDENTIFICADOR DE OPERATIVO (USERNAME)
+                </label>
+                <input type="text" name="username" value="{{ username or '' }}" required autofocus autocomplete="username" placeholder="ej. director, wachoski, elena..." style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid rgba(0, 240, 255, 0.4); color: var(--accent-green-bright); padding: 10px 14px; font-family: var(--font-mono); font-size: 0.9rem; border-radius: 3px; outline: none; transition: border-color 0.2s;">
+            </div>
+
+            <div>
+                <label style="display: block; font-size: 0.75rem; color: #00f0ff; font-weight: bold; margin-bottom: 6px; letter-spacing: 1px;">
+                    CLAVE DE SEGURIDAD (PASSWORD)
+                </label>
+                <input type="password" name="password" required autocomplete="current-password" placeholder="••••••••" style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid rgba(0, 240, 255, 0.4); color: var(--accent-green-bright); padding: 10px 14px; font-family: var(--font-mono); font-size: 0.9rem; border-radius: 3px; outline: none; transition: border-color 0.2s;">
+            </div>
+
+            <button type="submit" class="action-btn" style="width: 100%; padding: 12px; font-size: 0.9rem; font-weight: bold; letter-spacing: 1.5px; background: rgba(0, 240, 255, 0.2); border: 1px solid #00f0ff; color: #00f0ff; cursor: pointer; border-radius: 3px; transition: all 0.2s; margin-top: 5px;">
+                🔓 AUTORIZAR ACCESO Y CONECTAR
+            </button>
+        </form>
+
+        <!-- Acceso alternativo como espectador -->
+        <form method="POST" action="{{ url_for('auth.login') }}" style="margin-top: 15px;">
+            <input type="hidden" name="action" value="guest">
+            <input type="hidden" name="next" value="{{ next or '' }}">
+            <button type="submit" style="width: 100%; padding: 8px; font-size: 0.75rem; background: transparent; border: 1px dashed var(--border-color); color: var(--text-secondary); cursor: pointer; font-family: var(--font-mono); border-radius: 3px; transition: all 0.2s;">
+                👁️ CONTINUAR COMO ESPECTADOR / MODO PÚBLICO
+            </button>
+        </form>
+
+        <div style="margin-top: 25px; padding-top: 15px; border-top: 1px solid rgba(255, 255, 255, 0.08); text-align: center; font-size: 0.68rem; color: var(--text-secondary); line-height: 1.5;">
+            <div>ACCESO RESTRINGIDO A PERSONAL AUTORIZADO // WEYLAND-YUTANI</div>
+            <div style="opacity: 0.6; margin-top: 4px;">TODA ACTIVIDAD ESTÁ MONITOREADA POR MU/TH/UR 6000</div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+

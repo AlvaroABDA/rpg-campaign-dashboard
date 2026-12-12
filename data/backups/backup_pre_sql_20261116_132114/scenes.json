@@ -1,0 +1,65 @@
+{
+  "active_scene_id": "scene_6c5da3a7",
+  "scenes": [
+    {
+      "id": "scene_6c5da3a7",
+      "name": "Nueva Escena (1)",
+      "location_id": "administration",
+      "backdrop": "/static/uploads/scenes/scene_scene_6c5da3a7_nueva_escena_1_backdrop_017f4805.jpg",
+      "atmosphere": "emergency",
+      "status_badge": "SECTOR // ESTADO NORMAL",
+      "characters": [
+        {
+          "current_hp": 2,
+          "faction": "Tripulación Talassa",
+          "id": "44",
+          "is_pc": true,
+          "name": "Blake",
+          "portrait": "/static/uploads/scenes/scene_scene_6c5da3a7_char_1_blake_a6dceffd.jpg",
+          "role": "Técnico (PJ)",
+          "status": "ACTIVO",
+          "stress": 0,
+          "visible": true
+        },
+        {
+          "current_hp": 2,
+          "faction": "Weyland-Yutani",
+          "id": "34",
+          "is_pc": false,
+          "name": "Alistair Ward",
+          "portrait": "/static/uploads/scenes/scene_scene_6c5da3a7_char_2_alistair_ward_81aeff1b.jpg",
+          "role": "Agente WY - Responsable",
+          "status": "ACTIVO",
+          "stress": 0,
+          "visible": true
+        },
+        {
+          "current_hp": 2,
+          "faction": "COLONIA",
+          "id": "21",
+          "is_pc": false,
+          "name": "Hector Bell",
+          "portrait": "/static/uploads/scenes/scene_scene_6c5da3a7_char_3_hector_bell_0d7c70e1.jpg",
+          "role": "Jefe de Transporte",
+          "status": "ACTIVO",
+          "stress": 0,
+          "visible": true
+        },
+        {
+          "current_hp": 2,
+          "faction": "Colonia WY",
+          "id": "1",
+          "is_pc": false,
+          "name": "Mara Venn",
+          "portrait": "/static/uploads/scenes/scene_scene_6c5da3a7_char_4_mara_venn_6f989060.png",
+          "role": "Directora de colonia",
+          "status": "ACTIVO",
+          "stress": 0,
+          "visible": true
+        }
+      ],
+      "gm_notes": "",
+      "created_at": 1794766002
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "_comment": "Modelo de acceso de MUTHR. Un dato es visible si nivel_de_sesion >= min_level del campo. Edita 'codes' para repartir credenciales como botin, y 'field_visibility' para subir/bajar el nivel minimo de cada campo. Nivel 3 = ADMIN/DIRECTOR (acceso total, tambien via boton GM).",
+  "levels": {
+    "0": "PUBLICO",
+    "1": "OPERADOR",
+    "2": "MANDO COLONIA",
+    "3": "ADMIN / DIRECTOR"
+  },
+  "codes": {
+    "7745-TITAN": 1,
+    "WY-937-BLUE": 2
+  },
+  "campaign_status_visibility": {
+    "_default": 3,
+    "COLONY": 0,
+    "TALASSA": 1,
+    "CERBERUS": 1,
+    "RESCUE FORCE": 2,
+    "TALOS I": 3,
+    "EREBUS": 3,
+    "XENOMORPH": 3,
+    "EGGS": 3
+  },
+  "field_visibility": {
+    "campaign": {
+      "lore_secret": 3,
+      "cerberus": 2,
+      "stability_log": 3
+    },
+    "characters": {
+      "inventory": 1,
+      "secrets": 3,
+      "gm_notes": 3,
+      "gm_info": 3,
+      "reaction": 3,
+      "action_table": 3
+    },
+    "locations": {
+      "threats": 2,
+      "notes": 3,
+      "markers": 3
+    }
+  }
+}

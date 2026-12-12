@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 60px auto; padding: 25px; border: 2px solid var(--accent-red); background: rgba(18, 5, 8, 0.95); border-radius: 4px; box-shadow: 0 0 25px rgba(255, 42, 75, 0.3); text-align: center; font-family: var(--font-mono);">
+    <div style="font-size: 2.5rem; margin-bottom: 10px;">⚠️</div>
+    <h2 style="color: var(--accent-red); margin: 0 0 15px 0; letter-spacing: 2px; font-size: 1.15rem;">
+        {{ title|default('ACCESO DENEGADO // EXPEDIENTE CLASIFICADO') }}
+    </h2>
+    <div style="color: var(--text-primary); font-size: 0.85rem; line-height: 1.6; margin-bottom: 20px;">
+        {{ message|default('El expediente solicitado se encuentra bajo estricto PROTOCOLO CORPORATIVO W-Y 937. Este sujeto no figura en sus registros de inteligencia conocidos.') }}
+    </div>
+    <div style="font-size: 0.72rem; color: var(--text-secondary); margin-bottom: 25px; border-top: 1px dashed rgba(255, 42, 75, 0.3); padding-top: 12px;">
+        DIRECTIVA: Contacte con el Director de Juego si requiere autorización de campo o asignación de enlace.
+    </div>
+    <a href="{{ url_for('characters') }}" class="action-btn" style="display: inline-block; padding: 8px 18px; text-decoration: none; font-size: 0.8rem; background: rgba(255, 42, 75, 0.2); border: 1px solid var(--accent-red); color: var(--accent-red);">
+        ← VOLVER AL REGISTRO DE PERSONAL
+    </a>
+</div>
+{% endblock %}
+

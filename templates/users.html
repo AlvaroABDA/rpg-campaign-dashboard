@@ -1,0 +1,475 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="users-admin-container" style="font-family: var(--font-mono); padding-bottom: 40px;">
+    
+    <!-- Header Principal -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;">
+        <div>
+            <h2 style="margin: 0; color: #00e5ff; font-size: 1.5rem; letter-spacing: 1.5px; display: flex; align-items: center; gap: 10px;">
+                <span>👥</span> CONTROL DE ACCESO Y USUARIOS // W-Y CORP
+            </h2>
+            <div style="color: var(--text-secondary); font-size: 0.8rem; margin-top: 4px;">
+                ADMINISTRACIÓN CENTRALIZADA DE ROLES, PERMISOS Y ASIGNACIÓN DE PERSONAJES
+            </div>
+        </div>
+        <button type="button" onclick="openCreateUserModal()" class="action-btn" style="background: rgba(0, 229, 255, 0.18); border: 1px solid #00e5ff; color: #00e5ff; padding: 8px 18px; font-size: 0.85rem; font-weight: bold; border-radius: 3px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+            <span>➕</span> REGISTRAR NUEVO OPERATIVO
+        </button>
+    </div>
+
+    <!-- Tarjetas de Métricas -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px;">
+        <div class="card" style="padding: 15px; border-color: rgba(0, 240, 255, 0.3);">
+            <div style="font-size: 0.72rem; color: var(--text-secondary); letter-spacing: 1px;">TOTAL OPERATIVOS</div>
+            <div style="font-size: 1.8rem; font-weight: bold; color: #00e5ff; margin-top: 5px;">{{ users|length }}</div>
+        </div>
+        <div class="card" style="padding: 15px; border-color: rgba(214, 154, 46, 0.4);">
+            <div style="font-size: 0.72rem; color: var(--accent-amber); letter-spacing: 1px;">DIRECTORES DE JUEGO</div>
+            <div style="font-size: 1.8rem; font-weight: bold; color: var(--accent-amber); margin-top: 5px;">
+                {{ users|selectattr('role', 'equalto', 'director')|list|length }}
+            </div>
+        </div>
+        <div class="card" style="padding: 15px; border-color: rgba(69, 183, 102, 0.4);">
+            <div style="font-size: 0.72rem; color: var(--accent-green-bright); letter-spacing: 1px;">JUGADORES REGISTRADOS</div>
+            <div style="font-size: 1.8rem; font-weight: bold; color: var(--accent-green-bright); margin-top: 5px;">
+                {{ users|selectattr('role', 'equalto', 'player')|list|length }}
+            </div>
+        </div>
+        <div class="card" style="padding: 15px; border-color: rgba(0, 240, 255, 0.3);">
+            <div style="font-size: 0.72rem; color: var(--text-secondary); letter-spacing: 1px;">PERSONAJES PJ (PCS)</div>
+            <div style="font-size: 1.8rem; font-weight: bold; color: #00e5ff; margin-top: 5px;">{{ pcs|length }}</div>
+        </div>
+    </div>
+
+    <!-- Tabla de Usuarios Registrados -->
+    <div class="card" style="padding: 0; overflow: hidden; border-color: rgba(0, 240, 255, 0.25);">
+        <div style="padding: 15px 20px; background: rgba(0, 0, 0, 0.5); border-bottom: 1px solid rgba(0, 240, 255, 0.2); display: flex; justify-content: space-between; align-items: center;">
+            <div style="font-weight: bold; font-size: 0.9rem; color: #00e5ff; letter-spacing: 1px;">
+                DIRECTORIO DE OPERATIVOS // PROTOCOLO 937
+            </div>
+            <div style="font-size: 0.75rem; color: var(--text-secondary);">
+                MOSTRANDO {{ users|length }} REGISTRO(S)
+            </div>
+        </div>
+
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 1px solid rgba(0, 240, 255, 0.2); background: rgba(12, 20, 28, 0.7); color: var(--text-secondary); font-size: 0.72rem; letter-spacing: 1px;">
+                        <th style="padding: 12px 18px;">OPERATIVO / USERNAME</th>
+                        <th style="padding: 12px 18px;">ROL DE SEGURIDAD</th>
+                        <th style="padding: 12px 18px;">PERSONAJES BAJO SU CONTROL</th>
+                        <th style="padding: 12px 18px; text-align: center;">ESTADO</th>
+                        <th style="padding: 12px 18px;">ÚLTIMO ACCESO</th>
+                        <th style="padding: 12px 18px; text-align: right;">ACCIONES</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05); transition: background-color 0.15s;" onmouseover="this.style.backgroundColor='rgba(0, 240, 255, 0.04)'" onmouseout="this.style.backgroundColor='transparent'">
+                        <td style="padding: 14px 18px;">
+                            <div style="font-weight: bold; color: {% if u.role == 'director' %}var(--accent-amber){% else %}#00e5ff{% endif %}; font-size: 0.95rem;">
+                                {{ u.display_name or u.username }}
+                            </div>
+                            <div style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 2px;">
+                                @{{ u.username }} <span style="opacity: 0.5;">// ID: {{ u.id }}</span>
+                            </div>
+                        </td>
+                        <td style="padding: 14px 18px;">
+                            {% if u.role == 'director' %}
+                                <span style="display: inline-block; padding: 3px 8px; font-size: 0.7rem; font-weight: bold; border-radius: 3px; background: rgba(214, 154, 46, 0.2); border: 1px solid var(--accent-amber); color: var(--accent-amber);">
+                                    🛡️ DIRECTOR (NIVEL 3)
+                                </span>
+                            {% else %}
+                                <span style="display: inline-block; padding: 3px 8px; font-size: 0.7rem; font-weight: bold; border-radius: 3px; background: rgba(0, 240, 255, 0.15); border: 1px solid #00e5ff; color: #00e5ff;">
+                                    🎮 JUGADOR (NIVEL 1)
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 14px 18px;">
+                            {% if u.role == 'director' %}
+                                <span style="color: var(--accent-green-bright); font-size: 0.78rem;">
+                                    ★ ACCESO Y CONTROL TOTAL (TODOS LOS PERSONAJES)
+                                </span>
+                            {% elif u.assigned_characters_details and u.assigned_characters_details|length > 0 %}
+                                <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                                    {% for char in u.assigned_characters_details %}
+                                    <div style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 3px; font-size: 0.75rem;">
+                                        {% if char.portrait %}
+                                            <img src="{{ char.portrait }}" alt="{{ char.name }}" style="width: 18px; height: 18px; object-fit: cover; border-radius: 2px;">
+                                        {% else %}
+                                            <span style="font-size: 0.7rem;">👤</span>
+                                        {% endif %}
+                                        <span style="color: #00e5ff; font-weight: bold;">{{ char.name }}</span>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <span style="color: var(--text-secondary); font-size: 0.75rem; font-style: italic;">
+                                    -- SIN FICHAS ASIGNADAS --
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 14px 18px; text-align: center;">
+                            {% if u.is_active %}
+                                <span style="display: inline-flex; align-items: center; gap: 5px; color: var(--accent-green-bright); font-size: 0.75rem;">
+                                    <span style="width: 7px; height: 7px; border-radius: 50%; background: var(--accent-green-bright); box-shadow: 0 0 6px var(--accent-green-bright);"></span>
+                                    ACTIVO
+                                </span>
+                            {% else %}
+                                <span style="display: inline-flex; align-items: center; gap: 5px; color: var(--accent-red); font-size: 0.75rem;">
+                                    <span style="width: 7px; height: 7px; border-radius: 50%; background: var(--accent-red);"></span>
+                                    SUSPENDIDO
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 14px 18px; color: var(--text-secondary); font-size: 0.75rem;">
+                            {{ u.last_login or 'SIN REGISTRO' }}
+                        </td>
+                        <td style="padding: 14px 18px; text-align: right;">
+                            <div style="display: inline-flex; gap: 8px;">
+                                <button type="button" onclick="openEditUserModal({{ u|tojson|forceescape }})" class="action-btn" style="padding: 4px 10px; font-size: 0.72rem; border-color: #00e5ff; color: #00e5ff;">
+                                    ✏️ EDITAR
+                                </button>
+                                {% if u.role != 'director' or users|selectattr('role', 'equalto', 'director')|list|length > 1 %}
+                                <button type="button" onclick="confirmDeleteUser('{{ u.id }}', '{{ u.username }}')" class="action-btn" style="padding: 4px 10px; font-size: 0.72rem; border-color: var(--accent-red); color: var(--accent-red);">
+                                    🗑️
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ==============================================================
+     MODAL 1: REGISTRAR NUEVO USUARIO
+     ============================================================== -->
+<div id="createUserModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); z-index: 9999; justify-content: center; align-items: center; backdrop-filter: blur(5px);">
+    <div class="card" style="width: 550px; max-width: 92%; max-height: 90vh; overflow-y: auto; padding: 25px; border-color: #00e5ff; box-shadow: 0 10px 40px rgba(0, 240, 255, 0.2); font-family: var(--font-mono);">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0, 240, 255, 0.3); padding-bottom: 12px; margin-bottom: 20px;">
+            <div style="font-weight: bold; font-size: 1.1rem; color: #00e5ff; letter-spacing: 1px;">
+                ➕ REGISTRAR NUEVO OPERATIVO
+            </div>
+            <button type="button" onclick="closeCreateUserModal()" style="background: transparent; border: none; color: var(--accent-red); font-size: 1.2rem; cursor: pointer; font-weight: bold;">✕</button>
+        </div>
+
+        <form id="createUserForm" onsubmit="submitCreateUser(event)" style="display: flex; flex-direction: column; gap: 15px;">
+            <div>
+                <label style="display: block; font-size: 0.72rem; color: #00e5ff; font-weight: bold; margin-bottom: 4px;">NOMBRE DE USUARIO (LOGIN / USERNAME) *</label>
+                <input type="text" id="create_username" required placeholder="ej. wachoski, elena, marcus..." style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid rgba(0, 240, 255, 0.4); color: var(--accent-green-bright); padding: 8px 10px; font-family: var(--font-mono); font-size: 0.85rem; border-radius: 3px;">
+            </div>
+
+            <div>
+                <label style="display: block; font-size: 0.72rem; color: #00e5ff; font-weight: bold; margin-bottom: 4px;">CONTRASEÑA TRADICIONAL *</label>
+                <input type="password" id="create_password" required minlength="4" placeholder="Mínimo 4 caracteres..." style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid rgba(0, 240, 255, 0.4); color: var(--accent-green-bright); padding: 8px 10px; font-family: var(--font-mono); font-size: 0.85rem; border-radius: 3px;">
+            </div>
+
+            <div>
+                <label style="display: block; font-size: 0.72rem; color: #00e5ff; font-weight: bold; margin-bottom: 4px;">NOMBRE VISIBLE / ALIAS (DISPLAY NAME)</label>
+                <input type="text" id="create_display_name" placeholder="ej. M. Wachoski (Piloto)..." style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid rgba(0, 240, 255, 0.4); color: var(--accent-green-bright); padding: 8px 10px; font-family: var(--font-mono); font-size: 0.85rem; border-radius: 3px;">
+            </div>
+
+            <div>
+                <label style="display: block; font-size: 0.72rem; color: #00e5ff; font-weight: bold; margin-bottom: 4px;">ROL DE AUTORIZACIÓN</label>
+                <select id="create_role" onchange="toggleCharAssignmentVisibility('create')" style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid rgba(0, 240, 255, 0.4); color: var(--accent-green-bright); padding: 8px 10px; font-family: var(--font-mono); font-size: 0.85rem; border-radius: 3px;">
+                    <option value="player" selected>🎮 JUGADOR (Acceso exclusivo a sus fichas asignadas)</option>
+                    <option value="director">🛡️ DIRECTOR DE JUEGO (Acceso total, secretos y edición general)</option>
+                </select>
+            </div>
+
+            <!-- Asignación de Personajes -->
+            <div id="create_char_assignment_box">
+                <label style="display: block; font-size: 0.72rem; color: #00e5ff; font-weight: bold; margin-bottom: 6px;">
+                    ASIGNAR FICHA(S) DE PERSONAJE AL JUGADOR
+                </label>
+                <div style="max-height: 160px; overflow-y: auto; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(0, 240, 255, 0.25); padding: 10px; border-radius: 3px; display: flex; flex-direction: column; gap: 6px;">
+                    <div style="font-size: 0.68rem; color: var(--accent-amber); font-weight: bold; margin-bottom: 2px;">★ PERSONAJES DE JUGADOR (PCS DISPONIBLES):</div>
+                    {% for pc in pcs %}
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; cursor: pointer; padding: 3px 6px; border-radius: 3px; transition: background 0.15s;" onmouseover="this.style.background='rgba(0, 240, 255, 0.1)'" onmouseout="this.style.background='transparent'">
+                        <input type="checkbox" name="create_assigned_chars" value="{{ pc.id }}" style="accent-color: #00e5ff;">
+                        {% if pc.portrait %}
+                            <img src="{{ pc.portrait }}" style="width: 22px; height: 22px; object-fit: cover; border-radius: 2px;">
+                        {% endif %}
+                        <span style="color: #00e5ff; font-weight: bold;">{{ pc.name }}</span>
+                        <span style="color: var(--text-secondary); font-size: 0.72rem;">// {{ pc.role }}</span>
+                    </label>
+                    {% endfor %}
+
+                    {% if npcs %}
+                    <div style="font-size: 0.68rem; color: var(--text-secondary); font-weight: bold; margin-top: 6px; margin-bottom: 2px;">OTROS PERSONAJES / NPCS:</div>
+                    {% for npc in npcs[:15] %}
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 0.78rem; cursor: pointer; padding: 2px 6px;">
+                        <input type="checkbox" name="create_assigned_chars" value="{{ npc.id }}" style="accent-color: #00e5ff;">
+                        <span style="color: var(--text-primary);">{{ npc.name }}</span>
+                        <span style="color: var(--text-secondary); font-size: 0.7rem;">({{ npc.role }})</span>
+                    </label>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <div id="createFeedback" style="font-size: 0.78rem; color: var(--accent-red);"></div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; border-top: 1px solid rgba(0, 240, 255, 0.2); padding-top: 15px;">
+                <button type="button" onclick="closeCreateUserModal()" class="action-btn" style="padding: 6px 14px; font-size: 0.78rem; border-color: var(--border-color); color: var(--text-secondary);">CANCELAR</button>
+                <button type="submit" id="btnSubmitCreateUser" class="action-btn" style="padding: 6px 18px; font-size: 0.78rem; border-color: #00e5ff; color: #00e5ff; font-weight: bold; background: rgba(0, 240, 255, 0.2);">💾 CREAR OPERATIVO</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ==============================================================
+     MODAL 2: EDITAR USUARIO EXISTENTE
+     ============================================================== -->
+<div id="editUserModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); z-index: 9999; justify-content: center; align-items: center; backdrop-filter: blur(5px);">
+    <div class="card" style="width: 550px; max-width: 92%; max-height: 90vh; overflow-y: auto; padding: 25px; border-color: #00e5ff; box-shadow: 0 10px 40px rgba(0, 240, 255, 0.2); font-family: var(--font-mono);">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0, 240, 255, 0.3); padding-bottom: 12px; margin-bottom: 20px;">
+            <div>
+                <div style="font-weight: bold; font-size: 1.1rem; color: #00e5ff; letter-spacing: 1px;">
+                    ⚙️ MODIFICAR OPERATIVO
+                </div>
+                <div id="edit_user_subtitle" style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 2px;"></div>
+            </div>
+            <button type="button" onclick="closeEditUserModal()" style="background: transparent; border: none; color: var(--accent-red); font-size: 1.2rem; cursor: pointer; font-weight: bold;">✕</button>
+        </div>
+
+        <form id="editUserForm" onsubmit="submitEditUser(event)" style="display: flex; flex-direction: column; gap: 15px;">
+            <input type="hidden" id="edit_user_id">
+
+            <div>
+                <label style="display: block; font-size: 0.72rem; color: #00e5ff; font-weight: bold; margin-bottom: 4px;">NOMBRE VISIBLE / ALIAS</label>
+                <input type="text" id="edit_display_name" required style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid rgba(0, 240, 255, 0.4); color: var(--accent-green-bright); padding: 8px 10px; font-family: var(--font-mono); font-size: 0.85rem; border-radius: 3px;">
+            </div>
+
+            <div>
+                <label style="display: block; font-size: 0.72rem; color: #00e5ff; font-weight: bold; margin-bottom: 4px;">
+                    ACTUALIZAR CONTRASEÑA (Dejar en blanco para mantener la actual)
+                </label>
+                <input type="password" id="edit_password" minlength="4" placeholder="Escribe nueva contraseña solo si deseas cambiarla..." style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid rgba(0, 240, 255, 0.4); color: var(--accent-green-bright); padding: 8px 10px; font-family: var(--font-mono); font-size: 0.85rem; border-radius: 3px;">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <label style="display: block; font-size: 0.72rem; color: #00e5ff; font-weight: bold; margin-bottom: 4px;">ROL</label>
+                    <select id="edit_role" onchange="toggleCharAssignmentVisibility('edit')" style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid rgba(0, 240, 255, 0.4); color: var(--accent-green-bright); padding: 8px 10px; font-family: var(--font-mono); font-size: 0.85rem; border-radius: 3px;">
+                        <option value="player">🎮 JUGADOR</option>
+                        <option value="director">🛡️ DIRECTOR</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.72rem; color: #00e5ff; font-weight: bold; margin-bottom: 4px;">ESTADO OPERATIVO</label>
+                    <select id="edit_is_active" style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid rgba(0, 240, 255, 0.4); color: var(--accent-green-bright); padding: 8px 10px; font-family: var(--font-mono); font-size: 0.85rem; border-radius: 3px;">
+                        <option value="1">🟢 ACTIVO</option>
+                        <option value="0">🔴 SUSPENDIDO</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Asignación de Personajes Edit -->
+            <div id="edit_char_assignment_box">
+                <label style="display: block; font-size: 0.72rem; color: #00e5ff; font-weight: bold; margin-bottom: 6px;">
+                    PERSONAJES ASIGNADOS AL JUGADOR
+                </label>
+                <div style="max-height: 160px; overflow-y: auto; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(0, 240, 255, 0.25); padding: 10px; border-radius: 3px; display: flex; flex-direction: column; gap: 6px;">
+                    <div style="font-size: 0.68rem; color: var(--accent-amber); font-weight: bold; margin-bottom: 2px;">★ PERSONAJES DE JUGADOR (PCS DISPONIBLES):</div>
+                    {% for pc in pcs %}
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; cursor: pointer; padding: 3px 6px; border-radius: 3px;">
+                        <input type="checkbox" name="edit_assigned_chars" value="{{ pc.id }}" style="accent-color: #00e5ff;">
+                        {% if pc.portrait %}
+                            <img src="{{ pc.portrait }}" style="width: 22px; height: 22px; object-fit: cover; border-radius: 2px;">
+                        {% endif %}
+                        <span style="color: #00e5ff; font-weight: bold;">{{ pc.name }}</span>
+                        <span style="color: var(--text-secondary); font-size: 0.72rem;">// {{ pc.role }}</span>
+                    </label>
+                    {% endfor %}
+
+                    {% if npcs %}
+                    <div style="font-size: 0.68rem; color: var(--text-secondary); font-weight: bold; margin-top: 6px; margin-bottom: 2px;">OTROS PERSONAJES / NPCS:</div>
+                    {% for npc in npcs[:15] %}
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 0.78rem; cursor: pointer; padding: 2px 6px;">
+                        <input type="checkbox" name="edit_assigned_chars" value="{{ npc.id }}" style="accent-color: #00e5ff;">
+                        <span style="color: var(--text-primary);">{{ npc.name }}</span>
+                        <span style="color: var(--text-secondary); font-size: 0.7rem;">({{ npc.role }})</span>
+                    </label>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <div id="editFeedback" style="font-size: 0.78rem; color: var(--accent-red);"></div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; border-top: 1px solid rgba(0, 240, 255, 0.2); padding-top: 15px;">
+                <button type="button" onclick="closeEditUserModal()" class="action-btn" style="padding: 6px 14px; font-size: 0.78rem; border-color: var(--border-color); color: var(--text-secondary);">CANCELAR</button>
+                <button type="submit" id="btnSubmitEditUser" class="action-btn" style="padding: 6px 18px; font-size: 0.78rem; border-color: #00e5ff; color: #00e5ff; font-weight: bold; background: rgba(0, 240, 255, 0.2);">💾 GUARDAR CAMBIOS</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function toggleCharAssignmentVisibility(mode) {
+    const role = document.getElementById(mode + '_role').value;
+    const box = document.getElementById(mode + '_char_assignment_box');
+    if (box) {
+        box.style.display = (role === 'director') ? 'none' : 'block';
+    }
+}
+
+function openCreateUserModal() {
+    document.getElementById('createUserForm').reset();
+    document.getElementById('createFeedback').textContent = '';
+    toggleCharAssignmentVisibility('create');
+    document.getElementById('createUserModal').style.display = 'flex';
+    if (window.SFX) SFX.playClick();
+}
+
+function closeCreateUserModal() {
+    document.getElementById('createUserModal').style.display = 'none';
+}
+
+function submitCreateUser(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnSubmitCreateUser');
+    const fb = document.getElementById('createFeedback');
+    btn.disabled = true;
+    btn.textContent = '⌛ CREANDO...';
+    fb.textContent = '';
+
+    const assigned = [];
+    document.querySelectorAll('input[name="create_assigned_chars"]:checked').forEach(cb => {
+        assigned.push(cb.value);
+    });
+
+    const payload = {
+        username: document.getElementById('create_username').value.trim(),
+        password: document.getElementById('create_password').value,
+        display_name: document.getElementById('create_display_name').value.trim(),
+        role: document.getElementById('create_role').value,
+        assigned_character_ids: assigned
+    };
+
+    fetch('/api/user/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(data => {
+        btn.disabled = false;
+        btn.textContent = '💾 CREAR OPERATIVO';
+        if (data.success) {
+            if (window.SFX) SFX.playSuccess();
+            window.location.reload();
+        } else {
+            fb.textContent = '❌ ' + (data.error || 'Fallo al crear usuario');
+        }
+    })
+    .catch(err => {
+        btn.disabled = false;
+        btn.textContent = '💾 CREAR OPERATIVO';
+        fb.textContent = '❌ ERROR: ' + err;
+    });
+}
+
+function openEditUserModal(user) {
+    document.getElementById('edit_user_id').value = user.id;
+    document.getElementById('edit_user_subtitle').textContent = `@${user.username} // ID: ${user.id}`;
+    document.getElementById('edit_display_name').value = user.display_name || user.username;
+    document.getElementById('edit_password').value = '';
+    document.getElementById('edit_role').value = user.role || 'player';
+    document.getElementById('edit_is_active').value = user.is_active ? '1' : '0';
+    document.getElementById('editFeedback').textContent = '';
+
+    // Marcar checkboxes asignados
+    const assigned = user.assigned_character_ids || [];
+    document.querySelectorAll('input[name="edit_assigned_chars"]').forEach(cb => {
+        cb.checked = assigned.includes(cb.value);
+    });
+
+    toggleCharAssignmentVisibility('edit');
+    document.getElementById('editUserModal').style.display = 'flex';
+    if (window.SFX) SFX.playClick();
+}
+
+function closeEditUserModal() {
+    document.getElementById('editUserModal').style.display = 'none';
+}
+
+function submitEditUser(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnSubmitEditUser');
+    const fb = document.getElementById('editFeedback');
+    const userId = document.getElementById('edit_user_id').value;
+    btn.disabled = true;
+    btn.textContent = '⌛ GUARDANDO...';
+    fb.textContent = '';
+
+    const assigned = [];
+    document.querySelectorAll('input[name="edit_assigned_chars"]:checked').forEach(cb => {
+        assigned.push(cb.value);
+    });
+
+    const payload = {
+        display_name: document.getElementById('edit_display_name').value.trim(),
+        role: document.getElementById('edit_role').value,
+        is_active: document.getElementById('edit_is_active').value === '1',
+        assigned_character_ids: assigned
+    };
+
+    const newPwd = document.getElementById('edit_password').value;
+    if (newPwd) {
+        payload.password = newPwd;
+    }
+
+    fetch(`/api/user/${userId}/update`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(data => {
+        btn.disabled = false;
+        btn.textContent = '💾 GUARDAR CAMBIOS';
+        if (data.success) {
+            if (window.SFX) SFX.playSuccess();
+            window.location.reload();
+        } else {
+            fb.textContent = '❌ ' + (data.error || 'Fallo al actualizar usuario');
+        }
+    })
+    .catch(err => {
+        btn.disabled = false;
+        btn.textContent = '💾 GUARDAR CAMBIOS';
+        fb.textContent = '❌ ERROR: ' + err;
+    });
+}
+
+function confirmDeleteUser(userId, username) {
+    if (confirm(`¿CONFIRMAR ELIMINACIÓN DEL OPERATIVO @${username.toUpperCase()}?\nEsta acción es irreversible y revoca todos los permisos asociados.`)) {
+        if (window.SFX) SFX.playAlert();
+        fetch(`/api/user/${userId}/delete`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                window.location.reload();
+            } else {
+                alert('ERROR: ' + (data.error || 'No se pudo eliminar el usuario'));
+            }
+        })
+        .catch(err => alert('ERROR DE CONEXIÓN: ' + err));
+    }
+}
+</script>
+{% endblock %}
+

@@ -51,61 +51,97 @@
     </div>
     
     <div id="rosterTab" class="tab-content active">
-    <div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 15px;">
-        <h3 style="margin: 0;">ROSTER DE LA COLONIA</h3>
-        <div class="filters flex gap-2">
-            <select id="factionFilter" style="width: 150px; padding: 5px;">
-                <option value="ALL">FACTION: ALL</option>
-                <option value="TALASSA">TALASSA</option>
-                <option value="COLONIA-WY">COLONIA-WY</option>
-                <option value="EREBUS">EREBUS</option>
-                <option value="CRIATURA">CRIATURA</option>
-            </select>
-            <select id="statusFilter" style="width: 150px; padding: 5px;">
-                <option value="ALL">STATUS: ALL</option>
-                <option value="ACTIVO">ACTIVO</option>
-                <option value="HERIDO">HERIDO</option>
-                <option value="DESAPARECIDO">DESAPARECIDO</option>
-                <option value="MUERTO">MUERTO</option>
-            </select>
-            <input type="text" id="nameFilter" placeholder="SEARCH NAME..." style="width: 150px; padding: 5px;">
+        <!-- BARRA SUPERIOR: TÍTULO Y FILTROS -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+            <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+                <h3 style="margin: 0; font-family: var(--font-mono); display: flex; align-items: center; gap: 8px;">
+                    <span>👥</span> ROSTER DE LA COLONIA
+                    <span style="font-size: 0.8rem; color: var(--accent-green-bright); background: rgba(85,255,85,0.1); border: 1px solid var(--border-color); padding: 2px 8px; border-radius: 4px;">{{ characters|length }} TOTAL</span>
+                </h3>
+
+                <!-- TABS DE CATEGORÍA RÁPIDA -->
+                <div style="display: inline-flex; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); border-radius: 4px; padding: 2px; gap: 3px;">
+                    <button type="button" class="action-btn roster-cat-btn active" id="cat-ALL" onclick="filterRosterType('ALL')" style="font-size: 0.72rem; padding: 3px 8px; border: none; background: rgba(85,255,85,0.2); color: var(--accent-green-bright); font-weight: bold;">[ TODOS ]</button>
+                    <button type="button" class="action-btn roster-cat-btn" id="cat-pc" onclick="filterRosterType('pc')" style="font-size: 0.72rem; padding: 3px 8px; border: none; background: transparent; color: #00f0ff;">[ ★ PJs ]</button>
+                    <button type="button" class="action-btn roster-cat-btn" id="cat-character" onclick="filterRosterType('character')" style="font-size: 0.72rem; padding: 3px 8px; border: none; background: transparent; color: #f2a900;">[ 👥 PNJ / CREW ]</button>
+                    <button type="button" class="action-btn roster-cat-btn" id="cat-creature" onclick="filterRosterType('creature')" style="font-size: 0.72rem; padding: 3px 8px; border: none; background: transparent; color: #ff3366;">[ ☣️ XENO ]</button>
+                </div>
+            </div>
+
+            <!-- FILTROS -->
+            <div class="filters flex gap-2" style="align-items: center;">
+                <select id="factionFilter" style="width: 140px; padding: 4px 6px; font-size: 0.75rem; background: #000; border: 1px solid var(--border-color); color: var(--text-primary); font-family: var(--font-mono);">
+                    <option value="ALL">FACTION: ALL</option>
+                    <option value="TALASSA">TALASSA</option>
+                    <option value="COLONIA-WY">COLONIA-WY</option>
+                    <option value="EREBUS">EREBUS</option>
+                    <option value="CRIATURA">CRIATURA</option>
+                </select>
+                <select id="statusFilter" style="width: 130px; padding: 4px 6px; font-size: 0.75rem; background: #000; border: 1px solid var(--border-color); color: var(--text-primary); font-family: var(--font-mono);">
+                    <option value="ALL">STATUS: ALL</option>
+                    <option value="ACTIVO">ACTIVO</option>
+                    <option value="HERIDO">HERIDO</option>
+                    <option value="INCAPACITADO">INCAPACITADO</option>
+                    <option value="DESAPARECIDO">DESAPARECIDO</option>
+                    <option value="MUERTO">MUERTO</option>
+                </select>
+                <input type="text" id="nameFilter" placeholder="BUSCAR NOMBRE..." style="width: 140px; padding: 4px 6px; font-size: 0.75rem; background: #000; border: 1px solid var(--border-color); color: var(--accent-green-bright); font-family: var(--font-mono); text-transform: uppercase;">
+            </div>
         </div>
-    </div>
-    
-    <div style="overflow-x: auto;">
-        <table class="roster-table" id="rosterTable">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Personaje</th>
-                    <th>Facción</th>
-                    <th>Zona</th>
-                    <th>Rol</th>
-                    <th>Personalidad / función</th>
-                    <th>Estado</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for c in characters %}
-                {% set is_creature = (c.type == 'creature' or c.faction|upper == 'CRIATURA' or c.role|upper == 'CRIATURA') %}
-                {% set c_type = 'creature' if is_creature else 'character' %}
-                <tr class="roster-row" data-type="{{ c_type }}" data-faction="{{ c.faction|upper }}" data-status="{{ c.status|upper }}" data-name="{{ c.name|upper }}">
-                    <td>{{ c.id }}</td>
-                    <td><a href="{{ url_for('character', char_id=c.id) }}" class="text-primary" style="text-decoration:none;"><strong>{{ c.name|upper }}</strong></a></td>
-                    <td>{{ c.faction|upper }}</td>
-                    <td>{{ c.location|upper }}</td>
-                    <td>{{ c.role|upper }}</td>
-                    <td>{{ c.personality }}</td>
-                    <td>
-                        <span class="{% if c.status == 'ACTIVO' %}text-success{% elif c.status == 'HERIDO' %}text-warning{% else %}text-danger{% endif %}">
-                            {{ c.status|upper }}
-                        </span>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+
+        <!-- TABLA CLÁSICA DE ROSTER -->
+        <div style="overflow-x: auto; margin-top: 10px;">
+            <table class="roster-table" id="rosterTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Personaje</th>
+                        <th>Tipo</th>
+                        <th>Facción</th>
+                        <th>Zona</th>
+                        <th>Rol</th>
+                        <th>Personalidad / función</th>
+                        <th>Salud (HP)</th>
+                        <th>Estado</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in characters %}
+                    {% set is_creature = (c.type == 'creature' or c.faction|upper == 'CRIATURA' or c.role|upper == 'CRIATURA') %}
+                    {% set is_pc = (c.is_pc or c.type == 'pc' or '(PJ)' in c.role) %}
+                    {% set c_type = 'creature' if is_creature else ('pc' if is_pc else 'character') %}
+                    {% set attrs = c.attributes or {} %}
+                    {% set max_hp = attrs.get('strength', 2)|int %}
+                    {% set cur_hp = c.current_hp if (c.current_hp is defined and c.current_hp is not none) else max_hp %}
+                    <tr class="roster-row" data-type="{{ c_type }}" data-faction="{{ c.faction|default('')|upper }}" data-status="{{ c.status|default('ACTIVO')|upper }}" data-name="{{ c.name|upper }}">
+                        <td>{{ c.id }}</td>
+                        <td><a href="{{ url_for('character', char_id=c.id) }}" class="text-primary" style="text-decoration:none;"><strong>{{ c.name|upper }}</strong></a></td>
+                        <td>
+                            {% if is_pc %}<span style="color:#00f0ff;">★ PJ</span>{% elif is_creature %}<span style="color:#ff3366;">☣️ XENO</span>{% else %}<span style="color:#f2a900;">👥 PNJ</span>{% endif %}
+                        </td>
+                        <td>{{ c.faction|default('')|upper }}</td>
+                        <td>{{ c.location|default('')|upper }}</td>
+                        <td>{{ c.role|default('')|upper }}</td>
+                        <td>{{ c.personality }}</td>
+                        <td>
+                            <span class="font-mono" style="font-weight: bold; color: {% if cur_hp <= 0 %}var(--accent-red){% elif cur_hp < max_hp %}var(--accent-amber){% else %}var(--accent-green-bright){% endif %};">
+                                {{ cur_hp }} / {{ max_hp }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="{% if c.status == 'ACTIVO' %}text-success{% elif c.status == 'HERIDO' %}text-warning{% else %}text-danger{% endif %}">
+                                {{ c.status|upper }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('character', char_id=c.id) }}" class="action-btn" style="padding: 2px 8px; font-size: 0.7rem; text-decoration: none;">[ FICHA ]</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
     
     <!-- ==========================================
@@ -649,35 +685,58 @@ function openTab(evt, tabId) {
     evt.currentTarget.classList.add('active');
 }
 
+let currentRosterType = 'ALL';
+
+function filterRosterType(type) {
+    if (window.SFX) SFX.playTab();
+    currentRosterType = type;
+    document.querySelectorAll('.roster-cat-btn').forEach(b => {
+        b.classList.remove('active');
+        b.style.background = 'transparent';
+    });
+    const activeBtn = document.getElementById(`cat-${type}`);
+    if (activeBtn) {
+        activeBtn.classList.add('active');
+        activeBtn.style.background = 'rgba(85,255,85,0.2)';
+    }
+    applyFilters();
+}
+
 function applyFilters() {
     var faction = document.getElementById('factionFilter').value;
     var status = document.getElementById('statusFilter').value;
     var name = document.getElementById('nameFilter').value.toUpperCase();
     
-    document.querySelectorAll('.roster-row').forEach(row => {
-        var rowFaction = row.getAttribute('data-faction');
-        var rowStatus = row.getAttribute('data-status');
-        var rowName = row.getAttribute('data-name');
-        var rowType = row.getAttribute('data-type');
+    document.querySelectorAll('.roster-row').forEach(el => {
+        var elFaction = (el.getAttribute('data-faction') || '').toUpperCase();
+        var elStatus = (el.getAttribute('data-status') || '').toUpperCase();
+        var elName = (el.getAttribute('data-name') || '').toUpperCase();
+        var elType = (el.getAttribute('data-type') || '').toLowerCase();
         
         var show = true;
         
-        // Faction match logic: if character has COLONIA, map it to COLONIA-WY for legacy reasons, 
-        // or just var it match if it contains the word.
+        // Filtro por tipo de categoría rápida
+        if (currentRosterType !== 'ALL') {
+            if (currentRosterType === 'pc' && elType !== 'pc') show = false;
+            else if (currentRosterType === 'character' && elType !== 'character') show = false;
+            else if (currentRosterType === 'creature' && elType !== 'creature') show = false;
+        }
+        
+        // Faction match logic
         if (faction !== 'ALL') {
-            if (faction === 'COLONIA-WY' && !(rowFaction.includes('COLONIA') || rowFaction.includes('WY') || rowFaction.includes('WEYLAND'))) {
+            if (faction === 'COLONIA-WY' && !(elFaction.includes('COLONIA') || elFaction.includes('WY') || elFaction.includes('WEYLAND'))) {
                 show = false;
-            } else if (faction === 'CRIATURA' && rowType !== 'creature' && !rowFaction.includes('CRIATURA')) {
+            } else if (faction === 'CRIATURA' && elType !== 'creature' && !elFaction.includes('CRIATURA')) {
                 show = false;
-            } else if (faction !== 'COLONIA-WY' && faction !== 'CRIATURA' && !rowFaction.includes(faction)) {
+            } else if (faction !== 'COLONIA-WY' && faction !== 'CRIATURA' && !elFaction.includes(faction)) {
                 show = false;
             }
         }
         
-        if (status !== 'ALL' && rowStatus !== status) show = false;
-        if (name && !rowName.includes(name)) show = false;
+        if (status !== 'ALL' && elStatus !== status) show = false;
+        if (name && !elName.includes(name)) show = false;
         
-        row.style.display = show ? '' : 'none';
+        el.style.display = show ? '' : 'none';
     });
 }
 

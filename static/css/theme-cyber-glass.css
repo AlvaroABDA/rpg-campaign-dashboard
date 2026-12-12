@@ -1,0 +1,1263 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap');
+
+/* ==========================================================================
+   TVC CYBER GLASS HUD - TACTICAL SCI-FI THEME (FUI / SCI-FI MILITARY HUD)
+   Inspirado en interfaces tácticas militares, Star Citizen & Cyberpunk FUI
+   Activado exclusivamente mediante la clase .theme-cyber-glass en <body>
+   ========================================================================== */
+
+/* ---------- VARIABLES ESPECÍFICAS DE CYBER GLASS ---------- */
+body.theme-cyber-glass {
+    --cg-bg-space: #060a0e;
+    --cg-glass-bg: rgba(11, 18, 25, 0.72);
+    --cg-glass-bg-hover: rgba(16, 26, 36, 0.85);
+    --cg-glass-header: rgba(7, 12, 18, 0.88);
+    --cg-glass-card: rgba(13, 22, 30, 0.65);
+    --cg-border-cyan: rgba(0, 240, 255, 0.28);
+    --cg-border-cyan-bright: #00f0ff;
+    --cg-border-mint: rgba(0, 255, 136, 0.35);
+    --cg-border-red: rgba(255, 42, 75, 0.45);
+    --cg-neon-cyan: #00f0ff;
+    --cg-neon-mint: #00ff88;
+    --cg-neon-red: #ff2a4b;
+    --cg-neon-gold: #e2b938;
+    --cg-text-main: #e2edf5;
+    --cg-text-dim: #7991a4;
+    --cg-font-mono: 'Share Tech Mono', 'Orbitron', monospace;
+    --cg-font-ui: 'Rajdhani', 'Inter', sans-serif;
+
+    /* Overrides de variables base de rpg-campaign-dashboard */
+    --bg-color: #060a0e;
+    --panel-bg: rgba(11, 18, 25, 0.72);
+    --panel-bg-hover: rgba(16, 26, 36, 0.85);
+    --border-color: rgba(0, 240, 255, 0.25);
+    --text-primary: #e2edf5;
+    --text-secondary: #7991a4;
+    --accent-green: #00f0ff;
+    --accent-green-bright: #00f0ff;
+    --accent-amber: #e2b938;
+    --accent-red: #ff2a4b;
+    --font-sans: 'Rajdhani', 'Inter', -apple-system, sans-serif;
+    --font-mono: 'Share Tech Mono', 'Orbitron', monospace;
+}
+
+/* ---------- FONDO TÁCTICO CYBER MATRIX CON HAZARD STRIPES ---------- */
+body.theme-cyber-glass {
+    background-color: var(--cg-bg-space) !important;
+    background-image: 
+        radial-gradient(circle at 50% 12%, rgba(0, 240, 255, 0.07) 0%, transparent 65%),
+        radial-gradient(circle at 85% 85%, rgba(255, 42, 75, 0.04) 0%, transparent 55%),
+        repeating-linear-gradient(135deg, rgba(0, 240, 255, 0.015) 0px, rgba(0, 240, 255, 0.015) 18px, transparent 18px, transparent 36px),
+        linear-gradient(rgba(0, 240, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.035) 1px, transparent 1px) !important;
+    background-size: auto, auto, auto, 40px 40px, 40px 40px !important;
+    color: var(--cg-text-main) !important;
+    font-family: var(--cg-font-ui) !important;
+    letter-spacing: 0.3px;
+    position: relative;
+}
+
+/* Marco HUD perimetral de coordenadas y retículas tácticas */
+body.theme-cyber-glass::before {
+    content: "FN03 GEO // SYS.ONLINE 360-WAVE";
+    position: fixed;
+    top: 6px;
+    left: 78px;
+    font-family: var(--cg-font-mono);
+    font-size: 0.65rem;
+    color: rgba(0, 240, 255, 0.45);
+    letter-spacing: 2px;
+    z-index: 999;
+    pointer-events: none;
+    text-transform: uppercase;
+}
+
+body.theme-cyber-glass::after {
+    content: "SEC_LEVEL // TAC-GRID [41.95N // -6.25W]";
+    position: fixed;
+    bottom: 6px;
+    right: 20px;
+    font-family: var(--cg-font-mono);
+    font-size: 0.62rem;
+    color: rgba(0, 240, 255, 0.35);
+    letter-spacing: 1.5px;
+    z-index: 999;
+    pointer-events: none;
+}
+
+/* ---------- TOP BAR GLASS HUD ---------- */
+body.theme-cyber-glass .top-bar {
+    background: rgba(8, 14, 20, 0.78) !important;
+    backdrop-filter: blur(24px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.25) !important;
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(0, 240, 255, 0.15) !important;
+    padding: 0.6rem 1.2rem !important;
+}
+
+/* Pestañas de Facción con Chaflán Táctico */
+body.theme-cyber-glass .faction-tab {
+    background: rgba(12, 20, 28, 0.65) !important;
+    backdrop-filter: blur(10px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: #94a3b8 !important;
+    font-family: var(--cg-font-mono) !important;
+    font-size: 0.82rem !important;
+    letter-spacing: 1.2px !important;
+    text-transform: uppercase !important;
+    padding: 6px 16px !important;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    transition: all 0.2s ease !important;
+}
+
+body.theme-cyber-glass .faction-tab:hover {
+    color: #fff !important;
+    background: rgba(0, 240, 255, 0.15) !important;
+    border-color: rgba(0, 240, 255, 0.4) !important;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.2) !important;
+}
+
+body.theme-cyber-glass .faction-tab.active {
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.22) 0%, rgba(0, 240, 255, 0.08) 100%) !important;
+    border-color: var(--cg-border-cyan-bright) !important;
+    color: #00f0ff !important;
+    font-weight: 700 !important;
+    box-shadow: 0 0 16px rgba(0, 240, 255, 0.35), inset 0 0 10px rgba(0, 240, 255, 0.15) !important;
+    text-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+}
+
+/* ---------- SIDEBAR NAVIGATION GLASS ---------- */
+body.theme-cyber-glass .sidebar-nav {
+    background: rgba(8, 14, 20, 0.8) !important;
+    backdrop-filter: blur(24px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+    border: 1px solid rgba(0, 240, 255, 0.2) !important;
+    border-radius: 4px !important;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 0 15px rgba(0, 240, 255, 0.08) !important;
+}
+
+body.theme-cyber-glass .logo-min {
+    color: #00f0ff !important;
+    text-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
+    font-family: var(--cg-font-mono) !important;
+}
+
+body.theme-cyber-glass .nav-icon-btn {
+    border-radius: 4px !important;
+    color: #8da4b8 !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    position: relative;
+}
+
+body.theme-cyber-glass .nav-icon-btn:hover {
+    background: rgba(0, 240, 255, 0.14) !important;
+    color: #00f0ff !important;
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.3);
+}
+
+body.theme-cyber-glass .nav-icon-btn.active {
+    background: rgba(0, 240, 255, 0.22) !important;
+    color: #00f0ff !important;
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.45), inset 0 0 8px rgba(0, 240, 255, 0.25) !important;
+    border-left: 3px solid #00f0ff !important;
+}
+
+/* ---------- VENTANAS Y PANELES GLASS (ESTILO FN03 / H4 / R4) ---------- */
+body.theme-cyber-glass .panel,
+body.theme-cyber-glass .management-panel,
+body.theme-cyber-glass .orbat-card,
+body.theme-cyber-glass .modal-content,
+body.theme-cyber-glass .sidebar-panel {
+    background: linear-gradient(180deg, rgba(13, 21, 29, 0.75) 0%, rgba(7, 13, 18, 0.88) 100%) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    border: 1px solid rgba(0, 240, 255, 0.22) !important;
+    border-radius: 4px !important;
+    box-shadow: 
+        0 16px 45px rgba(0, 0, 0, 0.75), 
+        inset 0 1px 0 rgba(255, 255, 255, 0.08), 
+        0 0 20px rgba(0, 240, 255, 0.06) !important;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Retículas de esquina táctica en los paneles [+] */
+body.theme-cyber-glass .management-panel::before {
+    content: "┌";
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    font-family: var(--cg-font-mono);
+    color: #00f0ff;
+    font-size: 1rem;
+    line-height: 1;
+    pointer-events: none;
+    opacity: 0.8;
+}
+
+body.theme-cyber-glass .management-panel::after {
+    content: "┘";
+    position: absolute;
+    bottom: 2px;
+    right: 4px;
+    font-family: var(--cg-font-mono);
+    color: #00f0ff;
+    font-size: 1rem;
+    line-height: 1;
+    pointer-events: none;
+    opacity: 0.8;
+}
+
+/* Cabeceras de Panel tipo Ventana Militar HUD */
+body.theme-cyber-glass .panel-header {
+    background: rgba(5, 10, 15, 0.8) !important;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.25) !important;
+    padding: 10px 14px !important;
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Decoración con rayas diagonales de aviso estilo UI HUD */
+body.theme-cyber-glass .panel-header::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 120px;
+    width: 60px;
+    height: 100%;
+    background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.04) 4px, transparent 4px, transparent 8px);
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+body.theme-cyber-glass .panel-header h2,
+body.theme-cyber-glass .panel-header h3 {
+    font-family: var(--cg-font-mono) !important;
+    font-size: 0.96rem !important;
+    letter-spacing: 1.5px !important;
+    text-transform: uppercase !important;
+    color: #e2f1fd !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+body.theme-cyber-glass .panel-header h2::before {
+    content: "H4";
+    background: rgba(0, 240, 255, 0.15);
+    color: #00f0ff;
+    border: 1px solid rgba(0, 240, 255, 0.4);
+    font-size: 0.68rem;
+    padding: 2px 6px;
+    border-radius: 2px;
+    font-family: var(--cg-font-mono);
+    font-weight: 700;
+}
+
+/* ---------- TABLAS GLASS TÁCTICAS ---------- */
+body.theme-cyber-glass .table-container,
+body.theme-cyber-glass .table-tactical {
+    background: transparent !important;
+}
+
+body.theme-cyber-glass .table-tactical thead tr th,
+body.theme-cyber-glass .data-table thead tr th {
+    background: rgba(5, 10, 16, 0.95) !important;
+    color: #00f0ff !important;
+    font-family: var(--cg-font-mono) !important;
+    font-size: 0.74rem !important;
+    letter-spacing: 1.4px !important;
+    text-transform: uppercase !important;
+    border-bottom: 2px solid #00f0ff !important;
+    border-top: none !important;
+    padding: 10px 14px !important;
+    text-shadow: 0 0 6px rgba(0, 240, 255, 0.4);
+}
+
+body.theme-cyber-glass .table-tactical tbody tr td,
+body.theme-cyber-glass .data-table tbody tr td {
+    background: rgba(11, 18, 26, 0.65) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-top: 1px solid rgba(0, 240, 255, 0.1) !important;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.1) !important;
+    color: #d8e5f2 !important;
+    font-family: var(--cg-font-mono) !important;
+    font-size: 0.85rem !important;
+    padding: 12px 14px !important;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+body.theme-cyber-glass .table-tactical tbody tr:hover td,
+body.theme-cyber-glass .data-table tbody tr:hover td {
+    background: rgba(0, 240, 255, 0.1) !important;
+    border-color: rgba(0, 240, 255, 0.3) !important;
+}
+
+/* ---------- BOTONES CYBER CHAFLANADOS CON GLOW ---------- */
+body.theme-cyber-glass .btn {
+    font-family: var(--cg-font-mono) !important;
+    text-transform: uppercase !important;
+    letter-spacing: 1px !important;
+    border-radius: 0 !important;
+    clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    position: relative;
+}
+
+body.theme-cyber-glass .btn.primary {
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.25) 0%, rgba(0, 240, 255, 0.1) 100%) !important;
+    border: 1px solid #00f0ff !important;
+    color: #00f0ff !important;
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.25), inset 0 0 8px rgba(0, 240, 255, 0.15) !important;
+}
+
+body.theme-cyber-glass .btn.primary:hover {
+    background: rgba(0, 240, 255, 0.32) !important;
+    color: #fff !important;
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.5) !important;
+}
+
+body.theme-cyber-glass .btn.warning {
+    background: linear-gradient(135deg, rgba(226, 185, 56, 0.25) 0%, rgba(226, 185, 56, 0.08) 100%) !important;
+    border: 1px solid #e2b938 !important;
+    color: #e2b938 !important;
+    box-shadow: 0 0 14px rgba(226, 185, 56, 0.25) !important;
+}
+
+body.theme-cyber-glass .btn.warning:hover {
+    background: rgba(226, 185, 56, 0.32) !important;
+    color: #fff !important;
+    box-shadow: 0 0 20px rgba(226, 185, 56, 0.5) !important;
+}
+
+body.theme-cyber-glass .btn.outline {
+    background: rgba(14, 23, 32, 0.6) !important;
+    backdrop-filter: blur(8px) !important;
+    border: 1px solid rgba(0, 240, 255, 0.35) !important;
+    color: #e2edf5 !important;
+}
+
+body.theme-cyber-glass .btn.outline:hover {
+    border-color: #00f0ff !important;
+    color: #00f0ff !important;
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.3) !important;
+}
+
+/* ---------- ETIQUETAS Y BADGES MILITARES HUD ---------- */
+body.theme-cyber-glass .med-uid-tag,
+body.theme-cyber-glass .card-tag {
+    background: rgba(0, 240, 255, 0.08) !important;
+    border: 1px solid rgba(0, 240, 255, 0.35) !important;
+    color: #00f0ff !important;
+    font-family: var(--cg-font-mono) !important;
+    border-radius: 2px !important;
+    letter-spacing: 0.8px;
+}
+
+body.theme-cyber-glass .med-badge-syldavia {
+    background: rgba(226, 185, 56, 0.15) !important;
+    border: 1px solid rgba(226, 185, 56, 0.5) !important;
+    color: #e2b938 !important;
+    box-shadow: 0 0 8px rgba(226, 185, 56, 0.2) !important;
+}
+
+body.theme-cyber-glass .med-badge-volkovia {
+    background: rgba(67, 136, 204, 0.15) !important;
+    border: 1px solid rgba(67, 136, 204, 0.5) !important;
+    color: #5dade2 !important;
+    box-shadow: 0 0 8px rgba(67, 136, 204, 0.2) !important;
+}
+
+/* ---------- INPUTS Y SELECTS GLASS FORM ---------- */
+body.theme-cyber-glass input[type="text"],
+body.theme-cyber-glass input[type="number"],
+body.theme-cyber-glass input[type="password"],
+body.theme-cyber-glass select,
+body.theme-cyber-glass textarea {
+    background: rgba(7, 12, 17, 0.85) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(0, 240, 255, 0.25) !important;
+    color: #00f0ff !important;
+    font-family: var(--cg-font-mono) !important;
+    border-radius: 3px !important;
+    transition: all 0.2s ease;
+}
+
+body.theme-cyber-glass input:not([type="checkbox"]):not([type="radio"]):focus,
+body.theme-cyber-glass select:focus,
+body.theme-cyber-glass textarea:focus {
+    border-color: #00f0ff !important;
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.4), inset 0 0 6px rgba(0, 240, 255, 0.2) !important;
+    outline: none !important;
+}
+
+/* ---------- CHECKBOXES & RADIOS CYBER GLASS ---------- */
+body.theme-cyber-glass input[type="checkbox"],
+body.theme-cyber-glass input[type="radio"] {
+    background: rgba(8, 16, 26, 0.85) !important;
+    border: 1.5px solid rgba(0, 240, 255, 0.35) !important;
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.8) !important;
+}
+
+body.theme-cyber-glass input[type="checkbox"]:hover,
+body.theme-cyber-glass input[type="radio"]:hover {
+    border-color: #00f0ff !important;
+    box-shadow: 0 0 8px rgba(0, 240, 255, 0.4), inset 0 1px 3px rgba(0, 0, 0, 0.7) !important;
+}
+
+body.theme-cyber-glass input[type="checkbox"]:focus,
+body.theme-cyber-glass input[type="radio"]:focus {
+    border-color: #00f0ff !important;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 240, 255, 0.6) !important;
+}
+
+body.theme-cyber-glass input[type="checkbox"]:checked {
+    background-color: rgba(0, 240, 255, 0.22) !important;
+    border-color: #00f0ff !important;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.65), inset 0 0 4px rgba(0, 240, 255, 0.3) !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%2300f0ff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M3.2 8.5l3.2 3.2 6.4-6.4'/%3E%3C/svg%3E") !important;
+}
+
+body.theme-cyber-glass input[type="radio"]:checked {
+    background-color: rgba(0, 240, 255, 0.25) !important;
+    border-color: #00f0ff !important;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.7) !important;
+}
+body.theme-cyber-glass input[type="radio"]:checked::after {
+    background-color: #00f0ff !important;
+    box-shadow: 0 0 5px #00f0ff !important;
+}
+
+/* Excepciones de seguridad roja en Cyber Glass */
+body.theme-cyber-glass input[type="checkbox"][style*="accent-red"]:checked,
+body.theme-cyber-glass input[type="checkbox"][style*="red"]:checked,
+body.theme-cyber-glass input[type="checkbox"]#evt_form_is_secret:checked,
+body.theme-cyber-glass input[type="checkbox"]#gmClearanceToggle:checked,
+body.theme-cyber-glass input[type="checkbox"].checkbox-danger:checked {
+    background-color: rgba(255, 51, 51, 0.25) !important;
+    border-color: var(--accent-red, #ff3333) !important;
+    box-shadow: 0 0 10px rgba(255, 51, 51, 0.65), inset 0 0 4px rgba(255, 51, 51, 0.3) !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23ff3333' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M3.2 8.5l3.2 3.2 6.4-6.4'/%3E%3C/svg%3E") !important;
+}
+
+/* ---------- RELOJ DIGITAL HUD (ESTILO 00:11:32:016 DE LA IMAGEN) ---------- */
+.hud-digital-clock-badge {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 42, 75, 0.14);
+    border: 1px solid #ff2a4b;
+    color: #ff4765;
+    font-family: var(--cg-font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 2px;
+    box-shadow: 0 0 12px rgba(255, 42, 75, 0.35);
+    letter-spacing: 1px;
+}
+
+body.theme-cyber-glass .hud-digital-clock-badge {
+    display: inline-flex !important;
+}
+
+.hud-pulse-dot {
+    width: 7px;
+    height: 7px;
+    background-color: #ff2a4b;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #ff2a4b;
+    animation: hudPulse 1.2s infinite;
+}
+
+@keyframes hudPulse {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.2; transform: scale(0.7); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+/* ---------- SELECTOR DE TEMA TÁCTICO FLOTANTE / HEADER ---------- */
+.tvc-theme-switch-control {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    padding: 2px;
+    gap: 2px;
+}
+
+body.theme-cyber-glass .tvc-theme-switch-control {
+    background: rgba(8, 14, 20, 0.85);
+    border-color: rgba(0, 240, 255, 0.35);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.15);
+}
+
+.theme-switch-btn {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 3px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    letter-spacing: 0.5px;
+    transition: all 0.2s ease;
+}
+
+.theme-switch-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.theme-switch-btn.active {
+    background: rgba(0, 240, 255, 0.18);
+    color: #00f0ff;
+    border: 1px solid rgba(0, 240, 255, 0.4);
+    box-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+}
+
+body:not(.theme-cyber-glass):not(.theme-alien-glass) #btn-theme-classic.active {
+    background: rgba(226, 185, 56, 0.2);
+    color: #e2b938;
+    border: 1px solid rgba(226, 185, 56, 0.4);
+    box-shadow: 0 0 8px rgba(226, 185, 56, 0.3);
+}
+
+/* ---------- SCROLLBARS CYBER GLASS ---------- */
+body.theme-cyber-glass ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+body.theme-cyber-glass ::-webkit-scrollbar-track {
+    background: rgba(5, 9, 13, 0.8);
+    border-left: 1px solid rgba(0, 240, 255, 0.1);
+}
+body.theme-cyber-glass ::-webkit-scrollbar-thumb {
+    background: rgba(0, 240, 255, 0.35);
+    border-radius: 2px;
+}
+body.theme-cyber-glass ::-webkit-scrollbar-thumb:hover {
+    background: #00f0ff;
+    box-shadow: 0 0 8px #00f0ff;
+}
+
+/* ==========================================================================
+   RPG CAMPAIGN DOSSIER // COMPONENT EXTENSIONS (CYBER GLASS HUD)
+   ========================================================================== */
+
+/* 1. CRT OVERLAY SUPPRESSION EN MODO CYBER GLASS */
+body.theme-cyber-glass .crt-overlay {
+    display: none !important;
+}
+
+/* 2. CONTENEDOR Y SIDEBAR */
+body.theme-cyber-glass .terminal-container {
+    background: transparent !important;
+}
+
+body.theme-cyber-glass .sidebar {
+    background: rgba(8, 14, 20, 0.82) !important;
+    backdrop-filter: blur(24px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+    border-right: 1px solid rgba(0, 240, 255, 0.22) !important;
+    box-shadow: 6px 0 30px rgba(0, 0, 0, 0.75), inset -1px 0 0 rgba(0, 240, 255, 0.1) !important;
+}
+
+body.theme-cyber-glass .sidebar-header h1 {
+    font-family: var(--cg-font-mono) !important;
+    color: #00f0ff !important;
+    text-shadow: 0 0 14px rgba(0, 240, 255, 0.6) !important;
+    letter-spacing: 2px !important;
+    font-size: 1.15rem !important;
+}
+
+body.theme-cyber-glass .system-status {
+    color: #7991a4 !important;
+    font-family: var(--cg-font-mono) !important;
+}
+
+body.theme-cyber-glass .status-indicator.active {
+    background-color: #00f0ff !important;
+    box-shadow: 0 0 8px #00f0ff !important;
+}
+
+/* 3. NAVEGACIÓN TÁCTICA */
+body.theme-cyber-glass .nav-link {
+    font-family: var(--cg-font-mono) !important;
+    font-size: 0.88rem !important;
+    letter-spacing: 1.2px !important;
+    color: #94a3b8 !important;
+    border: 1px solid rgba(0, 240, 255, 0.1) !important;
+    background: rgba(12, 20, 28, 0.45) !important;
+    border-radius: 0 !important;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    margin-bottom: 4px;
+    padding: 8px 14px !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+body.theme-cyber-glass .nav-link:hover {
+    color: #ffffff !important;
+    background: rgba(0, 240, 255, 0.15) !important;
+    border-color: rgba(0, 240, 255, 0.4) !important;
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.25) !important;
+}
+
+body.theme-cyber-glass .nav-link.active {
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.25) 0%, rgba(0, 240, 255, 0.08) 100%) !important;
+    border-color: #00f0ff !important;
+    color: #00f0ff !important;
+    font-weight: 700 !important;
+    box-shadow: 0 0 16px rgba(0, 240, 255, 0.35), inset 0 0 10px rgba(0, 240, 255, 0.15) !important;
+    text-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+}
+
+/* 4. CARDS Y PANELES */
+body.theme-cyber-glass .card,
+body.theme-cyber-glass .roster-card {
+    background: linear-gradient(180deg, rgba(13, 21, 29, 0.75) 0%, rgba(7, 13, 18, 0.88) 100%) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    border: 1px solid rgba(0, 240, 255, 0.22) !important;
+    border-radius: 4px !important;
+    box-shadow: 0 16px 45px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 20px rgba(0, 240, 255, 0.06) !important;
+    position: relative;
+    overflow: hidden;
+}
+
+body.theme-cyber-glass .card:hover,
+body.theme-cyber-glass .roster-card:hover {
+    border-color: rgba(0, 240, 255, 0.5) !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 25px rgba(0, 240, 255, 0.2) !important;
+}
+
+body.theme-cyber-glass .card h2,
+body.theme-cyber-glass .card h3,
+body.theme-cyber-glass .card h4,
+body.theme-cyber-glass h2,
+body.theme-cyber-glass h3 {
+    font-family: var(--cg-font-mono) !important;
+    color: #00f0ff !important;
+    letter-spacing: 1.5px !important;
+    text-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+}
+
+/* 5. BOTONES Y PESTAÑAS (ACTION-BTN / TAB-BTN) */
+body.theme-cyber-glass .action-btn,
+body.theme-cyber-glass .tab-btn {
+    font-family: var(--cg-font-mono) !important;
+    text-transform: uppercase !important;
+    letter-spacing: 1px !important;
+    border-radius: 0 !important;
+    clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.2) 0%, rgba(0, 240, 255, 0.05) 100%) !important;
+    border: 1px solid rgba(0, 240, 255, 0.4) !important;
+    color: #00f0ff !important;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.2) !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    cursor: pointer;
+}
+
+body.theme-cyber-glass .action-btn:hover,
+body.theme-cyber-glass .tab-btn:hover,
+body.theme-cyber-glass .action-btn.active,
+body.theme-cyber-glass .tab-btn.active {
+    background: rgba(0, 240, 255, 0.35) !important;
+    color: #ffffff !important;
+    border-color: #00f0ff !important;
+    box-shadow: 0 0 18px rgba(0, 240, 255, 0.55), inset 0 0 10px rgba(0, 240, 255, 0.3) !important;
+    text-shadow: 0 0 6px #ffffff;
+}
+
+/* 6. TICKER DE ESTADO */
+body.theme-cyber-glass .ticker-wrap {
+    background: rgba(8, 14, 20, 0.85) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    border: 1px solid rgba(0, 240, 255, 0.3) !important;
+    box-shadow: 0 0 18px rgba(0, 240, 255, 0.15) !important;
+    font-family: var(--cg-font-mono) !important;
+}
+
+/* 7. AMBIENT AUDIO BAR */
+body.theme-cyber-glass #ambient-audio-bar {
+    background: rgba(7, 12, 18, 0.92) !important;
+    backdrop-filter: blur(24px) saturate(180%) !important;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.35) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7) !important;
+    color: #00f0ff !important;
+    font-family: var(--cg-font-mono) !important;
+}
+
+/* 8. TABLAS DEL ROSTER Y DATOS */
+body.theme-cyber-glass .roster-table {
+    font-family: var(--cg-font-mono) !important;
+}
+
+body.theme-cyber-glass .roster-table th {
+    background: rgba(5, 10, 16, 0.95) !important;
+    color: #00f0ff !important;
+    font-family: var(--cg-font-mono) !important;
+    font-size: 0.76rem !important;
+    letter-spacing: 1.4px !important;
+    border-bottom: 2px solid #00f0ff !important;
+    border-color: rgba(0, 240, 255, 0.25) !important;
+    text-shadow: 0 0 6px rgba(0, 240, 255, 0.4);
+}
+
+body.theme-cyber-glass .roster-table td {
+    background: rgba(11, 18, 26, 0.65) !important;
+    backdrop-filter: blur(12px) !important;
+    border-color: rgba(0, 240, 255, 0.12) !important;
+    color: #d8e5f2 !important;
+}
+
+body.theme-cyber-glass .roster-table tr:hover td {
+    background: rgba(0, 240, 255, 0.12) !important;
+    border-color: rgba(0, 240, 255, 0.3) !important;
+}
+
+/* 9. SELECTOR DE TEMAS EN SIDEBAR */
+.dashboard-theme-switch {
+    display: flex;
+    align-items: center;
+    background: rgba(5, 10, 15, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    padding: 3px;
+    gap: 4px;
+    margin: 12px 0;
+}
+
+body.theme-cyber-glass .dashboard-theme-switch {
+    background: rgba(8, 14, 20, 0.85);
+    border-color: rgba(0, 240, 255, 0.35);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.15);
+}
+
+.dashboard-theme-switch .theme-opt-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: #7991a4;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 5px 6px;
+    border-radius: 3px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+}
+
+.dashboard-theme-switch .theme-opt-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.dashboard-theme-switch .theme-opt-btn.active {
+    background: rgba(69, 183, 102, 0.25);
+    color: #55ff55;
+    border-color: #45b766;
+    box-shadow: 0 0 8px rgba(85, 255, 85, 0.3);
+}
+
+body.theme-cyber-glass .dashboard-theme-switch .theme-opt-btn.active {
+    background: rgba(0, 240, 255, 0.22);
+    color: #00f0ff;
+    border-color: rgba(0, 240, 255, 0.5);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.35);
+}
+
+body.theme-cyber-glass .dashboard-sfx-switch {
+    background: rgba(8, 14, 20, 0.85);
+    border-color: rgba(0, 240, 255, 0.35);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.15);
+}
+
+body.theme-cyber-glass .dashboard-sfx-switch .sfx-toggle-btn.active {
+    background: rgba(0, 240, 255, 0.22);
+    color: #00f0ff;
+    border-color: rgba(0, 240, 255, 0.5);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.35);
+}
+
+/* ==========================================================================
+   DOSSIER DE PERSONAJE & CASILLAS DE HERIDAS // CYBER GLASS HUD
+   ========================================================================== */
+
+/* Hoja / Contenedor del Personaje */
+body.theme-cyber-glass .sheet-container {
+    background: rgba(10, 17, 24, 0.82) !important;
+    backdrop-filter: blur(24px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+    border: 1px solid rgba(0, 240, 255, 0.28) !important;
+    border-top: 3px solid #00f0ff !important;
+    border-bottom: 3px solid #00f0ff !important;
+    border-radius: 4px !important;
+    box-shadow: 0 16px 50px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 30px rgba(0, 240, 255, 0.1) !important;
+    color: #e2edf5 !important;
+}
+
+/* Cuadro de Fotografía / Retrato */
+body.theme-cyber-glass .portrait-box {
+    background: rgba(6, 11, 16, 0.9) !important;
+    border: 1px solid rgba(0, 240, 255, 0.35) !important;
+    box-shadow: 0 0 18px rgba(0, 240, 255, 0.15), inset 0 0 12px rgba(0, 0, 0, 0.6) !important;
+}
+
+body.theme-cyber-glass .character-portrait-img {
+    filter: grayscale(15%) contrast(1.1) brightness(1.05) !important;
+}
+
+/* Cajas de Información (Info Boxes) */
+body.theme-cyber-glass .info-box {
+    background: rgba(11, 18, 26, 0.72) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(0, 240, 255, 0.22) !important;
+    border-radius: 3px !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.45) !important;
+}
+
+body.theme-cyber-glass .box-label {
+    background: rgba(0, 240, 255, 0.14) !important;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.35) !important;
+    color: #00f0ff !important;
+    font-family: var(--cg-font-mono) !important;
+    letter-spacing: 1.5px !important;
+    text-shadow: 0 0 8px rgba(0, 240, 255, 0.5) !important;
+}
+
+body.theme-cyber-glass .box-content {
+    color: #e2edf5 !important;
+}
+
+/* Bloques de Atributos Principales (STR, EMP, AGI, KNO) */
+body.theme-cyber-glass .attr-main {
+    background: rgba(11, 18, 26, 0.8) !important;
+    backdrop-filter: blur(16px) !important;
+    border: 1px solid rgba(0, 240, 255, 0.3) !important;
+    border-radius: 4px !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), inset 0 0 12px rgba(0, 240, 255, 0.05) !important;
+}
+
+body.theme-cyber-glass .attr-title {
+    color: #00f0ff !important;
+    font-family: var(--cg-font-mono) !important;
+    letter-spacing: 1.5px !important;
+    text-shadow: 0 0 8px rgba(0, 240, 255, 0.4) !important;
+}
+
+/* Filas de Habilidades (Skill Rows) */
+body.theme-cyber-glass .skill-row {
+    background: rgba(11, 18, 26, 0.6) !important;
+    backdrop-filter: blur(10px) !important;
+    border: 1px solid rgba(0, 240, 255, 0.18) !important;
+    border-radius: 2px !important;
+    color: #d8e5f2 !important;
+}
+
+body.theme-cyber-glass .skill-row span {
+    color: #00f0ff !important;
+    font-family: var(--cg-font-mono) !important;
+    letter-spacing: 0.8px !important;
+}
+
+/* PIPS DE ATRIBUTOS Y HABILIDADES (NEÓN CIAN Y MENTA) */
+body.theme-cyber-glass .pip {
+    background-color: rgba(5, 10, 16, 0.85) !important;
+    border: 1px solid rgba(0, 240, 255, 0.28) !important;
+    border-radius: 2px !important;
+}
+
+body.theme-cyber-glass .attr-pip.filled {
+    background-color: #00f0ff !important;
+    border-color: #00f0ff !important;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.85), inset 0 0 4px #ffffff !important;
+}
+
+body.theme-cyber-glass .skill-pip.filled {
+    background-color: #00ff88 !important;
+    border-color: #00ff88 !important;
+    box-shadow: 0 0 10px rgba(0, 255, 136, 0.85), inset 0 0 4px #ffffff !important;
+}
+
+/* CHIPS DE EQUIPAMIENTO */
+body.theme-cyber-glass .equip-chip {
+    background: rgba(11, 18, 26, 0.7) !important;
+    border: 1px solid rgba(0, 240, 255, 0.25) !important;
+    color: #e2edf5 !important;
+    font-family: var(--cg-font-mono) !important;
+    letter-spacing: 0.8px;
+    border-radius: 2px !important;
+    transition: all 0.2s ease !important;
+}
+
+body.theme-cyber-glass .equip-chip:hover {
+    background: rgba(0, 240, 255, 0.22) !important;
+    border-color: #00f0ff !important;
+    color: #00f0ff !important;
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.4) !important;
+}
+
+/* CASILLAS TÁCTICAS DE HERIDAS / HEALTH POINTS */
+.hp-tick-box {
+    width: 26px;
+    height: 26px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    font-weight: 700;
+    font-family: var(--font-mono, monospace);
+    border-radius: 3px;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    user-select: none;
+}
+
+/* Modo CRT Retro */
+body:not(.theme-cyber-glass) .hp-tick-box.healthy {
+    border: 1px solid var(--accent-green-bright);
+    background: rgba(69, 183, 102, 0.25);
+    color: var(--accent-green-bright);
+}
+
+body:not(.theme-cyber-glass) .hp-tick-box.healthy:hover {
+    background: rgba(69, 183, 102, 0.5);
+    box-shadow: 0 0 8px var(--accent-green-bright);
+}
+
+body:not(.theme-cyber-glass) .hp-tick-box.wounded {
+    border: 1px solid var(--accent-red);
+    background: rgba(211, 47, 47, 0.4);
+    color: var(--accent-red);
+    box-shadow: 0 0 6px rgba(211, 47, 47, 0.5);
+}
+
+body:not(.theme-cyber-glass) .hp-tick-box.wounded:hover {
+    background: rgba(211, 47, 47, 0.65);
+}
+
+/* Modo Cyber Glass */
+body.theme-cyber-glass .hp-tick-box.healthy {
+    background: rgba(0, 240, 255, 0.14) !important;
+    border: 1px solid #00f0ff !important;
+    color: #00f0ff !important;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.35), inset 0 0 6px rgba(0, 240, 255, 0.15) !important;
+}
+
+body.theme-cyber-glass .hp-tick-box.healthy:hover {
+    background: rgba(0, 240, 255, 0.32) !important;
+    box-shadow: 0 0 16px rgba(0, 240, 255, 0.6) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+}
+
+body.theme-cyber-glass .hp-tick-box.wounded {
+    background: rgba(255, 42, 75, 0.25) !important;
+    border: 1px solid #ff2a4b !important;
+    color: #ff2a4b !important;
+    box-shadow: 0 0 12px rgba(255, 42, 75, 0.45), inset 0 0 6px rgba(255, 42, 75, 0.2) !important;
+    text-shadow: 0 0 6px #ff2a4b;
+}
+
+body.theme-cyber-glass .hp-tick-box.wounded:hover {
+    background: rgba(255, 42, 75, 0.42) !important;
+    box-shadow: 0 0 18px rgba(255, 42, 75, 0.75) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+}
+
+/* MODAL DE EQUIPAMIENTO & BADGES */
+body.theme-cyber-glass .equip-card {
+    background: rgba(8, 14, 20, 0.95) !important;
+    backdrop-filter: blur(28px) saturate(200%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+    border: 1px solid rgba(0, 240, 255, 0.4) !important;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 240, 255, 0.25) !important;
+}
+
+body.theme-cyber-glass .equip-card h2 {
+    color: #00f0ff !important;
+    text-shadow: 0 0 12px rgba(0, 240, 255, 0.6) !important;
+}
+
+body.theme-cyber-glass #modalBonus,
+body.theme-cyber-glass #modalDamage,
+body.theme-cyber-glass #modalRange,
+body.theme-cyber-glass .stat-badge {
+    background: rgba(0, 240, 255, 0.12) !important;
+    border: 1px solid rgba(0, 240, 255, 0.35) !important;
+    color: #00f0ff !important;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.25) !important;
+}
+
+body.theme-cyber-glass #modalWeight,
+body.theme-cyber-glass #modalCost {
+    background: rgba(7, 12, 17, 0.85) !important;
+    border: 1px solid rgba(0, 240, 255, 0.3) !important;
+    color: #00f0ff !important;
+}
+
+body.theme-cyber-glass #status-select,
+body.theme-cyber-glass #status-select-cr {
+    background: rgba(7, 12, 17, 0.85) !important;
+    border: 1px solid rgba(0, 240, 255, 0.3) !important;
+    color: #00f0ff !important;
+}
+
+/* ==========================================================================
+   CYBER GLASS - LAYOUT SWITCHER & MASTER-DETAIL STUDIO
+   ========================================================================== */
+
+body.theme-cyber-glass .dashboard-layout-switch {
+    background: rgba(8, 14, 20, 0.85);
+    border-color: rgba(0, 240, 255, 0.35);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.15);
+}
+
+body.theme-cyber-glass .dashboard-layout-switch .layout-opt-btn {
+    color: #7991a4;
+}
+
+body.theme-cyber-glass .dashboard-layout-switch .layout-opt-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+body.theme-cyber-glass .dashboard-layout-switch .layout-opt-btn.active {
+    background: rgba(0, 240, 255, 0.22);
+    color: #00f0ff;
+    border-color: rgba(0, 240, 255, 0.5);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.35);
+}
+
+body.theme-cyber-glass.layout-master-detail .sidebar {
+    background: rgba(6, 12, 19, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(0, 240, 255, 0.3);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+}
+
+body.theme-cyber-glass .master-sidebar {
+    background: rgba(6, 12, 19, 0.75);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-right: 1px solid rgba(0, 240, 255, 0.25);
+}
+
+body.theme-cyber-glass .master-header {
+    background: rgba(8, 16, 26, 0.85);
+    border-bottom: 1px solid rgba(0, 240, 255, 0.25);
+}
+
+body.theme-cyber-glass .master-item {
+    background: rgba(0, 240, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.05);
+}
+
+body.theme-cyber-glass .master-item:hover {
+    background: rgba(0, 240, 255, 0.1);
+    border-color: rgba(0, 240, 255, 0.35);
+}
+
+body.theme-cyber-glass .master-item.active {
+    background: rgba(0, 240, 255, 0.18);
+    border-color: #00f0ff;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+}
+
+body.theme-cyber-glass .master-item.active .master-item-name {
+    color: #00f0ff;
+    text-shadow: 0 0 8px rgba(0, 240, 255, 0.5);
+}
+
+body.theme-cyber-glass .detail-stage {
+    background: #050a0f;
+}
+
+/* ---------- TACTICAL COMBAT HUD & HOMM V QUEUE (CYBER GLASS) ---------- */
+body.theme-cyber-glass .homm-queue-wrapper {
+    background: rgba(10, 18, 28, 0.75) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(0, 240, 255, 0.4) !important;
+    box-shadow: 0 0 25px rgba(0, 240, 255, 0.12), inset 0 0 15px rgba(0, 0, 0, 0.8) !important;
+}
+
+body.theme-cyber-glass .homm-unit-card {
+    background: rgba(14, 25, 38, 0.85) !important;
+    border: 1px solid rgba(0, 240, 255, 0.25) !important;
+}
+
+body.theme-cyber-glass .homm-unit-card:hover {
+    border-color: #00f0ff !important;
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.3) !important;
+}
+
+body.theme-cyber-glass .homm-unit-card.active {
+    border: 2px solid #00f0ff !important;
+    background: rgba(16, 35, 55, 0.95) !important;
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.5) !important;
+}
+
+body.theme-cyber-glass .homm-card-badge {
+    background: rgba(0, 240, 255, 0.2) !important;
+    color: #00f0ff !important;
+    border: 1px solid #00f0ff !important;
+    text-shadow: 0 0 8px #00f0ff !important;
+}
+
+body.theme-cyber-glass .homm-active-tag {
+    background: #00f0ff !important;
+    color: #050a0f !important;
+    box-shadow: 0 0 10px #00f0ff !important;
+}
+
+body.theme-cyber-glass .combat-card {
+    background: rgba(10, 18, 28, 0.7) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(0, 240, 255, 0.3) !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5) !important;
+}
+
+body.theme-cyber-glass .action-tile-btn.ready {
+    border-color: #00f0ff !important;
+    color: #00f0ff !important;
+    background: rgba(0, 240, 255, 0.15) !important;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.3) !important;
+}
+
+body.theme-cyber-glass .combat-character-card {
+    background: rgba(14, 25, 38, 0.8) !important;
+    backdrop-filter: blur(10px) !important;
+    border: 1px solid rgba(0, 240, 255, 0.25) !important;
+}
+
+body.theme-cyber-glass .combat-character-card:hover {
+    border-color: #00f0ff !important;
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.3) !important;
+}
+
+body.theme-cyber-glass .combat-character-card.selected {
+    border: 2px solid #e2b938 !important;
+    box-shadow: 0 0 18px rgba(226, 185, 56, 0.4) !important;
+    background: rgba(25, 35, 45, 0.9) !important;
+}
+
+body.theme-cyber-glass .combat-character-card.active-turn {
+    border: 2px solid #00f0ff !important;
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.5) !important;
+}
+
+body.theme-cyber-glass .tactical-inspector-container {
+    background: rgba(10, 18, 28, 0.8) !important;
+    backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(0, 240, 255, 0.35) !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6) !important;
+}
+
+body.theme-cyber-glass .tactical-box {
+    background: rgba(14, 23, 34, 0.6) !important;
+    border-color: rgba(0, 240, 255, 0.2) !important;
+}
+
+body.theme-cyber-glass .weapon-item-card {
+    background: rgba(18, 30, 44, 0.7) !important;
+    border-color: rgba(0, 240, 255, 0.25) !important;
+}
+
+body.theme-cyber-glass #deployDrawer {
+    background: rgba(8, 15, 24, 0.92) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border: 1px solid rgba(0, 240, 255, 0.4) !important;
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.15), 0 20px 50px rgba(0,0,0,0.8) !important;
+}
+
+body.theme-cyber-glass .deploy-cards-scroll-container {
+    background: rgba(5, 10, 16, 0.8) !important;
+    border-color: rgba(0, 240, 255, 0.2) !important;
+}
+
+body.theme-cyber-glass .deploy-cards-scroll-container::-webkit-scrollbar-thumb {
+    background: rgba(0, 240, 255, 0.3);
+}
+
+body.theme-cyber-glass .deploy-cards-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: #00f0ff;
+    box-shadow: 0 0 10px #00f0ff;
+}
+
+body.theme-cyber-glass .deploy-unit-card {
+    background: rgba(12, 22, 34, 0.75) !important;
+    border-color: rgba(0, 240, 255, 0.2) !important;
+}
+
+body.theme-cyber-glass .deploy-unit-card:hover {
+    border-color: #00f0ff !important;
+    background: rgba(0, 240, 255, 0.12) !important;
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.25) !important;
+}
+
+body.theme-cyber-glass .deploy-unit-btn {
+    border-color: rgba(0, 240, 255, 0.4) !important;
+    color: #00f0ff !important;
+}
+
+body.theme-cyber-glass .deploy-unit-btn:hover {
+    background: rgba(0, 240, 255, 0.25) !important;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.4) !important;
+}
+
+
+
+
+
+
+/* PERSONNEL CARDS IN LOCATION SHEET (CYBER GLASS) */
+body.theme-cyber-glass .loc-personnel-card {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 8px 12px !important;
+    background: rgba(12, 20, 28, 0.6) !important;
+    border: 1px solid rgba(0, 240, 255, 0.2) !important;
+    border-radius: 4px !important;
+    clip-path: none !important;
+    text-decoration: none !important;
+    color: inherit !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+}
+body.theme-cyber-glass .loc-personnel-card:hover {
+    background: rgba(0, 240, 255, 0.12) !important;
+    border-color: rgba(0, 240, 255, 0.55) !important;
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.25) !important;
+    transform: translateX(3px) !important;
+}
+body.theme-cyber-glass .loc-personnel-card .status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #00f0ff;
+    box-shadow: 0 0 8px #00f0ff;
+}

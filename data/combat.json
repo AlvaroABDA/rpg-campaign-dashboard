@@ -1,0 +1,220 @@
+{
+  "active": false,
+  "round": 2,
+  "current_turn_index": 0,
+  "combatants": [
+    {
+      "id": "e56c55f8",
+      "char_id": "2",
+      "name": "Rhea Kovacs",
+      "role": "Jefa de seguridad",
+      "faction": "Colonia WY",
+      "portrait": "/static/uploads/characters/combat_e56c55f8_rhea_kovacs_b71733be.png",
+      "hp": 4,
+      "max_hp": 4,
+      "stress": 0,
+      "card": 1,
+      "conditions": [],
+      "fast_action": false,
+      "slow_action": false,
+      "is_synthetic": false,
+      "inventory": "Pistola M4A3\nBotiquín\nLinterna Táctica\nRifle de Pulso M41A\nGranada de Fragmentación\nCuchillo de combate",
+      "armor": 0,
+      "skills": {
+        "close_combat": 2,
+        "heavy_machinery": 0,
+        "stamina": 2,
+        "ranged_combat": 4,
+        "mobility": 0,
+        "piloting": 0,
+        "observation": 2,
+        "survival": 0,
+        "comtech": 0,
+        "command": 0,
+        "medical_aid": 0,
+        "manipulation": 0
+      },
+      "attributes": {
+        "empathy": 1,
+        "strength": 4,
+        "knowledge": 3,
+        "agility": 4
+      },
+      "action_table": [],
+      "notes": ""
+    },
+    {
+      "id": "4e7c1b0a",
+      "char_id": "3",
+      "name": "Tomas Vale",
+      "role": "Segundo de seguridad",
+      "faction": "SEGURIDAD",
+      "portrait": "/static/uploads/characters/combat_4e7c1b0a_tomas_vale_3550fb12.jpg",
+      "hp": 3,
+      "max_hp": 3,
+      "stress": 0,
+      "card": 2,
+      "conditions": [],
+      "fast_action": false,
+      "slow_action": false,
+      "is_synthetic": false,
+      "inventory": "Pistola M4A3\nBotiquín\nLinterna Táctica\nRifle de Pulso M41A\nGranada de Fragmentación\nCuchillo de combate",
+      "armor": 0,
+      "skills": {
+        "close_combat": 2,
+        "heavy_machinery": 0,
+        "stamina": 2,
+        "ranged_combat": 4,
+        "mobility": 0,
+        "piloting": 0,
+        "observation": 2,
+        "survival": 0,
+        "comtech": 0,
+        "command": 0,
+        "medical_aid": 0,
+        "manipulation": 0
+      },
+      "attributes": {
+        "empathy": 3,
+        "strength": 3,
+        "knowledge": 2,
+        "agility": 3
+      },
+      "action_table": [],
+      "notes": ""
+    },
+    {
+      "id": "ac4c60d4",
+      "char_id": "35",
+      "name": "Xenomorpho Parallax",
+      "role": "Xenomorpho",
+      "faction": "Alien",
+      "portrait": "/static/uploads/characters/combat_ac4c60d4_xenomorpho_parallax_1146fedb.jpg",
+      "hp": 8,
+      "max_hp": 8,
+      "stress": 0,
+      "card": 3,
+      "conditions": [],
+      "fast_action": false,
+      "slow_action": false,
+      "is_synthetic": false,
+      "inventory": "",
+      "armor": 6,
+      "skills": {
+        "close_combat": 4,
+        "heavy_machinery": 0,
+        "stamina": 4,
+        "ranged_combat": 0,
+        "mobility": 5,
+        "piloting": 0,
+        "observation": 0,
+        "survival": 0,
+        "comtech": 0,
+        "command": 0,
+        "medical_aid": 0,
+        "manipulation": 4
+      },
+      "attributes": {
+        "empathy": 1,
+        "strength": 8,
+        "knowledge": 4,
+        "agility": 7
+      },
+      "action_table": [
+        {
+          "action": "RETIRADA MIMÉTICA. El Parallax abandona el área de combate y se oculta en la oscuridad o entre las estructuras de la estación. Puede camuflarse con el entorno o trepar por una pared para desaparecer de la vista.es necesario volver a localizarlo",
+          "result": 1
+        },
+        {
+          "action": "ROSTRO IMPOSIBLE. El Parallax proyecta sobre su cabeza la imagen de una persona reconocible para la víctima, reproduciendo su rostro con una fidelidad inquietante. La víctima debe realizar inmediatamente una tirada de Pánico.",
+          "result": 2
+        },
+        {
+          "action": "EMBOSCADA. El Parallax se lanza sobre su víctima desde una posición oculta. Realiza el ataque con 8 dados base. Daño 1. Si impacta, derriba a la víctima y la obliga a realizar una tirada inmediata de Pánico.",
+          "result": 3
+        },
+        {
+          "action": "COLA LACERANTE. El Parallax golpea a su víctima con su afilada cola. Realiza el ataque con 10 dados base. Daño 2.",
+          "result": 4
+        },
+        {
+          "action": "IMITACIÓN DEPREDADORA. El Parallax reproduce la imagen de un compañero de la víctima, imitando su voz y sus movimientos para generar confusión. Todos los personajes que presencien la imitación deben realizar una tirada inmediata de Pánico. Después, el Parallax ataca con sus garras 8 dados Daño 1.",
+          "result": 5
+        },
+        {
+          "action": "AGUIJÓN MORTAL. El Parallax atraviesa a su víctima con su cola afilada. Realiza el ataque con 7 dados base. Daño 1. El ataque perfora la armadura, reduciendo a la mitad su valor de protección. Si causa daño, inflige automáticamente la lesión crítica.",
+          "result": 6
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "40bb8d85",
+      "char_id": "35",
+      "name": "Xenomorpho Parallax",
+      "role": "Xenomorpho",
+      "faction": "Alien",
+      "portrait": "/static/uploads/characters/combat_40bb8d85_xenomorpho_parallax_1146fedb.jpg",
+      "hp": 8,
+      "max_hp": 8,
+      "stress": 0,
+      "card": 4,
+      "conditions": [],
+      "fast_action": false,
+      "slow_action": false,
+      "is_synthetic": false,
+      "inventory": "",
+      "armor": 6,
+      "skills": {
+        "close_combat": 4,
+        "heavy_machinery": 0,
+        "stamina": 4,
+        "ranged_combat": 0,
+        "mobility": 5,
+        "piloting": 0,
+        "observation": 0,
+        "survival": 0,
+        "comtech": 0,
+        "command": 0,
+        "medical_aid": 0,
+        "manipulation": 4
+      },
+      "attributes": {
+        "empathy": 1,
+        "strength": 8,
+        "knowledge": 4,
+        "agility": 7
+      },
+      "action_table": [
+        {
+          "action": "RETIRADA MIMÉTICA. El Parallax abandona el área de combate y se oculta en la oscuridad o entre las estructuras de la estación. Puede camuflarse con el entorno o trepar por una pared para desaparecer de la vista.es necesario volver a localizarlo",
+          "result": 1
+        },
+        {
+          "action": "ROSTRO IMPOSIBLE. El Parallax proyecta sobre su cabeza la imagen de una persona reconocible para la víctima, reproduciendo su rostro con una fidelidad inquietante. La víctima debe realizar inmediatamente una tirada de Pánico.",
+          "result": 2
+        },
+        {
+          "action": "EMBOSCADA. El Parallax se lanza sobre su víctima desde una posición oculta. Realiza el ataque con 8 dados base. Daño 1. Si impacta, derriba a la víctima y la obliga a realizar una tirada inmediata de Pánico.",
+          "result": 3
+        },
+        {
+          "action": "COLA LACERANTE. El Parallax golpea a su víctima con su afilada cola. Realiza el ataque con 10 dados base. Daño 2.",
+          "result": 4
+        },
+        {
+          "action": "IMITACIÓN DEPREDADORA. El Parallax reproduce la imagen de un compañero de la víctima, imitando su voz y sus movimientos para generar confusión. Todos los personajes que presencien la imitación deben realizar una tirada inmediata de Pánico. Después, el Parallax ataca con sus garras 8 dados Daño 1.",
+          "result": 5
+        },
+        {
+          "action": "AGUIJÓN MORTAL. El Parallax atraviesa a su víctima con su cola afilada. Realiza el ataque con 7 dados base. Daño 1. El ataque perfora la armadura, reduciendo a la mitad su valor de protección. Si causa daño, inflige automáticamente la lesión crítica.",
+          "result": 6
+        }
+      ],
+      "notes": ""
+    }
+  ],
+  "round_logs": {
+    "1": ""
+  }
+}

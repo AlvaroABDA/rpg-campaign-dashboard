@@ -1,0 +1,346 @@
+================================================================================
+[1] Mara Venn | Role: Directora de colonia | Faction: Colonia WY | Loc: Administración
+  Personalidad: Responsable, agotada, intenta mantener el orden
+  Public: Lleva años gestionando la colonia de WY. Supervisó la exitosa purificación de la atmósfera, limpiando el amoniaco y permitiendo respirar en las vastas llanuras tipo sabana. Está orgullosa de la infraestructura de primer nivel que han construido.
+  GM: Sabe que la terraformación no ha sido tan 'limpia' como los informes de WY afirman. Las criaturas locales se están adaptando demasiado rápido al oxígeno, y las minas de paladio bajo los acantilados de caliza esconden algo más.
+  Secretos: No sabe qué ocurrió con Talos y teme que la colonia quede aislada indefinidamente
+  Reaccion: Desconfianza institucional. Necesita explicaciones
+================================================================================
+[2] Rhea Kovacs | Role: Jefa de seguridad | Faction: Colonia WY | Loc: Seguridad
+  Personalidad: Dura, pragmática, muy desconfiada
+  Public: Ex-marine colonial, ahora a cargo de la seguridad. Suele patrullar las inmensas llanuras en los rovers de la colonia y supervisar los perímetros de las granjas de animales terrestres para mantener alejada a la fauna local.
+  GM: Ha notado que los ataques de la fauna local a los animales de granja son cada vez más coordinados. Oculta las estadísticas reales de bajas animales para evitar el pánico en la colonia.
+  Secretos: Ha ocultado varios incidentes menores para evitar el pánico
+  Reaccion: Hostil / vigilante
+================================================================================
+[3] Tomas Vale | Role: Segundo de seguridad | Faction: SEGURIDAD | Loc: 
+  Personalidad: Empático, más flexible que Rhea
+  Public: Joven y enérgico, le encanta conducir los rovers a través de las sabanas y los bosques aislados de las islas del continente. Es conocido por su trato amable con los colonos.
+  GM: Hace la vista gorda ante el contrabando de pequeñas cantidades de paladio a cambio de favores. Está metido en deudas con gente peligrosa (posiblemente de Erebus).
+  Secretos: Ha empezado a sospechar que los informes oficiales no cuadran
+  Reaccion: Cauteloso pero favorable
+================================================================================
+[4] Faridah Malik | Role: Piloto | Faction: Tripulación Talassa | Loc: 
+  Personalidad: Directa, competente y emocionalmente intensa. Exhausta y de duelo.
+  Public: Piloto y navegante experimentada, no le gusta la gente en general y prefiere pasar tiempo a solas en la cabina escuchando musica o estudiando cartas de navegación, naves...
+  GM: La muerte de Korso la destrozó. Conflicto latente con la autoridad de Ward.
+  Secretos: Siente resentimiento creciente hacia Ward por meterlos en esto.
+  Reaccion: no le gustan los pasajeros
+  Buddy: Anna Callahan | Rival: Lennox
+================================================================================
+[5] Darius Holt | Role: Jefe de mantenimiento | Faction: Colonia WY | Loc: Industrial
+  Personalidad: Gruñón, competente, práctico
+  Public: Un veterano que asegura que la maquinaria pesada de las minas de paladio y los sistemas de soporte vital de la colonia funcionen 24/7.
+  GM: Usa piezas robadas de las instalaciones agrícolas para reparar las minas, ya que WY presiona demasiado con las cuotas de paladio.
+  Secretos: Sabe que algunos fallos no tienen relación con Cerberus
+  Reaccion: Neutral
+================================================================================
+[6] Ivo Chen | Role: Técnico de campo | Faction: INDUSTRIAL | Loc: Industrial
+  Personalidad: Incansable, bromista
+  Public: Técnico de campo que pasa semanas tomando muestras geológicas de los inmensos acantilados de caliza y reparando sensores en los bosques aislados.
+  GM: Encontró ruinas fósiles extrañas en uno de los acantilados de caliza. Guardó el secreto y planea vender las coordenadas.
+  Secretos: Ha encontrado daños físicos inexplicables en instalaciones
+  Reaccion: Amistoso
+================================================================================
+[7] Nia Okafor | Role: Supervisora de androides | Faction: WEYLAND-YUTANI | Loc: Industrial
+  Personalidad: Técnica, fría, racional
+  Public: Responsable de coordinar a los androides de trabajo pesados que operan tanto en las llanuras agrícolas como en la extracción minera. Aprecia la infraestructura moderna de la colonia.
+  GM: Sabe que varios androides de la serie de trabajo han desarrollado 'tics' extraños tras volver de las minas de paladio, como si estuvieran procesando datos anómalos.
+  Secretos: Los androides están desarrollando comportamientos no previstos
+  Reaccion: Desconfianza técnica
+================================================================================
+[8] Supervisor-7 | Role: Androide administrativo | Faction: WEYLAND-YUTANI | Loc: Toda la colonia
+  Personalidad: Literal, eficiente, extraño
+  Public: Modelo sintético diseñado para optimizar el rendimiento agrícola de los animales terrestres traídos a Tau Ceti y asistir en logística.
+  GM: Su memoria caché contiene órdenes clasificadas de WY para priorizar la supervivencia de ciertos especímenes locales sobre la vida humana si fuera necesario.
+  Secretos: Conserva fragmentos de datos anteriores al aislamiento
+  Reaccion: Neutral
+================================================================================
+[9] Dr. Elias Noren | Role: Médico principal | Faction: Colonia WY | Loc: Médica
+  Personalidad: Saturado, humano, protector
+  Public: Médico brillante que estudia los efectos de la aclimatación a largo plazo al nuevo aire purificado de Tau Ceti y trata los accidentes mineros.
+  GM: Trata en secreto a colonos con una extraña infección pulmonar no catalogada, encubriéndolo como 'asma alérgica a la sabana'.
+  Secretos: No tiene medios para diagnosticar correctamente a los supervivientes
+  Reaccion: Preocupado
+================================================================================
+[10] Juno Kerra | Role: Enfermera | Faction: EREBUS | Loc: Médica
+  Personalidad: Empática, tranquila
+  Public: Enfermera dedicada y empática, organiza caminatas de salud mental hacia los márgenes de los bosques para que los colonos disfruten del entorno similar a la Tierra.
+  GM: En una de esas caminatas vio algo perturbador en el bosque. Está desarrollando un trastorno de estrés postraumático que oculta a Noren.
+  Secretos: Superviviente de la Erebus bajo identidad falsa
+  Reaccion: Muy favorable, especialmente con heridos
+================================================================================
+[11] Pavel Orlov | Role: Técnico sanitario | Faction: MÉDICA | Loc: Médica
+  Personalidad: Metódico, reservado
+  Public: Se encarga del tratamiento de aguas y los filtros secundarios. Se queja constantemente del polvo de caliza blanca que lo atasca todo.
+  GM: Ha descubierto que el sistema hídrico subterráneo de la colonia está conectado a cavernas no mapeadas que albergan biomasa desconocida.
+  Secretos: Puede detectar anomalías biológicas que Noren no comprende
+  Reaccion: Profesional
+================================================================================
+[12] Anaïs Moreau | Role: Encargada del comedor | Faction: COLONIA | Loc: Habitacional
+  Personalidad: Sociable, chismosa, querida
+  Public: Chef de la colonia. Aprovecha la excelente carne del ganado terrestre criado en las sabanas y algunas plantas locales catalogadas como seguras para dar menús de primer nivel.
+  GM: No todas las plantas locales que usa han pasado los estrictos protocolos de bioseguridad. Experimenta buscando el 'sabor perfecto'.
+  Secretos: Conoce prácticamente todos los rumores de la colonia
+  Reaccion: Amistosa
+================================================================================
+[13] Gabriel Rusk | Role: Operador de maquinaria | Faction: INDUSTRIAL | Loc: Mina
+  Personalidad: Grande, sencillo, trabajador
+  Public: Conductor de los masivos tractores de minería que cortan los acantilados de caliza para llegar a las vetas de paladio.
+  GM: Bebe en horas de servicio debido a la presión. Recientemente atropelló a una gran criatura local y escondió el cadáver por miedo a represalias.
+  Secretos: Ha visto algo en los túneles y no quiere hablar de ello
+  Reaccion: Neutral / nervioso
+================================================================================
+[14] Lidia Serrano | Role: Maestra | Faction: COLONIA | Loc: Habitacional
+  Personalidad: Protectora, paciente
+  Public: Profesora de los niños de la colonia. Les enseña sobre el milagro de la terraformación de WY y cómo limpiaron el amoniaco del planeta.
+  GM: Sospecha que la historia oficial de WY sobre los primeros colonizadores es falsa, ya que encontró viejos registros de una expedición fallida.
+  Secretos: Los niños llevan días describiendo cosas que no deberían conocer
+  Reaccion: Amistosa
+================================================================================
+[15] Kenji Arata | Role: Responsable de hidroponía | Faction: COLONIA WY | Loc: Periferia
+  Personalidad: Calmado, pragmático
+  Public: Botánico encargado de los cultivos de apoyo. Sus invernaderos complementan la dieta de las granjas al aire libre en la sabana.
+  GM: Cultiva ilegalmente una cepa de flora local que produce efectos narcóticos muy potentes, vendiéndosela a los mineros estresados.
+  Secretos: Sabe cuánto tiempo puede sobrevivir realmente la colonia sin suministros
+  Reaccion: Cooperativo
+================================================================================
+[16] Kellan "Rick" Orso | Role: Técnico / Erebus | Faction: EREBUS | Loc: Industrial
+  Personalidad: Desconfiado, superviviente
+  Public: Técnico carismático, siempre dispuesto a arreglar comunicadores o sistemas menores. Dice odiar las llanuras abiertas y prefiere el interior.
+  GM: Es un agente encubierto de Erebus, buscando sabotear los envíos de paladio de WY y usar el planeta para sus propias rutas.
+  Secretos: Miembro de la Erebus con identidad falsa
+  Reaccion: Muy desconfiado
+================================================================================
+[17] Milo Santek | Role: Superviviente / Erebus | Faction: EREBUS | Loc: Sector abandonado
+  Personalidad: Paranoico, observador
+  Public: Un colono huraño que se dedica a tareas menores en el muelle de carga. Apenas interactúa con los oficiales de WY.
+  GM: Sobrevivió a un encuentro con algo en los bosques. Ahora es informante de Erebus, creyendo que WY los usará como conejillos de indias.
+  Secretos: Ha visto al xenomorfo y conoce sus zonas de movimiento
+  Reaccion: Huye de los recién llegados
+================================================================================
+[18] Elena "Nell" Varga | Role: Piloto / Erebus | Faction: EREBUS | Loc: Hangar
+  Personalidad: Determinada, impulsiva
+  Public: Hábil piloto de lanzaderas de transporte. Conoce la geografía de islas y acantilados blancos mejor que los propios satélites.
+  GM: Usa su conocimiento de los vientos y cañones de caliza para ocultar cargamentos de Erebus de los radares de la colonia.
+  Secretos: Quiere conseguir una nave y abandonar el planeta
+  Reaccion: Interesada en los recién llegados
+================================================================================
+[19] Fugitivo Desconocido | Role: Desconocido | Faction: DESCONOCIDO | Loc: Sector abandonado
+  Personalidad: Nadie sabe quién es
+  Public: Un individuo misterioso, rara vez visto. Algunos colonos aseguran haber visto a alguien vagando por los márgenes de los bosques aislados.
+  GM: Desertor de una corporación rival o un experimento fallido de WY que escapó a la sabana y ha aprendido a sobrevivir con la fauna.
+  Secretos: Aparece en cámaras y nadie consigue identificarlo
+  Reaccion: Desconocida
+================================================================================
+[20] Superviviente Herido | Role: Superviviente de Talos | Faction: TALOS | Loc: Médica
+  Personalidad: Crítico, apenas consciente
+  Public: Encontrado apenas con vida cerca de las minas de paladio. Se recupera en la enfermería en estado de shock, incapaz de hablar.
+  GM: Sabe exactamente qué hay en las profundidades de la mina. Fue atacado por una forma de vida xenomórfica latente.
+  Secretos: Portador del chestburster
+  Reaccion: Confianza absoluta de los colonos
+================================================================================
+[21] Hector Bell | Role: Jefe de Transporte | Faction: COLONIA | Loc: 
+  Personalidad: Pragmático y eficiente.
+  Public: Organiza los convoyes de transporte pesados que cruzan las inmensas llanuras entre los distintos sectores de la colonia y las minas.
+  GM: Recibe sobornos para 'extraviar' cajas de suministros de alto valor. Está chantajeado por alguien de su pasado.
+  Secretos: Ha empezado a falsificar registros para permitir movimientos durante Cerberus.
+  Reaccion: 
+================================================================================
+[22] Naomi Price | Role: Operadora de Comunicaciones | Faction: COLONIA | Loc: 
+  Personalidad: Nerviosa pero muy competente.
+  Public: Mantiene el enlace de la colonia con el espacio exterior y la red de satélites, lidiando con la estática provocada por los minerales del subsuelo.
+  GM: Interceptó transmisiones de WY que ordenaban cuarentena total en caso de 'hallazgos biológicos'. Temiendo lo peor, guarda una copia cifrada.
+  Secretos: Convencida de que alguien manipula las señales.
+  Reaccion: 
+================================================================================
+[23] Arjun Rao | Role: Ingeniero de Energía | Faction: COLONIA | Loc: 
+  Personalidad: Tranquilo y paternal.
+  Public: Responsable de la red de energía geotérmica que alimenta esta colonia de primer nivel, aprovechando la geología de los acantilados.
+  GM: Está robando pequeñas cantidades de energía para alimentar un proyector de señales no autorizado, intentando contactar con su familia fuera del sistema.
+  Secretos: Los sistemas consumen energía de forma anormal.
+  Reaccion: 
+================================================================================
+[24] Marta Ivers | Role: Encargada de Almacenes | Faction: COLONIA | Loc: 
+  Personalidad: Autoritaria y desconfiada.
+  Public: Supervisa los vastos almacenes donde se guarda tanto el paladio refinado como el pienso para el ganado terrestre y alimentos.
+  GM: Falsifica los inventarios para ocultar las raciones que faltan, asumiendo que es robo, pero la realidad es que algo grande se está alimentando en el almacén B.
+  Secretos: Ha descubierto faltas de raciones sin responsable.
+  Reaccion: 
+================================================================================
+[25] Jonas Reeve | Role: Minero | Faction: COLONIA | Loc: 
+  Personalidad: Bromista y cercano.
+  Public: Minero experimentado que se adentra cada día en las relucientes minas de paladio bajo los acantilados blancos.
+  GM: Sufre alucinaciones auditivas en el pozo más profundo. Cree que la montaña 'le habla', síntoma de exposición a esporas alienígenas o locura incipiente.
+  Secretos: Un compañero desapareció; cree que fue asesinado.
+  Reaccion: 
+================================================================================
+[26] Priya Das | Role: Bióloga | Faction: COLONIA | Loc: 
+  Personalidad: Curiosa y obsesiva.
+  Public: Fascinada por cómo la biología local de Tau Ceti coexiste con las especies terrestres introducidas. Pasa sus días en los pastos de la sabana.
+  GM: Ha descubierto que las bacterias locales están mutando el ADN del ganado terrestre. Mantiene el silencio para no perder su financiación de WY.
+  Secretos: Interesada en las anomalías biológicas sin entenderlas del todo.
+  Reaccion: 
+================================================================================
+[27] Samuel Ortega | Role: Oficial de Seguridad | Faction: COLONIA | Loc: 
+  Personalidad: Profesional y metódico.
+  Public: Trabaja patrullando las barreras perimetrales de la colonia, asegurándose de que los grandes depredadores locales no se acerquen al ganado.
+  GM: Es un cobarde. Durante una incursión de la fauna, abandonó a su compañero, quien murió, y mintió en el informe oficial.
+  Secretos: Cree que los recién llegados ocultan algo.
+  Reaccion: 
+================================================================================
+[28] Leah Morgan | Role: Madre / Trabajadora Civil | Faction: COLONIA | Loc: 
+  Personalidad: Protectora de su hija.
+  Public: Disfruta de la vida pacífica en la sabana de Tau Ceti, considerándolo el lugar perfecto y seguro para criar a su hijo gracias a la infraestructura de WY.
+  GM: Su hijo ha traído a casa una extraña 'mascota' que encontró en el bosque. Leah no le ha dado importancia, pero crece rápido.
+  Secretos: Su hija afirma haber visto "algo negro" en los conductos.
+  Reaccion: 
+================================================================================
+[29] Daniel Wu | Role: Técnico de Drones | Faction: COLONIA | Loc: 
+  Personalidad: Callado e introvertido.
+  Public: Opera el enjambre de drones que vigila los sistemas de riego, los rebaños y las escarpadas costas de las islas del continente.
+  GM: Usa los drones para espiar a otros colonos por puro aburrimiento. Sabe demasiados secretos personales que podrían arruinar vidas.
+  Secretos: Tiene grabaciones que muestran movimiento imposible.
+  Reaccion: 
+================================================================================
+[30] Ibrahim Kader | Role: Cocinero | Faction: COLONIA | Loc: 
+  Personalidad: Carismático y sociable. Escucha todos los rumores.
+  Public: Amable y conversador, es el segundo al mando en la cocina. Especialista en adaptar platos de la Tierra con lo poco que da el ecosistema local de forma segura.
+  GM: Antiguo convicto que falsificó sus credenciales para escapar a las colonias del Borde. Si seguridad investiga a fondo, será deportado.
+  Secretos: 
+  Reaccion: 
+================================================================================
+[31] Viktor Hale | Role: Contratista WY | Faction: WEYLAND-YUTANI | Loc: 
+  Personalidad: Desagradable y calculador.
+  Public: Auditor enviado por WY para asegurar que la alta inversión en infraestructura de la colonia está dando sus frutos en paladio.
+  GM: Su verdadera misión es evaluar la viabilidad de usar las llanuras como campo de pruebas biológicas a gran escala. La vida de los colonos es secundaria.
+  Secretos: Conoce protocolos que la mayoría ignora.
+  Reaccion: 
+================================================================================
+[32] Nora Bell | Role: Adolescente / Aprendiz | Faction: COLONIA | Loc: 
+  Personalidad: Rebelde y curiosa.
+  Public: Una joven enérgica que pasa su tiempo explorando los bordes de la sabana y soñando con ser piloto de las lanzaderas.
+  GM: Encontró una instalación subterránea abandonada de la era previa a la terraformación. La usa como escondite secreto, ajena al peligro que alberga.
+  Secretos: Ha encontrado restos de muda en una zona restringida.
+  Reaccion: 
+================================================================================
+[33] Pectisiphon Aracnophor | Role: Xenomorpho | Faction: Alien | Loc: Sector 08 // Mining
+  Personalidad: Esquivo, Agresivo, Dominante
+  Public: 
+  GM: 
+  Secretos: 
+  Reaccion: Hostil
+================================================================================
+[34] Alistair Ward | Role: Agente WY - Responsable | Faction: Weyland-Yutani | Loc: TALASSA
+  Personalidad: Autoritario, corporativo. Confía demasiado en su propio criterio.
+  Public: El ultimo directivo de Yutany con integridad, desgraciadamente años para la compañía han hecho que tenga comportamientos, ticks y dejes propios de cualquier otro directivo de Yutany. 
+No todo vale, pero es despiadado y astuto sin ser un psicópata. Su principal interés era cargarse a Lennox y aclarar todo el asunto de la Erebus, ahora solo quiere sobrevivir salvando a todos cuantos pueda, pero no es un ingenuo ni un idealista, sabe que hay que hacer sacrificios, y eso le hace parecer el malo. Algo a lo que esta acostumbrado.
+  GM: Su operación fue un desastre. Intenta mantener autoridad cuando ya no garantiza seguridad.
+  Secretos: Oculta información si cree que perjudica la misión.
+  Reaccion: el es el nuevo
+  Buddy: Anna Callahan | Rival: Lennox
+================================================================================
+[35] Xenomorpho Parallax | Role: Xenomorpho | Faction: Alien | Loc: ESTACIONES DE TERRAFORMACION LIGERA
+  Personalidad: Esquivo, Manipulador
+  Public: 
+  GM: 
+  Secretos: 
+  Reaccion: Hostil
+================================================================================
+[36] Marcus Carver | Role: Mantenimiento | Faction: Tripulación Talassa | Loc: TALASSA
+  Personalidad: Trabajador, práctico, de fiar. Intenta mantenerse ocupado para no pensar.
+  Public: 
+  GM: Pilar humano de la tripulación. No busca conspiraciones, solo sobrevivir.
+  Secretos: Utilizó las cargas de reserva en Talos I. Preocupado por Tina.
+  Reaccion: es un forastero
+  Buddy: Tina Carver | Rival: Konrad Schmidt
+================================================================================
+[37] Tina Carver | Role: Mantenimiento | Faction: Tripulación Talassa | Loc: TALASSA
+  Personalidad: Cercana, trabajadora y aparentemente normal.
+  Public: Miembro de la Talasa desde hace años, trabaja junto con su hermano, ingeniero, asistiéndole con maquinaria y planimetrias, experta en motores y consolas. 
+La perdida de Korso y el estado de Callahan apenas le han afectado, los recientes acontecimientos la tienen en estado de trauma psicologico y actua de forma embotada
+  GM: ESTÁ INFECTADA. Gestación muy lenta. Bomba narrativa silenciosa.
+  Secretos: Experimenta cansancio, cambios de apetito y dolores leves.
+  Reaccion: 
+  Buddy: Marcus Carver, Mike Wachowski | Rival: Faridah Malik
+================================================================================
+[38] Anna Callahan | Role: Capitana | Faction: Tripulación Talassa | Loc: TALASSA
+  Personalidad: Catatónica. Extremadamente debilitada.
+  Public: Experimentada oficial de navío, experta navegante, tras servir en los marines coloniales comenzó a operar con colonias independientes, hasta conocer a Alistair Ward quien le consiguió la Talasa y lleva años trabajando a su servicio como contratista de seguridad.
+  GM: Posiblemente infectada. Era la figura de autoridad, ahora necesita protección constante.
+  Secretos: Fue rescatada del Nido de Talos I.
+  Reaccion: 
+  Buddy: Alistair Ward | Rival: Konrad Schmidt
+================================================================================
+[39] Martin Lennox | Role: Androide | Faction: Weyland Yutany | Loc: TALASSA
+  Personalidad: Esquivo, Manipulador, Astuto
+  Public: Director de la Estación Talos I, Subdirector de Operaciones del proyecto de colonización en el sector Tau Ceti. Máximo responsable de la Operación a nivel operativo.
+  GM: 
+  Secretos: Es un Androide, su funcion es limitar la capacidad de la colonia para evitar su autonomía mientras experimenta con los xenomorphos y descubre una manera de controlarlos.
+  Reaccion: todos son herramientas para el
+  Notas: Schmidt y Blake saben que es un androide.
+  Buddy: Konrad Schmidt | Rival: Alistair Ward
+================================================================================
+[40] Elena Torelli | Role: Piloto | Faction: Supervivientes Talos I | Loc: TALASSA
+  Personalidad: Funcional y resolutiva. Cabeza fría.
+  Public: Piloto de transboradadores de carga. Se ha pasado toda su vida en el espacio pilotando naves, la gravedad natural le resulta extraña y su forma de socializar es por pura supervivencia y utilidad profesional.
+  GM: Recurso importante para la colonia por sus habilidades de pilotaje.
+  Secretos: Conoce los horrores de Talos I de primera mano.
+  Reaccion: Desconfianza general 
+  Buddy: Amy | Rival: Alistair Ward, Lennox
+================================================================================
+[41] M. Wachoski | Role: Seguridad (PJ) | Faction: Tripulación Talassa | Loc: TALASSA
+  Personalidad: Práctico, profesional y orientado a la supervivencia. Toma decisiones rápidas.
+  Public: None
+  GM: Participó en exploración, enfrentamientos y colocación de explosivos. Exhausto.
+  Secretos: Ha visto que los protocolos corporativos no sirven contra los xenomorfos. Duda de Ward.
+  Reaccion: None
+================================================================================
+[42] Yuna H. | Role: Ingeniera (PJ) | Faction: Tripulación Talassa | Loc: TALASSA
+  Personalidad: Inteligente, reservada y empática. Calma, análisis y respuestas precisas.
+  Public: None
+  GM: Ha salvado a Callahan y Korac. Más preocupada por los supervivientes que por la misión de WY.
+  Secretos: Es un Androide encubierto. Antigua trabajadora de la Erebus.
+  Reaccion: None
+================================================================================
+[43] Konrad Schmidt | Role: Agente WY (PJ) | Faction: Weyland-Yutani | Loc: Nave de descenso (hacia Tau Ceti)
+  Personalidad: Calculador, desconfiado y orientado a objetivos. Piensa en términos de información.
+  Public: None
+  GM: No sabe que su carga son huevos xenomorfos, pero sabe que es algo extraño. Peligroso por su secretismo.
+  Secretos: Activó la autodestrucción de Talos I en secreto. Huye a la colonia con carga biológica.
+  Reaccion: None
+================================================================================
+[44] Blake | Role: Técnico (PJ) | Faction: Tripulación Talassa | Loc: Nave de descenso (hacia Tau Ceti)
+  Personalidad: Práctico, curioso. Tiende a investigar cosas que mejor dejar tranquilas.
+  Public: None
+  GM: Lleva la mayor amenaza a la colonia sin saber que son huevos. Será el primero en sospechar.
+  Secretos: Ha visto los contenedores y sabe que tienen algo orgánico.
+  Reaccion: None
+================================================================================
+[45] Amy Torelli | Role: Superviviente | Faction: Supervivientes Talos I | Loc: TALASSA
+  Personalidad: Prudente, asustada y desconfiada.
+  Public: None
+  GM: Solo quiere salir viva. Recuerdos sesgados por el terror.
+  Secretos: Se escondió durante días en Talos I.
+  Reaccion: None
+================================================================================
+[46] Superviviente Desconocido | Role: Civil | Faction: Supervivientes Talos I | Loc: TALASSA
+  Personalidad: Inconsciente.
+  Public: None
+  GM: Estado grave. Representa el coste humano de la tragedia.
+  Secretos: Recibió disparos de origen desconocido.
+  Reaccion: None
+================================================================================
+[47] Joseph Korso | Role: Seguridad y Armamento | Faction: Tripulación Talassa | Loc: Talos I (Nido)
+  Personalidad: Era letal y confiable.
+  Public: None
+  GM: Falleció durante la evacuación. Su muerte afecta severamente a Malik.
+  Secretos: Fue capturado y llevado al nido.
+  Reaccion: None
+================================================================================
+[48] Dani Korac | Role: Técnico | Faction: Talos I | Loc: Talos I
+  Personalidad: Psicosis previa.
+  Public: None
+  GM: Falleció durante la crisis final tras ser evacuado por Yuna.
+  Secretos: Ingresado por supuestos gases de criosueño.
+  Reaccion: None

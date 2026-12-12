@@ -1,0 +1,781 @@
+<!-- TOP BAR: RETURN NAVIGATION & EDIT BUTTON -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+    <a href="{{ url_for('locations') }}" class="loc-nav-back" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; text-decoration: none; font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent-green-bright); border: 1px solid var(--border-color); border-radius: 3px; background: rgba(0,0,0,0.5); letter-spacing: 1px; transition: all 0.2s;">
+        &larr; VOLVER A INSTALACIONES
+    </a>
+
+    <div style="display: flex; align-items: center; gap: 12px;">
+        <span class="font-mono text-secondary" style="font-size: 0.8rem;">SECTOR ID: <strong style="color: var(--accent-green-bright);">#{{ location.id|upper }}</strong></span>
+        {% if is_gm %}
+        <button type="button" class="action-btn" id="btnToggleLocEdit" onclick="toggleLocationEdit()" style="background: rgba(0, 229, 255, 0.15); border: 1px solid #00e5ff; color: #00e5ff; padding: 6px 14px; font-size: 0.78rem; font-family: var(--font-mono); font-weight: bold; border-radius: 3px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;">
+            <span>✏️</span> EDITAR INSTALACIÓN
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+<input type="hidden" id="locDisplay_active_chars_count" value="{{ active_chars|length }}">
+
+<!-- ==============================================================
+     1. MODO VISTA: DOSSIER DE INSTALACIÓN W-Y
+     ============================================================== -->
+<div id="locationViewMode">
+    <div class="flex gap-2">
+        <!-- Image Column -->
+        <div class="card" style="flex: 1; max-width: 400px;">
+            <div id="env-img-container" style="height: 250px; background-color: #000; border: 1px solid var(--border-color); margin-bottom: 15px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
+                {% set env_idx = location.get('main_env_idx', 0) %}
+                {% set main_env = location.env_images[env_idx] if location.env_images and env_idx < location.env_images|length else (location.env_images[0] if location.env_images else None) %}
+                {% if main_env %}
+                    <img src="{{ main_env }}" style="width: 100%; height: 100%; object-fit: cover;" onclick="openLightbox('{{ main_env }}', 'env', {{ env_idx }})" class="gallery-img">
+                {% elif location.image %}
+                    <img src="{{ location.image }}" style="width: 100%; height: 100%; object-fit: cover;" onclick="openLightbox('{{ location.image }}', 'env', 0)" class="gallery-img">
+                {% else %}
+                    <span class="font-mono text-secondary">NO ENVIRONMENT DATA</span>
+                {% endif %}
+            </div>
+            
+            <h2 id="locDisplay_name" style="margin-top: 0; font-family: var(--font-mono); color: var(--accent-green-bright);">{{ location.name|upper }}</h2>
+            
+            {% if is_gm %}
+            <ul style="list-style: none; padding: 0;" class="font-mono text-secondary">
+                <li>STATUS: <span id="locDisplay_status" class="text-primary">{{ location.status|upper }}</span></li>
+                <li style="margin-top: 10px;">
+                    ESTABILIDAD:<br>
+                    <span id="locDisplay_stability" class="text-warning" style="font-size: 1.2rem;">[ {{ location.stability|default(10) }} / 10 ]</span><br>
+                    <span id="locDisplay_stability_label" class="text-primary">{{ get_location_stability_label(location.stability|default(10)) }}</span>
+                </li>
+                <li id="locDisplay_tags_li" style="margin-top: 10px; {% if not location.tags %}display: none;{% endif %}">
+                    TAGS:<br>
+                    <div id="locDisplay_tags_container">
+                        {% for tag in location.tags %}
+                        <span style="display: inline-block; padding: 2px 5px; margin: 2px; border: 1px solid var(--accent-red); color: var(--accent-red); border-radius: 3px; font-size: 0.8rem;">[ {{ tag }} ]</span>
+                        {% endfor %}
+                    </div>
+                </li>
+                <li style="margin-top: 15px; display: flex; flex-direction: column; gap: 8px;">
+                    <button type="button" class="action-btn" style="font-size: 0.8rem; padding: 5px 10px;" onclick="requestReport('{{ location.id }}')">[ SOLICITAR INFORME A MU/TH/UR ]</button>
+                    {% if location.audio_tracks %}
+                        {% for track in location.audio_tracks %}
+                        {% set color = 'var(--accent-red)' if 'tensión' in track.name.lower() or 'combat' in track.name.lower() else 'var(--accent-warning)' %}
+                        <button type="button" class="action-btn" style="font-size: 0.8rem; padding: 5px 10px; border-color: {{ color }}; color: {{ color }};" onclick="setAmbientAudio('{{ track.url }}', '{{ location.name|upper }} ({{ track.name|upper }})')">[ 🎬 FIJAR ESCENA: {{ track.name|upper }} ]</button>
+                        {% endfor %}
+                    {% endif %}
+                </li>
+            </ul>
+            
+            <div id="muthur-report-container" class="card" style="display: none; border-color: var(--accent-amber); margin-top: 10px;">
+                <h4 class="text-warning" style="margin-top: 0; font-size: 0.8rem;">[ MU/TH/UR SYSTEM MESSAGE ]</h4>
+                <div id="muthur-report-text" class="font-mono" style="font-size: 0.85rem; white-space: pre-wrap; color: var(--text-primary);"></div>
+            </div>
+
+            {% set map_idx = location.get('main_map_idx', 0) %}
+            {% set main_map = location.map_images[map_idx] if location.map_images and map_idx < location.map_images|length else (location.map_images[0] if location.map_images else None) %}
+            {% if main_map %}
+            <div id="map-img-container" style="height: 200px; background-color: #000; border: 1px solid #66b3ff; margin-top: 15px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
+                <img src="{{ main_map }}" style="width: 100%; height: 100%; object-fit: cover;" onclick="openLightbox('{{ main_map }}', 'map', {{ map_idx }})" class="gallery-img">
+            </div>
+            <div class="font-mono text-secondary" style="text-align: center; font-size: 0.8rem; margin-top: 5px;">PRIMARY FACILITY MAP</div>
+            {% endif %}
+            {% endif %}
+        </div>
+        
+        <!-- Info Column -->
+        <div style="flex: 2; display: flex; flex-direction: column; gap: 15px;">
+            
+            <div class="card">
+                <h3>DESCRIPTION</h3>
+                <p id="locDisplay_description" class="font-mono" style="white-space: pre-wrap;">{{ location.description }}</p>
+            </div>
+            
+            {% if is_gm %}
+            <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="card">
+                    <div class="flex" style="justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 10px;">
+                        <h3 style="margin: 0;">ACTIVE PERSONNEL</h3>
+                        <div id="locDisplay_total_pop" class="font-mono text-primary" style="font-size: 0.9rem;">TOTAL POP: {{ active_chars|length + location.get('npc_count', 0)|int }}</div>
+                    </div>
+                    <div class="loc-personnel-list" style="display: flex; flex-direction: column; gap: 8px;">
+                        {% for c in active_chars %}
+                        <a href="{{ url_for('character', char_id=c.id) }}" class="loc-personnel-card">
+                            <div style="display: flex; align-items: center; gap: 10px; overflow: hidden;">
+                                <div style="width: 34px; height: 34px; min-width: 34px; border-radius: 3px; overflow: hidden; background: #000; border: 1px solid rgba(0, 240, 255, 0.3); display: flex; align-items: center; justify-content: center;">
+                                    {% if c.portrait %}
+                                        <img src="{{ c.portrait }}" alt="{{ c.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    {% else %}
+                                        <span style="font-size: 1rem;">👤</span>
+                                    {% endif %}
+                                </div>
+                                <div style="overflow: hidden;">
+                                    <div style="font-family: var(--font-mono); font-size: 0.85rem; font-weight: bold; color: {% if c.is_pc %}#00f0ff{% else %}var(--accent-green-bright){% endif %}; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; display: flex; align-items: center; gap: 6px;">
+                                        <span>{{ c.name|upper }}</span>
+                                        {% if c.is_pc %}
+                                            <span style="font-size: 0.65rem; padding: 1px 4px; background: rgba(0, 240, 255, 0.2); border: 1px solid #00f0ff; border-radius: 2px; color: #00f0ff;">★ PC</span>
+                                        {% endif %}
+                                    </div>
+                                    <div style="font-family: var(--font-mono); font-size: 0.72rem; color: #94a3b8; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">
+                                        {{ c.role|default('COLONO')|upper }}{% if c.faction %} <span style="opacity: 0.6;">// {{ c.faction|upper }}</span>{% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-green-bright); display: flex; align-items: center; gap: 5px; white-space: nowrap; margin-left: 10px;">
+                                <span class="status-dot"></span>
+                                <span>ACTIVO</span>
+                            </div>
+                        </a>
+                        {% else %}
+                        <div class="text-secondary font-mono" style="padding: 12px; text-align: center; border: 1px dashed rgba(255,255,255,0.1); border-radius: 4px;">
+                            NO SE DETECTA PERSONAL EN ESTE SECTOR
+                        </div>
+                        {% endfor %}
+                        
+                        {% if location.get('npc_count', 0)|int > 0 %}
+                        <div class="loc-personnel-card" style="background: rgba(102, 179, 255, 0.08); border-color: rgba(102, 179, 255, 0.25);">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="width: 34px; height: 34px; min-width: 34px; border-radius: 3px; background: rgba(102, 179, 255, 0.15); border: 1px solid rgba(102, 179, 255, 0.3); display: flex; align-items: center; justify-content: center; font-size: 1rem;">
+                                    👥
+                                </div>
+                                <div>
+                                    <div style="font-family: var(--font-mono); font-size: 0.85rem; font-weight: bold; color: #66b3ff;">
+                                        HABITANTES / PERSONAL SECUNDARIO
+                                    </div>
+                                    <div style="font-family: var(--font-mono); font-size: 0.72rem; color: #94a3b8;">
+                                        POBLACIÓN CIVIL NO IDENTIFICADA
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="locDisplay_sec_npc_count" style="font-family: var(--font-mono); font-size: 0.82rem; font-weight: bold; color: #66b3ff;">
+                                +{{ location.get('npc_count', 0) }}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="card" style="border-color: var(--accent-amber);">
+                    <h3 class="text-warning">KNOWN EVENTS</h3>
+                    <ul id="locDisplay_events_list" class="font-mono" style="padding-left: 20px;">
+                        {% for e in location.events %}
+                        <li>{{ e }}</li>
+                        {% else %}
+                        <li class="text-secondary">NONE</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card" style="border-left: 3px solid var(--accent-red);">
+                <h3 class="text-danger">THREATS</h3>
+                <p id="locDisplay_threats" class="font-mono" style="white-space: pre-wrap;">{{ location.threats if location.threats else 'NINGUNA AMENAZA IDENTIFICADA' }}</p>
+            </div>
+            
+            <div class="card">
+                <h3>NOTES</h3>
+                <p id="locDisplay_notes" class="font-mono" style="white-space: pre-wrap;">{{ location.notes if location.notes else 'SIN NOTAS ADICIONALES' }}</p>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    {% if is_gm %}
+    {% if location.env_images %}
+    <div class="card mt-4">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3>ENVIRONMENT LOGS</h3>
+            <button onclick="document.getElementById('env-gallery-grid').style.display = document.getElementById('env-gallery-grid').style.display === 'none' ? 'grid' : 'none'" class="action-btn" style="padding: 5px 15px;">TOGGLE GALLERY</button>
+        </div>
+        <div id="env-gallery-grid" class="grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; display: none;">
+            {% for img in location.env_images %}
+            <img src="{{ img }}" class="gallery-img" onclick="openLightbox('{{ img }}', 'env', {{ loop.index0 }})">
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if location.map_images %}
+    <div class="card mt-4" style="border-color: #66b3ff;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3 style="color: #66b3ff;">FACILITY MAPS</h3>
+            <button onclick="document.getElementById('map-gallery-grid').style.display = document.getElementById('map-gallery-grid').style.display === 'none' ? 'grid' : 'none'" class="action-btn" style="padding: 5px 15px; background: #66b3ff; border-color: #66b3ff;">TOGGLE MAPS</button>
+        </div>
+        <div id="map-gallery-grid" class="grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; display: none;">
+            {% for img in location.map_images %}
+            <img src="{{ img }}" class="gallery-img" onclick="openLightbox('{{ img }}', 'map', {{ loop.index0 }})">
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {% endif %}
+</div>
+
+{% if is_gm %}
+<!-- ==============================================================
+     2. MODO EDICIÓN: FORMULARIO IN-PLACE W-Y CORP
+     ============================================================== -->
+<div id="locationEditMode" style="display: none; background: rgba(12, 20, 28, 0.95); border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 4px; padding: 20px; margin-bottom: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.85); font-family: var(--font-mono);">
+    
+    <!-- Header de Edición -->
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0, 240, 255, 0.3); padding-bottom: 12px; margin-bottom: 18px; flex-wrap: wrap; gap: 10px;">
+        <div>
+            <div style="color: #00e5ff; font-weight: bold; font-size: 1.1rem; letter-spacing: 1px;">
+                ⚙️ CONFIGURACIÓN DE INSTALACIÓN // SECTOR #{{ location.id|upper }}
+            </div>
+            <div style="color: var(--text-secondary); font-size: 0.75rem; margin-top: 2px;">
+                ACTUALIZACIÓN DIRECTA DE PARÁMETROS EN EL SERVIDOR WEYLAND-YUTANI
+            </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <span id="locEditStatusTop" style="font-size: 0.75rem; color: var(--accent-green-bright);"></span>
+            <button type="button" class="btn-cancel-dossier" onclick="cancelLocationEdit()" style="background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); color: var(--text-secondary); padding: 5px 12px; font-size: 0.75rem; font-family: var(--font-mono); border-radius: 3px; cursor: pointer;">✕ CANCELAR</button>
+            <button type="button" class="btn-save-dossier" onclick="saveLocationEdit('{{ location.id }}')" style="background: rgba(0, 229, 255, 0.2); border: 1px solid #00e5ff; color: #00e5ff; padding: 5px 14px; font-size: 0.75rem; font-family: var(--font-mono); font-weight: bold; border-radius: 3px; cursor: pointer;">💾 GUARDAR CAMBIOS</button>
+        </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+        <!-- Fila 1: Nombre, Estado, Estabilidad, Habitantes Secundarios -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+            <div>
+                <label style="font-size: 0.72rem; color: #00e5ff; font-weight: bold; margin-bottom: 4px; display: block;">NOMBRE DE LA INSTALACIÓN</label>
+                <input type="text" id="loc_edit_name" value="{{ location.name|replace('"', '&quot;') }}" style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid rgba(0, 240, 255, 0.4); color: var(--accent-green-bright); padding: 8px 10px; font-family: var(--font-mono); font-size: 0.85rem; border-radius: 3px;" required>
+            </div>
+            <div>
+                <label style="font-size: 0.72rem; color: #00e5ff; font-weight: bold; margin-bottom: 4px; display: block;">ESTADO OPERATIVO</label>
+                <select id="loc_edit_status" style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid rgba(0, 240, 255, 0.4); color: var(--accent-green-bright); padding: 8px 10px; font-family: var(--font-mono); font-size: 0.85rem; border-radius: 3px;">
+                    <option value="ACTIVE" {% if location.status == 'ACTIVE' %}selected{% endif %}>🟢 ACTIVE (OPERATIVA)</option>
+                    <option value="RESTRICTED" {% if location.status == 'RESTRICTED' %}selected{% endif %}>🔴 RESTRICTED (ACCESO RESTRINGIDO)</option>
+                    <option value="ISOLATED" {% if location.status == 'ISOLATED' %}selected{% endif %}>🟡 ISOLATED (AISLADA)</option>
+                    <option value="ABANDONED" {% if location.status == 'ABANDONED' %}selected{% endif %}>⚪ ABANDONED (ABANDONADA)</option>
+                    <option value="COMPROMISED" {% if location.status == 'COMPROMISED' %}selected{% endif %}>🟣 COMPROMISED (CONTAMINADA / ALERTA)</option>
+                </select>
+            </div>
+            <div>
+                <label style="font-size: 0.72rem; color: #00e5ff; font-weight: bold; margin-bottom: 4px; display: block;">
+                    ESTABILIDAD (0 - 10): <span id="loc_stab_val_display" style="color: var(--accent-warning);">{{ location.stability|default(10) }}</span>
+                </label>
+                <input type="range" id="loc_edit_stability" min="0" max="10" value="{{ location.stability|default(10) }}" oninput="document.getElementById('loc_stab_val_display').innerText = this.value" style="width: 100%; margin-top: 8px; accent-color: var(--accent-warning);">
+            </div>
+            <div>
+                <label style="font-size: 0.72rem; color: #00e5ff; font-weight: bold; margin-bottom: 4px; display: block;">HABITANTES SECUNDARIOS (NPCS)</label>
+                <input type="number" id="loc_edit_npc_count" min="0" value="{{ location.get('npc_count', 0) }}" style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid rgba(0, 240, 255, 0.4); color: var(--accent-green-bright); padding: 8px 10px; font-family: var(--font-mono); font-size: 0.85rem; border-radius: 3px;">
+            </div>
+        </div>
+
+        <!-- Fila 2: Tipo de Instalación, Nivel de Peligro, Tags -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+            <div>
+                <label style="font-size: 0.72rem; color: #00e5ff; font-weight: bold; margin-bottom: 4px; display: block;">TIPO DE SECTOR</label>
+                <input type="text" id="loc_edit_type" value="{{ location.get('type', '')|replace('"', '&quot;') }}" placeholder="COLONIA, MINA, LABORATORIO, BASE MILITAR..." style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid rgba(0, 240, 255, 0.4); color: var(--text-primary); padding: 8px 10px; font-family: var(--font-mono); font-size: 0.85rem; border-radius: 3px;">
+            </div>
+            <div>
+                <label style="font-size: 0.72rem; color: #00e5ff; font-weight: bold; margin-bottom: 4px; display: block;">NIVEL DE AMENAZA / PELIGRO</label>
+                <select id="loc_edit_danger_level" style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid rgba(0, 240, 255, 0.4); color: var(--text-primary); padding: 8px 10px; font-family: var(--font-mono); font-size: 0.85rem; border-radius: 3px;">
+                    {% set dl = location.get('danger_level', 'BAJO')|upper %}
+                    <option value="BAJO" {% if dl == 'BAJO' or dl == 'LOW' %}selected{% endif %}>🟢 BAJO (ZONA SEGURA)</option>
+                    <option value="MODERADO" {% if dl == 'MODERADO' or dl == 'MODERATE' %}selected{% endif %}>🟡 MODERADO (PRECAUCIÓN)</option>
+                    <option value="ALTO" {% if dl == 'ALTO' or dl == 'HIGH' %}selected{% endif %}>🟠 ALTO (PELIGRO INMINENTE)</option>
+                    <option value="EXTREMO" {% if dl == 'EXTREMO' or dl == 'CRITICAL' %}selected{% endif %}>🔴 EXTREMO (LETHAL HAZARD)</option>
+                </select>
+            </div>
+            <div>
+                <label style="font-size: 0.72rem; color: #00e5ff; font-weight: bold; margin-bottom: 4px; display: block;">ETIQUETAS / TAGS (SEPARADAS POR COMAS)</label>
+                <input type="text" id="loc_edit_tags" value="{{ location.tags|join(', ') if location.tags else '' }}" placeholder="ATMOSPHERE, COLONY, MINING..." style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid rgba(0, 240, 255, 0.4); color: var(--text-primary); padding: 8px 10px; font-family: var(--font-mono); font-size: 0.85rem; border-radius: 3px;">
+            </div>
+        </div>
+
+        <!-- Fila 3: Imagen de Entorno e Imagen de Mapa -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <!-- Environment Image Box -->
+            <div style="border: 1px solid rgba(0, 240, 255, 0.3); background: rgba(0,0,0,0.5); padding: 12px; border-radius: 3px;">
+                <label style="font-size: 0.72rem; color: #00e5ff; font-weight: bold; margin-bottom: 6px; display: block;">IMAGEN DE ENTORNO (ENVIRONMENT)</label>
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    {% set env_preview = location.env_images[0] if location.env_images else location.image %}
+                    <img id="loc_edit_env_preview" src="{{ env_preview if env_preview else '' }}" style="width: 60px; height: 50px; object-fit: cover; border: 1px solid var(--border-color); border-radius: 3px; display: {% if env_preview %}block{% else %}none{% endif %};">
+                    <input type="hidden" id="loc_edit_env_data">
+                    <input type="file" id="loc_edit_env_file" accept="image/*" style="display: none;" onchange="handleLocImageSelect(this, 'env')">
+                    <button type="button" onclick="document.getElementById('loc_edit_env_file').click()" class="action-btn" style="padding: 4px 10px; font-size: 0.72rem; border-color: #00e5ff; color: #00e5ff;">📁 SUBIR FOTO</button>
+                    <div id="loc_edit_env_paste" tabindex="0" onclick="this.focus()" style="flex: 1; min-width: 140px; padding: 6px 8px; border: 1px dashed rgba(0, 229, 255, 0.5); border-radius: 3px; font-size: 0.7rem; color: #00e5ff; cursor: pointer; text-align: center; background: rgba(0, 229, 255, 0.04);">
+                        📋 CTRL+V PEGAR ENTORNO
+                    </div>
+                </div>
+            </div>
+
+            <!-- Map Image Box -->
+            <div style="border: 1px solid rgba(102, 179, 255, 0.3); background: rgba(0,0,0,0.5); padding: 12px; border-radius: 3px;">
+                <label style="font-size: 0.72rem; color: #66b3ff; font-weight: bold; margin-bottom: 6px; display: block;">MAPA DE LA INSTALACIÓN (FACILITY MAP)</label>
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    {% set map_preview = location.map_images[0] if location.map_images else '' %}
+                    <img id="loc_edit_map_preview" src="{{ map_preview if map_preview else '' }}" style="width: 60px; height: 50px; object-fit: cover; border: 1px solid #66b3ff; border-radius: 3px; display: {% if map_preview %}block{% else %}none{% endif %};">
+                    <input type="hidden" id="loc_edit_map_data">
+                    <input type="file" id="loc_edit_map_file" accept="image/*" style="display: none;" onchange="handleLocImageSelect(this, 'map')">
+                    <button type="button" onclick="document.getElementById('loc_edit_map_file').click()" class="action-btn" style="padding: 4px 10px; font-size: 0.72rem; border-color: #66b3ff; color: #66b3ff;">📁 SUBIR MAPA</button>
+                    <div id="loc_edit_map_paste" tabindex="0" onclick="this.focus()" style="flex: 1; min-width: 140px; padding: 6px 8px; border: 1px dashed rgba(102, 179, 255, 0.5); border-radius: 3px; font-size: 0.7rem; color: #66b3ff; cursor: pointer; text-align: center; background: rgba(102, 179, 255, 0.04);">
+                        📋 CTRL+V PEGAR MAPA
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fila 4: Descripción Principal -->
+        <div>
+            <label style="font-size: 0.72rem; color: #00e5ff; font-weight: bold; margin-bottom: 4px; display: block;">DESCRIPCIÓN DE LA INSTALACIÓN</label>
+            <textarea id="loc_edit_description" rows="4" style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid rgba(0, 240, 255, 0.4); color: var(--text-primary); padding: 8px 10px; font-family: var(--font-mono); font-size: 0.85rem; border-radius: 3px; resize: vertical;">{{ location.description }}</textarea>
+        </div>
+
+        <!-- Fila 5: Eventos Conocidos y Amenazas (Grid 2 columnas) -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <div>
+                <label style="font-size: 0.72rem; color: var(--accent-amber); font-weight: bold; margin-bottom: 4px; display: block;">EVENTOS CONOCIDOS (UNO POR LÍNEA)</label>
+                <textarea id="loc_edit_events" rows="4" style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid var(--accent-amber); color: var(--text-primary); padding: 8px 10px; font-family: var(--font-mono); font-size: 0.85rem; border-radius: 3px; resize: vertical;">{{ location.events|join('\n') if location.events else '' }}</textarea>
+            </div>
+            <div>
+                <label style="font-size: 0.72rem; color: var(--accent-red); font-weight: bold; margin-bottom: 4px; display: block;">AMENAZAS Y PELIGROS CLASIFICADOS (SOLO GM)</label>
+                <textarea id="loc_edit_threats" rows="4" style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid var(--accent-red); color: var(--text-primary); padding: 8px 10px; font-family: var(--font-mono); font-size: 0.85rem; border-radius: 3px; resize: vertical;">{{ location.threats }}</textarea>
+            </div>
+        </div>
+
+        <!-- Fila 6: Notas Generales -->
+        <div>
+            <label style="font-size: 0.72rem; color: #00e5ff; font-weight: bold; margin-bottom: 4px; display: block;">NOTAS GENERALES Y ARCHIVO DE CAMPAÑA</label>
+            <textarea id="loc_edit_notes" rows="3" style="width: 100%; box-sizing: border-box; background: #000; border: 1px solid rgba(0, 240, 255, 0.4); color: var(--text-primary); padding: 8px 10px; font-family: var(--font-mono); font-size: 0.85rem; border-radius: 3px; resize: vertical;">{{ location.notes }}</textarea>
+        </div>
+
+        <!-- Barra Inferior de Guardado -->
+        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(0, 240, 255, 0.3); padding-top: 12px; margin-top: 6px; flex-wrap: wrap; gap: 10px;">
+            <span id="locEditFeedbackBottom" style="font-size: 0.78rem; font-family: var(--font-mono); color: var(--accent-green-bright);"></span>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <button type="button" class="btn-cancel-dossier" onclick="cancelLocationEdit()" style="background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); color: var(--text-secondary); padding: 6px 14px; font-size: 0.78rem; font-family: var(--font-mono); border-radius: 3px; cursor: pointer;">✕ CANCELAR</button>
+                <button type="button" class="btn-save-dossier" onclick="saveLocationEdit('{{ location.id }}')" style="background: rgba(0, 229, 255, 0.2); border: 1px solid #00e5ff; color: #00e5ff; padding: 6px 16px; font-size: 0.78rem; font-family: var(--font-mono); font-weight: bold; border-radius: 3px; cursor: pointer;">💾 GUARDAR CAMBIOS</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Lightbox Modal -->
+<div id="lightbox" class="lightbox" onclick="if(event.target.id === 'lightbox' || event.target.id === 'lightbox-wrapper') closeLightbox()">
+    <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+    {% if is_gm %}
+    <button id="btn-gm-overlay" class="action-btn" style="position: absolute; top: 20px; left: 20px; padding: 5px 15px; border-color: var(--accent-red); color: var(--accent-red); z-index: 1001;" onclick="toggleGMOverlay()">GM OVERLAY: OFF</button>
+    {% endif %}
+    
+    <div id="lightbox-wrapper" style="position: relative; display: flex; align-items: center; justify-content: center; height: 100%; width: 100%;">
+        <span id="lightbox-prev" class="lightbox-nav" onclick="navigateLightbox(-1, event)" style="position: absolute; left: 20px; top: 50%; transform: translateY(-50%); font-size: 3rem; color: var(--accent-green-bright); cursor: pointer; user-select: none; z-index: 1001; padding: 20px;">&#10094;</span>
+        <img id="lightbox-img" class="lightbox-content" onclick="handleLightboxClick(event)" style="max-width: 90vw; max-height: 90vh; display: block; margin: 0 auto; position: relative; z-index: 1000;">
+        <span id="lightbox-next" class="lightbox-nav" onclick="navigateLightbox(1, event)" style="position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 3rem; color: var(--accent-green-bright); cursor: pointer; user-select: none; z-index: 1001; padding: 20px;">&#10095;</span>
+    </div>
+</div>
+
+<script>
+var gmOverlayActive = false;
+var markers = {{ location.get('markers', []) | tojson | safe }};
+var envImages = {{ location.get('env_images', []) | tojson | safe }};
+var mapImages = {{ location.get('map_images', []) | tojson | safe }};
+var locId = "{{ location.id }}";
+var currentLightboxType = null;
+var currentLightboxIdx = null;
+
+window.getLocationStabilityLabel = function(val) {
+    const map = {
+        10: "Perfecto", 9: "Normal", 8: "Estable", 7: "Degradado",
+        6: "Inestable", 5: "Problemático", 4: "Deteriorado",
+        3: "Peligroso", 2: "Ruinoso", 1: "Perdido", 0: "Colapsado"
+    };
+    return map[parseInt(val)] || "Desconocido";
+};
+
+window.toggleLocationEdit = function() {
+    const viewMode = document.getElementById('locationViewMode');
+    const editMode = document.getElementById('locationEditMode');
+    const btn = document.getElementById('btnToggleLocEdit');
+    if (!viewMode || !editMode) return;
+
+    if (editMode.style.display === 'none' || editMode.style.display === '') {
+        viewMode.style.display = 'none';
+        editMode.style.display = 'block';
+        if (btn) btn.innerHTML = '<span>👁️</span> MODO VISTA';
+        window.setupLocPasteListeners();
+        if (window.SFX) SFX.playClick();
+    } else {
+        editMode.style.display = 'none';
+        viewMode.style.display = 'block';
+        if (btn) btn.innerHTML = '<span>✏️</span> EDITAR INSTALACIÓN';
+        if (window.SFX) SFX.playClick();
+    }
+};
+
+window.cancelLocationEdit = function() {
+    const viewMode = document.getElementById('locationViewMode');
+    const editMode = document.getElementById('locationEditMode');
+    const btn = document.getElementById('btnToggleLocEdit');
+    if (viewMode && editMode) {
+        editMode.style.display = 'none';
+        viewMode.style.display = 'block';
+        if (btn) btn.innerHTML = '<span>✏️</span> EDITAR INSTALACIÓN';
+    }
+};
+
+window.handleLocImageSelect = function(input, type) {
+    if (input.files && input.files[0]) {
+        const file = input.files[0];
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const b64 = e.target.result;
+            if (type === 'env') {
+                document.getElementById('loc_edit_env_data').value = b64;
+                const prev = document.getElementById('loc_edit_env_preview');
+                if (prev) { prev.src = b64; prev.style.display = 'block'; }
+            } else {
+                document.getElementById('loc_edit_map_data').value = b64;
+                const prev = document.getElementById('loc_edit_map_preview');
+                if (prev) { prev.src = b64; prev.style.display = 'block'; }
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+};
+
+window.setupLocPasteListeners = function() {
+    ['env', 'map'].forEach(type => {
+        const zone = document.getElementById('loc_edit_' + type + '_paste');
+        if (zone && !zone._hasListener) {
+            zone._hasListener = true;
+            zone.addEventListener('paste', function(e) {
+                const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+                for (let i = 0; i < items.length; i++) {
+                    if (items[i].type.indexOf('image') !== -1) {
+                        const blob = items[i].getAsFile();
+                        const reader = new FileReader();
+                        reader.onload = function(evt) {
+                            const b64 = evt.target.result;
+                            document.getElementById('loc_edit_' + type + '_data').value = b64;
+                            const prev = document.getElementById('loc_edit_' + type + '_preview');
+                            if (prev) { prev.src = b64; prev.style.display = 'block'; }
+                            zone.style.borderColor = 'var(--accent-green-bright)';
+                            zone.style.color = 'var(--accent-green-bright)';
+                            zone.textContent = '✓ IMAGEN PEGAR OK';
+                        };
+                        reader.readAsDataURL(blob);
+                        e.preventDefault();
+                        break;
+                    }
+                }
+            });
+        }
+    });
+};
+
+window.saveLocationEdit = function(locId) {
+    if (window.SFX) SFX.playClick();
+    const fbTop = document.getElementById('locEditStatusTop');
+    const fbBtm = document.getElementById('locEditFeedbackBottom');
+    const saveBtns = document.querySelectorAll('.btn-save-dossier');
+    saveBtns.forEach(b => { b.disabled = true; b.textContent = '⌛ GUARDANDO...'; });
+    
+    const msg = '>>> REGISTRANDO ACTUALIZACIÓN EN W-Y SERVER...';
+    if (fbTop) fbTop.textContent = msg;
+    if (fbBtm) fbBtm.textContent = msg;
+
+    const payload = {
+        name: document.getElementById('loc_edit_name').value.trim(),
+        status: document.getElementById('loc_edit_status').value,
+        stability: document.getElementById('loc_edit_stability').value,
+        npc_count: document.getElementById('loc_edit_npc_count').value,
+        type: document.getElementById('loc_edit_type').value.trim(),
+        danger_level: document.getElementById('loc_edit_danger_level').value,
+        tags: document.getElementById('loc_edit_tags').value,
+        description: document.getElementById('loc_edit_description').value,
+        events: document.getElementById('loc_edit_events').value,
+        threats: document.getElementById('loc_edit_threats').value,
+        notes: document.getElementById('loc_edit_notes').value
+    };
+
+    const envData = document.getElementById('loc_edit_env_data').value;
+    if (envData) payload.env_image = envData;
+
+    const mapData = document.getElementById('loc_edit_map_data').value;
+    if (mapData) payload.map_image = mapData;
+
+    fetch('/api/location/' + locId + '/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(data => {
+        saveBtns.forEach(b => { b.disabled = false; b.textContent = '💾 GUARDAR CAMBIOS'; });
+        if (data.success && data.location) {
+            const l = data.location;
+            if (window.SFX) SFX.playSuccess();
+
+            // 1. Update DOM texts in view mode
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.textContent = val; };
+            setTxt('locDisplay_name', (l.name || '').toUpperCase());
+            setTxt('locDisplay_status', (l.status || '').toUpperCase());
+            setTxt('locDisplay_stability', '[ ' + (l.stability !== undefined ? l.stability : 10) + ' / 10 ]');
+            setTxt('locDisplay_stability_label', window.getLocationStabilityLabel(l.stability));
+            setTxt('locDisplay_description', l.description || '');
+            setTxt('locDisplay_threats', l.threats || 'NINGUNA AMENAZA IDENTIFICADA');
+            setTxt('locDisplay_notes', l.notes || 'SIN NOTAS ADICIONALES');
+
+            // Update Total Pop
+            const activeCount = parseInt(document.getElementById('locDisplay_active_chars_count')?.value || 0);
+            const totalPop = activeCount + parseInt(l.npc_count || 0);
+            setTxt('locDisplay_total_pop', 'TOTAL POP: ' + totalPop);
+            const secNpcCountEl = document.getElementById('locDisplay_sec_npc_count');
+            if (secNpcCountEl) secNpcCountEl.textContent = '+' + (l.npc_count || 0);
+
+            // Update Tags
+            const tagsCont = document.getElementById('locDisplay_tags_container');
+            const tagsLi = document.getElementById('locDisplay_tags_li');
+            if (tagsCont && tagsLi) {
+                if (l.tags && l.tags.length > 0) {
+                    tagsCont.innerHTML = l.tags.map(t => '<span style="display: inline-block; padding: 2px 5px; margin: 2px; border: 1px solid var(--accent-red); color: var(--accent-red); border-radius: 3px; font-size: 0.8rem;">[ ' + t + ' ]</span>').join(' ');
+                    tagsLi.style.display = 'block';
+                } else {
+                    tagsCont.innerHTML = '';
+                    tagsLi.style.display = 'none';
+                }
+            }
+
+            // Update Events
+            const eventsCont = document.getElementById('locDisplay_events_list');
+            if (eventsCont) {
+                if (l.events && l.events.length > 0) {
+                    eventsCont.innerHTML = l.events.map(e => '<li>' + e + '</li>').join('');
+                } else {
+                    eventsCont.innerHTML = '<li class="text-secondary">NONE</li>';
+                }
+            }
+
+            // Update Environment Image preview in View Mode
+            if (l.image || (l.env_images && l.env_images.length > 0)) {
+                const mainImgSrc = l.image || l.env_images[0];
+                const envImgEl = document.querySelector('#env-img-container img');
+                if (envImgEl) {
+                    envImgEl.src = mainImgSrc;
+                } else {
+                    const c = document.getElementById('env-img-container');
+                    if (c) c.innerHTML = '<img src="' + mainImgSrc + '" style="width: 100%; height: 100%; object-fit: cover;" class="gallery-img">';
+                }
+            }
+
+            // Update Map Image in View Mode
+            if (l.map_images && l.map_images.length > 0) {
+                const mapImgSrc = l.map_images[0];
+                const mapImgEl = document.querySelector('#map-img-container img');
+                if (mapImgEl) {
+                    mapImgEl.src = mapImgSrc;
+                } else {
+                    const c = document.getElementById('map-img-container');
+                    if (c) c.innerHTML = '<img src="' + mapImgSrc + '" style="width: 100%; height: 100%; object-fit: cover;" class="gallery-img">';
+                }
+            }
+
+            // 2. Synchronize Studio mode sidebar item if present
+            const masterItem = document.getElementById('master-loc-' + locId);
+            if (masterItem) {
+                const nameEl = masterItem.querySelector('.master-item-name');
+                if (nameEl) nameEl.textContent = (l.name || '').toUpperCase();
+                const subEl = masterItem.querySelector('.master-item-subtitle');
+                if (subEl) subEl.textContent = 'ESTABILIDAD: [ ' + (l.stability !== undefined ? l.stability : 10) + '/10 ]';
+                masterItem.setAttribute('data-status', (l.status || '').toUpperCase());
+                if (l.image) {
+                    const thumb = masterItem.querySelector('.master-item-avatar img');
+                    if (thumb) thumb.src = l.image;
+                }
+            }
+
+            // Return to view mode
+            window.cancelLocationEdit();
+            if (fbTop) fbTop.textContent = '';
+            if (fbBtm) fbBtm.textContent = '';
+        } else {
+            const err = data.error || 'Error al guardar cambios';
+            if (fbTop) fbTop.textContent = '❌ ' + err;
+            if (fbBtm) fbBtm.textContent = '❌ ' + err;
+        }
+    })
+    .catch(err => {
+        saveBtns.forEach(b => { b.disabled = false; b.textContent = '💾 GUARDAR CAMBIOS'; });
+        if (fbTop) fbTop.textContent = '❌ ERROR: ' + err;
+        if (fbBtm) fbBtm.textContent = '❌ ERROR: ' + err;
+    });
+};
+
+window.navigateLightbox = function(direction, event) {
+    if (event) event.stopPropagation();
+    if (currentLightboxType === null || currentLightboxIdx === null) return;
+    
+    var arr = currentLightboxType === 'env' ? envImages : mapImages;
+    if (arr.length <= 1) return;
+    
+    currentLightboxIdx = (currentLightboxIdx + direction + arr.length) % arr.length;
+    var nextImg = arr[currentLightboxIdx];
+    
+    document.getElementById('lightbox-img').src = nextImg;
+    renderMarkers();
+    updateLightboxNavVisibility(arr);
+};
+
+window.updateLightboxNavVisibility = function(arr) {
+    if (!arr || arr.length <= 1) {
+        document.getElementById('lightbox-prev').style.display = 'none';
+        document.getElementById('lightbox-next').style.display = 'none';
+    } else {
+        document.getElementById('lightbox-prev').style.display = 'block';
+        document.getElementById('lightbox-next').style.display = 'block';
+    }
+};
+
+window.toggleGMOverlay = function() {
+    gmOverlayActive = !gmOverlayActive;
+    var btn = document.getElementById('btn-gm-overlay');
+    
+    if (gmOverlayActive) {
+        btn.innerText = 'GM OVERLAY: ON';
+        btn.style.backgroundColor = 'var(--accent-red)';
+        btn.style.color = '#0b0c10';
+        document.getElementById('lightbox-img').style.borderColor = 'var(--accent-red)';
+        document.getElementById('lightbox-img').style.boxShadow = '0 0 15px var(--accent-red)';
+    } else {
+        btn.innerText = 'GM OVERLAY: OFF';
+        btn.style.backgroundColor = 'transparent';
+        btn.style.color = 'var(--accent-red)';
+        document.getElementById('lightbox-img').style.borderColor = 'var(--accent-green-bright)';
+        document.getElementById('lightbox-img').style.boxShadow = '0 0 15px rgba(102, 252, 241, 0.3)';
+    }
+    renderMarkers();
+};
+
+window.renderMarkers = function() {
+    clearMarkers();
+    if (!gmOverlayActive || !currentLightboxType) return;
+    
+    markers.forEach(m => {
+        if (m.type === currentLightboxType && m.img_idx === currentLightboxIdx) {
+            createMarkerDOM('lightbox-wrapper', m);
+        }
+    });
+};
+
+window.clearMarkers = function() {
+    document.querySelectorAll('.gm-marker').forEach(e => e.remove());
+};
+
+window.createMarkerDOM = function(containerId, m) {
+    var container = document.getElementById(containerId);
+    if (!container) return;
+    
+    var markerEl = document.createElement('div');
+    markerEl.className = 'gm-marker';
+    markerEl.style.left = m.x + '%';
+    markerEl.style.top = m.y + '%';
+    
+    var tooltip = document.createElement('div');
+    tooltip.className = 'gm-tooltip';
+    tooltip.innerText = m.text;
+    markerEl.appendChild(tooltip);
+    
+    markerEl.ondblclick = (e) => {
+        e.stopPropagation();
+        if (confirm("Delete this marker?")) {
+            fetch('/api/location/' + locId + '/marker/' + m.id, { method: 'DELETE' })
+                .then(() => {
+                    markers = markers.filter(x => x.id !== m.id);
+                    renderMarkers();
+                });
+        }
+    };
+    
+    container.appendChild(markerEl);
+};
+
+window.handleLightboxClick = function(event) {
+    if (gmOverlayActive && currentLightboxType) {
+        var rect = event.target.getBoundingClientRect();
+        var x = ((event.clientX - rect.left) / rect.width) * 100;
+        var y = ((event.clientY - rect.top) / rect.height) * 100;
+        
+        var text = prompt("Enter GM Note:");
+        if (text) {
+            var data = {
+                type: currentLightboxType,
+                img_idx: currentLightboxIdx,
+                x: x,
+                y: y,
+                text: text
+            };
+            
+            fetch('/api/location/' + locId + '/marker', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(newMarker => {
+                markers.push(newMarker);
+                renderMarkers();
+            });
+        }
+    }
+};
+
+window.openLightbox = function(src, type, idx) {
+    currentLightboxType = type;
+    currentLightboxIdx = idx;
+    
+    document.getElementById('lightbox').style.display = "flex";
+    document.getElementById('lightbox-img').src = src;
+    
+    var arr = type === 'env' ? envImages : mapImages;
+    updateLightboxNavVisibility(arr);
+    
+    setTimeout(renderMarkers, 50);
+};
+
+window.closeLightbox = function() {
+    document.getElementById('lightbox').style.display = "none";
+    currentLightboxType = null;
+    currentLightboxIdx = null;
+};
+
+document.addEventListener('keydown', function(event) {
+    if (document.getElementById('lightbox').style.display === 'flex') {
+        if (event.key === 'ArrowLeft') {
+            navigateLightbox(-1, event);
+        } else if (event.key === 'ArrowRight') {
+            navigateLightbox(1, event);
+        } else if (event.key === 'Escape') {
+            closeLightbox();
+        }
+    }
+});
+
+document.querySelectorAll('.gallery-img').forEach(img => {
+    img.onerror = function() {
+        this.style.display = 'none';
+    };
+});
+
+window.requestReport = function(locId) {
+    var container = document.getElementById('muthur-report-container');
+    var textBox = document.getElementById('muthur-report-text');
+    
+    container.style.display = 'block';
+    textBox.innerHTML = '<span class="text-secondary">PROCESANDO CONSULTA...</span>';
+    
+    fetch('/api/muthur/report/' + locId)
+        .then(res => res.json())
+        .then(data => {
+            if(data.response) {
+                textBox.innerText = data.response;
+            } else {
+                textBox.innerHTML = '<span class="text-danger">ERROR DE ENLACE.</span>';
+            }
+        })
+        .catch(err => {
+            textBox.innerHTML = '<span class="text-danger">FALLO DE SISTEMA: ' + err + '</span>';
+        });
+};
+</script>

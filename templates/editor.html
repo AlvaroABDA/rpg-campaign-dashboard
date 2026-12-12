@@ -78,16 +78,6 @@
                     {% endfor %}
                 </div>
             </div>
-            
-            <!-- JSON crudo para otras entidades -->
-            <div class="card">
-                <h3 class="text-warning">RAW DATA (ADVANCED)</h3>
-                <form method="POST" action="{{ url_for('editor') }}">
-                    <input type="hidden" name="file_type" value="campaign">
-                    <textarea name="data_content" rows="4">{{ campaign }}</textarea>
-                    <button type="submit" class="action-btn" style="width: 100%; margin-top: 5px;">SAVE CAMPAIGN</button>
-                </form>
-            </div>
         </div>
         
         <!-- Formulario principal del personaje -->
@@ -517,15 +507,6 @@
                     <a href="{{ url_for('editor', edit_obj=o.id) }}" class="nav-link editor-obj-item" data-category="{{ o.category|upper if o.category else '' }}" style="display: block; margin-bottom: 5px; font-size: 0.9rem;">{{ o.name|upper }}</a>
                     {% endfor %}
                 </div>
-            </div>
-            
-            <div class="card">
-                <h3 class="text-warning">RAW DATA (OBJECTS)</h3>
-                <form method="POST" action="{{ url_for('editor') }}">
-                    <input type="hidden" name="file_type" value="objects">
-                    <textarea name="data_content" rows="4">{{ objects }}</textarea>
-                    <button type="submit" class="action-btn" style="width: 100%; margin-top: 5px;">SAVE RAW OBJECTS</button>
-                </form>
             </div>
         </div>
         
